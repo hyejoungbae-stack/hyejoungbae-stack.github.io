@@ -493,6 +493,7 @@
   .inq__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
   @media (min-width:780px){.inq__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}}
   .q{display:grid;gap:6px;min-width:0}
+  .q[hidden],[hidden]{display:none !important}
   .q--full{grid-column:1/-1}
   .q__label{display:flex;align-items:flex-start;gap:6px;font-size:12.4px;font-weight:700;color:var(--ink);line-height:1.5;letter-spacing:-.01em}
   .qno{flex:0 0 auto;margin-top:1px;font-size:10px;font-weight:800;color:var(--purple-deep);background:var(--purple-soft);border-radius:6px;padding:1.5px 5px}
@@ -582,7 +583,7 @@
             <img src="office-room.jpg" width="1254" height="1254" alt="초록 식물이 가득한 3D 오피스. 책상 의자에 앉은 동글동글한 보라색 하트 모양 비서 진보라가 모니터를 보고 있습니다." fetchpriority="high" decoding="async">
           </picture>
 
-          <button class="hs" data-room="profile" style="--x:10.5%;--y:30%;--c:#6C4BE8" aria-haspopup="false">
+          <button class="hs" data-room="profile" style="--x:10.5%;--y:14%;--c:#6C4BE8" aria-haspopup="false">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-profile"/></svg></span>
             <span class="hs__pill">강사 프로필</span>
             <span class="sr-only">— 액자, 새 창에서 강사 프로필 열기</span>
@@ -606,19 +607,19 @@
             <span class="sr-only">— 책장 오른쪽, 국내 뉴스 열기</span>
           </button>
 
-          <button class="hs" data-room="content" style="--x:24%;--y:78%;--c:#D97706">
+          <button class="hs" data-room="content" style="--x:26%;--y:78%;--c:#D97706">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
             <span class="hs__pill">콘텐츠</span>
             <span class="sr-only">— 책상 앞, 강의 콘텐츠 노트 열기</span>
           </button>
 
-          <button class="hs" data-room="memo" style="--x:52%;--y:78%;--c:#0F766E">
+          <button class="hs" data-room="memo" style="--x:50%;--y:78%;--c:#0F766E">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
             <span class="hs__pill">메모·일정</span>
             <span class="sr-only">— 책상 앞 수납, 메모와 할 일 열기</span>
           </button>
 
-          <button class="hs" data-room="secretary" style="--x:74%;--y:85%;--c:#7C3AED">
+          <button class="hs" data-room="secretary" style="--x:74%;--y:78%;--c:#7C3AED">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-secretary"/></svg></span>
             <span class="hs__pill">비서실</span>
             <span class="sr-only">— 바닥, 진보라의 비서실 열기</span>
