@@ -1558,10 +1558,10 @@
     }
 
     var BASE = {
-      dawn:   { top:[230,.36,.50], mid:[16,.52,.70],  low:[38,.76,.84], orb:[42,.90,.88], far:[140,.18,.30], near:[150,.24,.17], cloud:[20,.40,.88] },
-      day:    { top:[204,.66,.70], mid:[198,.62,.85], low:[95,.42,.90], orb:[48,.95,.92], far:[95,.36,.46],  near:[104,.40,.30], cloud:[0,0,.99] },
-      sunset: { top:[251,.44,.34], mid:[328,.46,.45], low:[25,.86,.64], orb:[34,.95,.80], far:[285,.24,.33], near:[278,.30,.19], cloud:[12,.50,.78] },
-      night:  { top:[233,.62,.08], mid:[229,.52,.16], low:[227,.46,.26], orb:[52,.42,.93], far:[222,.34,.11], near:[225,.40,.06], cloud:[220,.18,.52] }
+      dawn:   { top:[230,.36,.50], mid:[16,.52,.70],  low:[38,.76,.84], orb:[42,.90,.88], far:[140,.18,.30], near:[150,.24,.17], cloud:[20,.40,.88], stops:[0,.44,.74] },
+      day:    { top:[204,.66,.70], mid:[198,.62,.85], low:[95,.42,.90], orb:[48,.95,.92], far:[95,.36,.46],  near:[104,.40,.30], cloud:[0,0,.99], stops:[0,.50,.86] },
+      sunset: { top:[251,.44,.34], mid:[328,.46,.45], low:[25,.86,.64], orb:[34,.95,.80], far:[285,.24,.33], near:[278,.30,.19], cloud:[12,.50,.78], stops:[0,.48,.72] },
+      night:  { top:[233,.62,.08], mid:[229,.52,.16], low:[227,.46,.26], orb:[52,.42,.93], far:[222,.34,.11], near:[225,.40,.06], cloud:[220,.18,.52], stops:[0,.55,.90] }
     };
     function wxf(w){
       switch(w){
@@ -1593,23 +1593,16 @@
       return { x:.14 + .72*t, y:.60 - .44*Math.sin(Math.PI*t), moon:false };
     }
 
-    function band(baseY, color, scale, n, seed){
+    function band(baseY, color, rBase, seed){
       ctx.fillStyle = color;
-      var step = W/Math.max(1, n - 1);
+      var r0 = rBase*W;
+      var n = Math.max(4, Math.ceil(W/(r0*0.95)) + 1);
       for(var i=0;i<n;i++){
-        var cx = i*step + Math.sin(seed + i*2.1)*step*.22;
-        var amp = .55 + .45*Math.abs(Math.sin(seed*1.7 + i*1.31));
-        var cy = baseY*H - amp*scale*H*.2;
-        var r = scale*W*(.11 + .05*Math.abs(Math.sin(seed + i*2.7)));
-        for(var k=0;k<4;k++){
-          var a = i*1.7 + k*1.9 + seed;
-          var dx = Math.cos(a)*r*.7, dy = Math.sin(a)*r*.32 - k*r*.1;
-          ctx.beginPath();
-          ctx.arc(cx + dx, cy + dy, r*(.72 + .28*Math.abs(Math.sin(a*1.3))), 0, 6.2832);
-          ctx.fill();
-        }
+        var cx = (i + .5)/n*W + Math.sin(seed + i*2.3)*W*.02;
+        var r = r0*(.82 + .36*Math.abs(Math.sin(seed*1.3 + i*1.9)));
+        var cy = baseY*H + Math.sin(seed + i*1.7)*r*.16;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill();
       }
-      ctx.fillRect(0, baseY*H, W, H - baseY*H);
     }
 
     function draw(dt){
@@ -1626,9 +1619,10 @@
 
       /* 하늘 */
       var g = ctx.createLinearGradient(0, 0, 0, H);
+      var sp = pal.stops;
       g.addColorStop(0, C("top"));
-      g.addColorStop(.52, C("mid"));
-      g.addColorStop(.86, C("low"));
+      g.addColorStop(sp[1], C("mid"));
+      g.addColorStop(sp[2], C("low"));
       g.addColorStop(1, C("low", -.05));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
@@ -1679,9 +1673,9 @@
         ctx.beginPath(); ctx.ellipse(cx, cy, cs*1.6, cs*.62, 0, 0, 6.2832); ctx.fill();
       }
 
-      /* 먼 나무 · 가까운 나무 실루엣 */
-      band(.70, C("far", .02, 1), .9, 6, p === "day" ? 1 : 2);
-      band(.82, C("near", 0, 1), 1.05, 8, p === "day" ? 3 : 4);
+      /* 먼 나무 · 가까운 나무 실루엣 — 겹친 덩어리로 유기적인 윤곽 */
+      band(.86, C("far", .02, 1), .30, p === "day" ? 1 : 2);
+      band(.96, C("near", 0, 1), .34, p === "day" ? 3 : 4);
 
       /* 비 */
       if(w === "rain"){
@@ -1756,7 +1750,7 @@
       var night = (p === "night");
       card.classList.toggle("is-night", night);
       var base = 0;
-      if(night) base = (w === "rain") ? .62 : (w === "snow" ? .50 : (w === "fog" ? .48 : .56));
+      if(night) base = (w === "rain") ? .66 : (w === "snow" ? .52 : (w === "fog" ? .50 : .62));
       else if(w === "rain") base = .34;
       else if(p === "sunset") base = .22;
       else if(w === "cloudy") base = .14;
@@ -1817,6 +1811,7 @@
     var hour = kstHour();
     var phase = (sim && sim.phase) ? sim.phase : phaseOf(hour, isDay);
     var w = (sim && sim.w) ? sim.w : wxGroup(code);
+    if(sim && sim.phase) hour = ({ dawn:5.9, day:12.5, sunset:17.5, night:22.4 })[phase] || hour;
     skyLast = { temp:temp, code:code, isDay:isDay };
     Sky_phase = phase; Sky_w = w; Sky_temp = (temp == null ? null : Math.round(temp));
     if(Sky) Sky.set({ phase:phase, w:w, hour:hour, temp:Sky_temp, isDay:isDay });
