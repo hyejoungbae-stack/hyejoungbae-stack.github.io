@@ -309,6 +309,15 @@
   .btn-add:hover{filter:brightness(1.05)}
   .btn-add:active{transform:scale(.97)}
 
+  .daterow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:-3px}
+  .daterow__label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;margin-right:1px}
+  .dchip{
+    font-size:10.8px;font-weight:700;letter-spacing:-.01em;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line-2);background:#fff;color:var(--ink-soft);cursor:pointer;
+    transition:background .14s,border-color .14s,color .14s;
+  }
+  .dchip:hover{background:#F7F4FF}
+  .dchip[aria-pressed="true"]{background:var(--purple-soft);border-color:rgba(108,75,232,.45);color:var(--purple-deep)}
   .list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
   .item{
     display:flex;gap:10px;align-items:flex-start;
@@ -632,6 +641,14 @@
           <input name="date" type="date" aria-label="할 일 날짜">
           <button class="btn-add" type="submit">추가</button>
         </form>
+        <div class="daterow" role="group" aria-label="날짜 빠른 선택">
+          <span class="daterow__label">날짜</span>
+          <button type="button" class="dchip" data-setdate="0">오늘</button>
+          <button type="button" class="dchip" data-setdate="1">내일</button>
+          <button type="button" class="dchip" data-setdate="3">3일 뒤</button>
+          <button type="button" class="dchip" data-setdate="7">다음 주</button>
+          <button type="button" class="dchip" data-setdate="clear">날짜 없이</button>
+        </div>
         <ul class="list" id="todoList"></ul>
       </div>
     </div>
@@ -1165,12 +1182,33 @@
     var trigger = t.closest("[data-room]");
     if(trigger){ e.preventDefault(); go(trigger.getAttribute("data-room")); return; }
 
+    var sd = t.closest("[data-setdate]");
+    if(sd){ applyQuickDate(sd); return; }
+
     var ext = t.closest("[data-extlink]");
     if(ext && ext.tagName === "A"){ toast("새 탭에서 열렸습니다 · 돌아오면 오피스가 그대로 있어요"); return; }
 
     var act = t.closest("[data-act]");
     if(act) handleAct(act);
   });
+
+  function isoFromOffset(days){
+    var d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  }
+  function applyQuickDate(chip){
+    var block = chip.closest(".block");
+    var input = block ? block.querySelector('input[name="date"]') : null;
+    if(!input) return;
+    var v = chip.getAttribute("data-setdate");
+    input.value = (v === "clear") ? "" : isoFromOffset(parseInt(v, 10) || 0);
+    $$(".dchip", block).forEach(function(c){
+      c.setAttribute("aria-pressed", c === chip && v !== "clear" ? "true" : "false");
+    });
+    var text = block.querySelector('input[name="text"]');
+    if(text && !text.value) text.focus();
+  }
 
   function handleAct(btn){
     var act = btn.getAttribute("data-act"), id = btn.getAttribute("data-id");
@@ -1239,6 +1277,14 @@
         toast("리서치 노트를 저장했습니다");
       }
     });
+  });
+
+  document.addEventListener("input", function(e){
+    var el = e.target;
+    if(el && el.matches && el.matches('input[name="date"]')){
+      var block = el.closest(".block");
+      if(block) $$(".dchip", block).forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+    }
   });
 
   /* ── keyboard ────────────────────────────── */
