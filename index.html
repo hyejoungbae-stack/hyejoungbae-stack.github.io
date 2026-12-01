@@ -76,6 +76,16 @@
 
   /* ── header ───────────────────────────────── */
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:clamp(14px,2.4vw,22px)}
+  .topbar__right{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
+  .reqpick{
+    display:none;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;
+    background:linear-gradient(150deg,#8C6BF7,#5B39DC);color:#fff;
+    font-size:12px;font-weight:800;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;
+    box-shadow:0 10px 20px -14px rgba(76,47,184,.95), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .reqpick svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .reqpick:hover{filter:brightness(1.06)}
+  @media (min-width:600px){.reqpick{display:inline-flex}}
   .brandline{display:flex;align-items:center;gap:clamp(10px,1.6vw,14px);min-width:0}
   .brandmark{
     flex:0 0 auto;width:clamp(46px,11.5vw,56px);height:clamp(46px,11.5vw,56px);
@@ -163,7 +173,7 @@
   }
 
   .roombadge{
-    position:absolute;left:14px;bottom:14px;z-index:3;
+    position:absolute;left:14px;bottom:10px;z-index:3;
     display:inline-flex;align-items:center;gap:6px;
     padding:6px 11px;border-radius:999px;
     background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -171,6 +181,20 @@
     box-shadow:0 7px 16px -12px rgba(40,20,90,.8);
   }
   .roombadge .dot{width:6px;height:6px;border-radius:50%;background:#54C08A}
+
+  /* ── 강의 의뢰 바로가기(바로가기 패널 하단) ── */
+  .reqrow{
+    display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;
+    border-radius:var(--r-sm);text-decoration:none;text-align:left;
+    background:linear-gradient(140deg,#F5F0FF,#EEF7EC);border:1px dashed rgba(108,75,232,.34);
+    transition:background .16s ease, transform .16s ease;
+  }
+  .reqrow:hover{background:linear-gradient(140deg,#EEE7FF,#E7F4E4);transform:translateY(-1px)}
+  .reqrow__ico{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#8C6BF7,#5533D6);box-shadow:0 8px 16px -10px rgba(76,47,184,.9)}
+  .reqrow__ico svg{width:58%;height:58%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .reqrow__txt{min-width:0;font-size:12.3px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
+  .reqrow__txt span{display:block;font-size:10.8px;font-weight:500;color:var(--muted);margin-top:1px}
+  .reqrow__arrow{margin-left:auto;color:var(--purple-deep);font-size:15px;font-weight:700;line-height:1}
 
   /* ── side / shortcut panel ────────────────── */
   .panel{
@@ -440,7 +464,64 @@
   .toast svg{width:15px;height:15px;flex:0 0 auto;stroke:#B8F5D0;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+    html{scroll-behavior:auto !important}
   }
+
+  /* ── 강의 의뢰 (이메일 + 7문항 문답 폼) ────── */
+  html{scroll-behavior:smooth}
+  .contactcard{
+    margin-top:clamp(18px,3vw,26px);padding:clamp(16px,3.2vw,30px);
+    border-radius:var(--r-lg);scroll-margin-top:16px;
+    background:linear-gradient(165deg,#FFFDF9 0%,#F8F3FF 46%,#F1F8EF 100%);
+    border:1px solid rgba(255,255,255,.92);box-shadow:var(--shadow-card);
+  }
+  .cc-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--purple-deep)}
+  .contactcard h2{font-size:clamp(17px,4.2vw,22px);font-weight:800;letter-spacing:-.02em;margin-top:7px}
+  .cc-lead{margin-top:8px;font-size:clamp(12px,2.9vw,13.4px);line-height:1.68;color:var(--ink-soft);letter-spacing:-.01em;max-width:62ch}
+  .mailbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:15px;padding:10px 12px;border-radius:var(--r-sm);background:rgba(255,255,255,.88);border:1px solid var(--line)}
+  .mailbox__label{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--purple-deep);background:var(--purple-soft);padding:3px 9px;border-radius:999px}
+  .mailbox__addr{font-size:clamp(12.2px,3vw,13.6px);font-weight:700;color:var(--ink);text-decoration:none;word-break:break-all;letter-spacing:-.01em}
+  .mailbox__addr:hover{color:var(--purple-deep);text-decoration:underline}
+  .copybtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:11.5px;font-weight:800;color:var(--purple-deep);cursor:pointer;transition:background .15s ease,border-color .15s ease}
+  .copybtn:hover{background:#F4EFFF}
+  .copybtn.is-copied{border-color:#54C08A;color:#1D6644;background:#EDFAF2}
+  @media (min-width:520px){.copybtn{margin-left:auto}}
+
+  .inq{margin-top:16px;padding:clamp(14px,3vw,22px);border-radius:var(--r-md);background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.92);box-shadow:0 20px 44px -36px rgba(58,38,120,.75)}
+  .inq__head h3{font-size:clamp(13.5px,3.3vw,15.4px);font-weight:800;letter-spacing:-.02em}
+  .inq__head p{margin-top:6px;font-size:11.9px;line-height:1.62;color:var(--muted);letter-spacing:-.01em}
+  .inq__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+  @media (min-width:780px){.inq__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}}
+  .q{display:grid;gap:6px;min-width:0}
+  .q--full{grid-column:1/-1}
+  .q__label{display:flex;align-items:flex-start;gap:6px;font-size:12.4px;font-weight:700;color:var(--ink);line-height:1.5;letter-spacing:-.01em}
+  .qno{flex:0 0 auto;margin-top:1px;font-size:10px;font-weight:800;color:var(--purple-deep);background:var(--purple-soft);border-radius:6px;padding:1.5px 5px}
+  .q__req{flex:0 0 auto;margin-top:1px;font-size:9.5px;font-weight:800;color:#B4322A;background:#FDECEA;border-radius:999px;padding:1.5px 6px;letter-spacing:.02em}
+  .q__input,.q__textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:#fff;font-family:inherit;font-size:13px;color:var(--ink);line-height:1.5}
+  .q__textarea{resize:vertical;min-height:92px}
+  .q__input::placeholder,.q__textarea::placeholder{color:#A79CC0}
+  .q__hint{font-size:11px;line-height:1.5;color:var(--muted);letter-spacing:-.01em}
+  .q__error{font-size:11.2px;font-weight:600;color:#A8271C;line-height:1.45}
+  .q.is-invalid .q__input{border-color:#D84A3C;background:#FFF7F6}
+  .course{display:grid;gap:7px;border:0;padding:0;margin:2px 0 0;min-width:0}
+  @media (min-width:560px){.course{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .course__opt{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;border:1px solid var(--line-2);background:#fff;font-size:12.3px;font-weight:600;color:var(--ink-soft);cursor:pointer;line-height:1.4;letter-spacing:-.01em}
+  .course__opt input{flex:0 0 auto;width:15px;height:15px;accent-color:var(--purple);margin:0}
+  .course__opt:hover{border-color:rgba(108,75,232,.45)}
+  .course__opt:has(input:checked){border-color:var(--purple);background:var(--purple-soft);color:var(--purple-deep);font-weight:800}
+  .inq__actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+  .cc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 18px;border-radius:999px;border:1px solid transparent;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.01em;cursor:pointer;transition:filter .15s ease,background .15s ease}
+  .cc-btn--primary{background:linear-gradient(150deg,#8C6BF7,#5533D6);color:#fff;box-shadow:0 16px 28px -20px rgba(76,47,184,1), inset 0 1px 0 rgba(255,255,255,.3)}
+  .cc-btn--primary:hover{filter:brightness(1.06)}
+  .cc-btn--ghost{background:#fff;border-color:var(--line-2);color:var(--purple-deep)}
+  .cc-btn--ghost:hover{background:#F5F0FF}
+  @media (max-width:520px){.cc-btn{flex:1 1 100%}}
+  .cc-status{min-height:1em;margin-top:10px;font-size:11.8px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+  .cc-status.is-ok{color:#1D6644}
+  .cc-status.is-warn{color:#A8271C}
+  .inq__privacy{margin-top:8px;font-size:11px;line-height:1.62;color:var(--muted);letter-spacing:-.01em}
+  .inq__fallback{margin-top:12px;display:grid;gap:6px}
+  .inq__fallback[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -466,6 +547,7 @@
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7.2 14.6h10.1a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.2-1.5 4 4 0 0 0-.3 8.9z"/><path d="M8.6 18.4v.1M12 20.6v.1M15.4 18.4v.1"/></symbol>
   <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7.2 14.6h10.1a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.2-1.5 4 4 0 0 0-.3 8.9z"/><path d="M12.8 16.6l-2.4 3.6h3.2l-1.4 3"/></symbol>
   <symbol id="i-fog" viewBox="0 0 24 24"><path d="M7.2 13.6h10.1a3.7 3.7 0 0 0 .4-7.4 5.4 5.4 0 0 0-10.2-1.5 4 4 0 0 0-.3 8.9z"/><path d="M5.4 17.4h13.2M8 20.4h8.4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.2" y="5.4" width="17.6" height="13.2" rx="2.6"/><path d="M3.9 7.2l7.4 5.4a1.2 1.2 0 0 0 1.4 0l7.4-5.4"/></symbol>
 </svg>
 
 <div class="page">
@@ -481,9 +563,14 @@
         <p>진보라가 지키는 일곱 개의 방</p>
       </div>
     </div>
-    <div class="clockchip" role="status" aria-live="off">
-      <span class="dot" aria-hidden="true"></span>
-      <span id="clockText">12월 1일 (화) · 09:00</span>
+    <div class="topbar__right">
+      <a class="reqpick" href="#lecture-inquiry">
+        <svg aria-hidden="true"><use href="#i-mail"/></svg>강의 의뢰
+      </a>
+      <div class="clockchip" role="status" aria-live="off">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="clockText">12월 1일 (화) · 09:00</span>
+      </div>
     </div>
   </header>
 
@@ -495,46 +582,46 @@
             <img src="office-room.jpg" width="1254" height="1254" alt="초록 식물이 가득한 3D 오피스. 책상 의자에 앉은 동글동글한 보라색 하트 모양 비서 진보라가 모니터를 보고 있습니다." fetchpriority="high" decoding="async">
           </picture>
 
-          <button class="hs" data-room="profile" style="--x:11%;--y:29%;--xm:10%;--ym:29%;--c:#6C4BE8" aria-haspopup="false">
+          <button class="hs" data-room="profile" style="--x:10.5%;--y:30%;--c:#6C4BE8" aria-haspopup="false">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-profile"/></svg></span>
             <span class="hs__pill">강사 프로필</span>
             <span class="sr-only">— 액자, 새 창에서 강사 프로필 열기</span>
           </button>
 
-          <button class="hs" data-room="weather" style="--x:31%;--y:20%;--xm:32%;--ym:19%;--c:#0891B2">
+          <button class="hs" data-room="weather" style="--x:29%;--y:20%;--c:#0891B2">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-weather"/></svg></span>
             <span class="hs__pill">날씨</span>
-            <span class="sr-only">— 창밖, 안양·서울 날씨 열기</span>
+            <span class="sr-only">— 창문, 안양·서울 날씨 열기</span>
           </button>
 
-          <button class="hs" data-room="research" style="--x:73%;--y:20%;--xm:72%;--ym:19%;--c:#2563EB">
+          <button class="hs" data-room="research" style="--x:66%;--y:19%;--c:#2563EB">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-research"/></svg></span>
             <span class="hs__pill">AI 리서치</span>
-            <span class="sr-only">— 책장, AI 리서치 노트 열기</span>
+            <span class="sr-only">— 책장 위쪽 책, AI 리서치 노트 열기</span>
           </button>
 
-          <button class="hs" data-room="news" style="--x:87%;--y:41%;--xm:88%;--ym:45%;--c:#E11D48">
+          <button class="hs" data-room="news" style="--x:88%;--y:45%;--c:#E11D48">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-news"/></svg></span>
             <span class="hs__pill">국내 뉴스</span>
-            <span class="sr-only">— 책장 아래, 국내 뉴스 열기</span>
+            <span class="sr-only">— 책장 오른쪽, 국내 뉴스 열기</span>
           </button>
 
-          <button class="hs" data-room="content" style="--x:25%;--y:58%;--xm:23%;--ym:59%;--c:#D97706">
+          <button class="hs" data-room="content" style="--x:24%;--y:78%;--c:#D97706">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
             <span class="hs__pill">콘텐츠</span>
-            <span class="sr-only">— 꽃 화분, 강의 콘텐츠 노트 열기</span>
+            <span class="sr-only">— 책상 앞, 강의 콘텐츠 노트 열기</span>
           </button>
 
-          <button class="hs" data-room="memo" style="--x:56%;--y:66%;--xm:57%;--ym:67%;--c:#0F766E">
+          <button class="hs" data-room="memo" style="--x:52%;--y:78%;--c:#0F766E">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
             <span class="hs__pill">메모·일정</span>
-            <span class="sr-only">— 책상 위 수첩, 메모와 할 일 열기</span>
+            <span class="sr-only">— 책상 앞 수납, 메모와 할 일 열기</span>
           </button>
 
-          <button class="hs" data-room="secretary" style="--x:76%;--y:86%;--xm:79%;--ym:87%;--c:#7C3AED">
+          <button class="hs" data-room="secretary" style="--x:74%;--y:85%;--c:#7C3AED">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-secretary"/></svg></span>
             <span class="hs__pill">비서실</span>
-            <span class="sr-only">— 진보라의 비서실 열기</span>
+            <span class="sr-only">— 바닥, 진보라의 비서실 열기</span>
           </button>
 
           <span class="roombadge"><span class="dot" aria-hidden="true"></span>오늘도 진보라가 방을 지키고 있어요</span>
@@ -583,6 +670,11 @@
             </button>
           </div>
           <p class="notice">파일 하나로 어디서든 열리는 오피스 · 메모와 할 일은 이 브라우저(기기)에만 저장됩니다</p>
+          <a class="reqrow" href="#lecture-inquiry">
+            <span class="reqrow__ico"><svg aria-hidden="true"><use href="#i-mail"/></svg></span>
+            <span class="reqrow__txt">강의 의뢰하기<span>문답 7개 · 메일로 바로 보내기</span></span>
+            <span class="reqrow__arrow" aria-hidden="true">↓</span>
+          </a>
         </div>
 
         <div class="secard">
@@ -593,7 +685,7 @@
           </div>
           <div>
             <h3>진보라 · 비서</h3>
-            <p>메모·일정 정리부터 날씨 확인까지, 필요할 때 불러 주세요. <button class="btn-ghost" data-room="secretary" style="margin-top:7px">비서실 열기</button></p>
+            <p>메모·일정 정리부터 날씨 확인까지, 필요할 때 불러 주세요. <button class="btn-ghost" data-room="secretary" style="margin-top:7px">비서실 열기</button> <a class="btn-ghost" href="#lecture-inquiry" style="margin-top:7px;text-decoration:none;display:inline-block">강의 의뢰하기</a></p>
           </div>
         </div>
         <div class="panel panel--info">
@@ -605,11 +697,106 @@
           </dl>
         </div>
     </div>
+
+    <!-- ══ 강의 의뢰 ═══════════════════════════════════ -->
+        <section class="contactcard" id="lecture-inquiry" aria-labelledby="lectureTitle">
+          <p class="cc-eyebrow">CONTACT · 강의 의뢰</p>
+          <h2 id="lectureTitle">강의 의뢰서 남기기</h2>
+          <p class="cc-lead">
+            기관의 목적과 학습자 수준을 먼저 듣고, 어떤 과정으로 어떻게 진행하면 좋을지 함께 설계합니다.
+            아래 문답에 답해 주시면 그대로 정리해 메일로 보내실 수 있어요.
+          </p>
+
+          <div class="mailbox">
+            <span class="mailbox__label">이메일</span>
+            <a class="mailbox__addr" href="mailto:hyejoung.bae@gmail.com?subject=%EA%B0%95%EC%9D%98%20%EB%AC%B8%EC%9D%98">hyejoung.bae@gmail.com</a>
+            <button class="copybtn" type="button" id="office-copy-email" data-email="hyejoung.bae@gmail.com" aria-describedby="office-copy-status">
+              <span aria-hidden="true">⧉</span><span class="copybtn__label">주소 복사</span>
+            </button>
+          </div>
+          <p class="cc-status" id="office-copy-status" role="status" aria-live="polite"></p>
+
+          <form class="inq" id="office-inquiry-form" novalidate aria-labelledby="office-inquiry-title">
+            <div class="inq__head">
+              <h3 id="office-inquiry-title">문답으로 남기는 강의 문의</h3>
+              <p>필수 세 문항(성함·소속·연락처)만 채우셔도 문의가 됩니다. 일곱 문항을 모두 채워 주시면 더 정확하게 답변드릴 수 있어요.</p>
+            </div>
+
+            <div class="inq__grid">
+              <div class="q q--full">
+                <fieldset class="course">
+                  <legend class="q__label"><span class="qno" aria-hidden="true">01</span>어떤 강의를 의뢰하시나요?</legend>
+                  <label class="course__opt"><input type="radio" name="course" value="생성형 AI 실무 &amp; 업무 자동화"><span>생성형 AI 실무 &amp; 업무 자동화</span></label>
+                  <label class="course__opt"><input type="radio" name="course" value="에니어그램 × AI 참여형 워크숍"><span>에니어그램 × AI 참여형 워크숍</span></label>
+                  <label class="course__opt"><input type="radio" name="course" value="디지털 리터러시 &amp; AI 디지털튜터"><span>디지털 리터러시 &amp; AI 디지털튜터</span></label>
+                  <label class="course__opt"><input type="radio" name="course" value="custom" data-fallback="기타 맞춤 교육" aria-controls="office-course-custom"><span>기타 맞춤 교육</span></label>
+                </fieldset>
+                <p class="q__hint">아직 정하지 않으셨다면 비워 두셔도 됩니다.</p>
+                <div class="q" id="office-course-custom" hidden>
+                  <label class="q__label" for="office-inquiry-course-custom"><span class="qno" aria-hidden="true">↳</span>원하시는 교육 주제를 적어 주세요</label>
+                  <input class="q__input" type="text" id="office-inquiry-course-custom" name="courseCustom" maxlength="80" placeholder="예: 공공기관 문서 작성에 AI 활용하기">
+                </div>
+              </div>
+
+              <div class="q">
+                <label class="q__label" for="office-inquiry-date"><span class="qno" aria-hidden="true">02</span>희망하시는 강의 일자와 시간은 언제인가요?</label>
+                <input class="q__input" type="text" id="office-inquiry-date" name="datetime" maxlength="120" placeholder="예: 2026년 12월 중순, 오후 2시~4시" aria-describedby="office-hint-date">
+                <p class="q__hint" id="office-hint-date">정해지지 않았다면 ‘12월 중’처럼 적어 주셔도 됩니다.</p>
+              </div>
+
+              <div class="q" id="office-field-name">
+                <label class="q__label" for="office-inquiry-name"><span class="qno" aria-hidden="true">03</span>의뢰하시는 분의 성함은 어떻게 되시나요?<span class="q__req">필수</span></label>
+                <input class="q__input" type="text" id="office-inquiry-name" name="name" required autocomplete="name" maxlength="60" aria-describedby="office-error-name">
+                <p class="q__error" id="office-error-name" hidden></p>
+              </div>
+
+              <div class="q" id="office-field-org">
+                <label class="q__label" for="office-inquiry-org"><span class="qno" aria-hidden="true">04</span>소속 기관 또는 단체명을 알려주세요.<span class="q__req">필수</span></label>
+                <input class="q__input" type="text" id="office-inquiry-org" name="organization" required autocomplete="organization" maxlength="80" placeholder="예: ○○구청 인재개발원" aria-describedby="office-error-org">
+                <p class="q__error" id="office-error-org" hidden></p>
+              </div>
+
+              <div class="q">
+                <label class="q__label" for="office-inquiry-place"><span class="qno" aria-hidden="true">05</span>강의는 어디에서 진행되나요?</label>
+                <input class="q__input" type="text" id="office-inquiry-place" name="place" maxlength="120" placeholder="예: 서울 마포구 ○○교육원 / 온라인(Zoom)">
+                <p class="q__hint">지역이나 기관 주소, 또는 온라인·비대면이라고 적어 주세요.</p>
+              </div>
+
+              <div class="q q--full" id="office-field-contact">
+                <label class="q__label" for="office-inquiry-contact"><span class="qno" aria-hidden="true">06</span>답변 받으실 연락처를 남겨주세요.<span class="q__req">필수</span></label>
+                <input class="q__input" type="text" id="office-inquiry-contact" name="contact" required maxlength="100" placeholder="예: hong@example.com 또는 010-1234-5678" aria-describedby="office-hint-contact office-error-contact">
+                <p class="q__hint" id="office-hint-contact">이메일 또는 전화번호 중 편한 쪽으로 적어 주세요.</p>
+                <p class="q__error" id="office-error-contact" hidden></p>
+              </div>
+
+              <div class="q q--full">
+                <label class="q__label" for="office-inquiry-message"><span class="qno" aria-hidden="true">07</span>대상 인원이나 추가로 전하고 싶은 내용이 있나요?</label>
+                <textarea class="q__textarea" id="office-inquiry-message" name="message" rows="4" maxlength="1000" placeholder="예: 20명 내외 / 노트북 지참 가능 / 오전 위주로 희망합니다"></textarea>
+                <p class="q__hint">선택 항목입니다. 비워 두셔도 됩니다.</p>
+              </div>
+            </div>
+
+            <div class="inq__actions">
+              <button class="cc-btn cc-btn--primary" type="submit">강의 문의 메일 작성하기 <span aria-hidden="true">→</span></button>
+              <button class="cc-btn cc-btn--ghost" type="button" id="office-copy-inquiry">작성 내용 복사하기</button>
+            </div>
+            <p class="cc-status" id="office-inquiry-status" role="status" aria-live="polite"></p>
+            <p class="inq__privacy">
+              입력하신 내용은 어느 서버로도 전송되지 않고, 이 브라우저 안에서만 메일 초안으로 정리됩니다.
+              메일 앱이 연결되어 있지 않다면 ‘작성 내용 복사하기’로 본문을 복사해 웹메일에서 보내실 수 있어요.
+            </p>
+            <div class="inq__fallback" id="office-fallback-wrap" hidden>
+              <label class="q__label" for="office-fallback-text">복사할 내용</label>
+              <textarea class="q__textarea" id="office-fallback-text" rows="12" readonly></textarea>
+              <p class="q__hint">전체가 선택되어 있습니다. Ctrl+C(또는 길게 눌러 복사)로 복사해 주세요.</p>
+            </div>
+          </form>
+        </section>
   </main>
 
   <footer class="foot">
     © 2026 배혜정 · 이 오피스는 <strong>index.html</strong> 한 파일로 열립니다<br>
-    강사 소개는 <a href="profile/">profile/</a> 에 그대로 있습니다 · 비서 진보라
+    강의 소개는 <a href="profile/">profile/</a> 에 그대로 있습니다 · 강의 의뢰는 <a href="#lecture-inquiry">여기서</a> · 비서 진보라
   </footer>
 </div>
 
@@ -1311,6 +1498,215 @@
     try{ D[k] = JSON.parse(e.newValue); }catch(err){ return; }
     renderAll();
   });
+
+  /* ── 강의 의뢰: 이메일 복사 · 문답형 폼 ───── */
+  var INQ_EMAIL = "hyejoung.bae@gmail.com";
+  var legacyCopy = function(text){
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:-1000px;left:-1000px;opacity:0";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(err){ ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  };
+  var writeClipboard = function(text, done){
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  };
+
+  var copyEmailBtn = $("#office-copy-email");
+  var copyEmailStatus = $("#office-copy-status");
+  if(copyEmailBtn){
+    copyEmailBtn.addEventListener("click", function(){
+      var email = copyEmailBtn.getAttribute("data-email") || INQ_EMAIL;
+      writeClipboard(email, function(ok){
+        if(copyEmailStatus){
+          copyEmailStatus.textContent = ok
+            ? "이메일 주소를 복사했습니다."
+            : "자동 복사가 되지 않았습니다. 주소를 길게 눌러 직접 복사해 주세요.";
+          copyEmailStatus.className = "cc-status" + (ok ? " is-ok" : " is-warn");
+        }
+        var label = copyEmailBtn.querySelector(".copybtn__label");
+        if(ok){
+          copyEmailBtn.classList.add("is-copied");
+          if(label){
+            var original = label.textContent;
+            label.textContent = "복사됨";
+            setTimeout(function(){ copyEmailBtn.classList.remove("is-copied"); label.textContent = original; }, 2200);
+          }
+        }
+      });
+    });
+  }
+
+  var inqForm = $("#office-inquiry-form");
+  if(inqForm){
+    var inqStatus = $("#office-inquiry-status");
+    var customField = $("#office-course-custom");
+    var customInput = $("#office-inquiry-course-custom");
+    var copyInquiryBtn = $("#office-copy-inquiry");
+    var fallbackWrap = $("#office-fallback-wrap");
+    var fallbackText = $("#office-fallback-text");
+
+    var requiredFields = [
+      { id: "office-inquiry-name", empty: "성함을 적어 주세요." },
+      { id: "office-inquiry-org", empty: "소속 기관 또는 단체명을 적어 주세요." },
+      { id: "office-inquiry-contact", empty: "답변 받으실 이메일 또는 전화번호를 적어 주세요." }
+    ];
+
+    var setInqStatus = function(message, kind){
+      if(!inqStatus) return;
+      inqStatus.textContent = message;
+      inqStatus.className = "cc-status" + (kind ? " is-" + kind : "");
+    };
+    var readValue = function(id){
+      var el = document.getElementById(id);
+      return el ? String(el.value || "").trim() : "";
+    };
+    var setError = function(id, message){
+      var input = document.getElementById(id);
+      var short = id.replace("office-inquiry-", "");
+      var error = document.getElementById("office-error-" + short);
+      var field = input ? input.closest(".q") : null;
+      if(field) field.classList.add("is-invalid");
+      if(input) input.setAttribute("aria-invalid", "true");
+      if(error){ error.textContent = message; error.hidden = false; }
+    };
+    var clearError = function(id){
+      var input = document.getElementById(id);
+      var short = id.replace("office-inquiry-", "");
+      var error = document.getElementById("office-error-" + short);
+      var field = input ? input.closest(".q") : null;
+      if(field) field.classList.remove("is-invalid");
+      if(input) input.removeAttribute("aria-invalid");
+      if(error){ error.textContent = ""; error.hidden = true; }
+    };
+    var validateInquiry = function(){
+      var firstInvalid = null;
+      var mark = function(id, message){
+        setError(id, message);
+        if(!firstInvalid) firstInvalid = document.getElementById(id);
+      };
+      requiredFields.forEach(function(item){
+        clearError(item.id);
+        if(readValue(item.id) === "") mark(item.id, item.empty);
+      });
+      var contactValue = readValue("office-inquiry-contact");
+      if(contactValue !== ""){
+        var digits = contactValue.replace(/[^0-9]/g, "");
+        if(contactValue.indexOf("@") !== -1){
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactValue)) mark("office-inquiry-contact", "이메일 주소 형식을 다시 확인해 주세요. 예: hong@example.com");
+        } else if(digits.length < 7 || digits.length > 16){
+          mark("office-inquiry-contact", "전화번호는 숫자 7~16자리로 적어 주세요. 예: 010-1234-5678");
+        }
+      }
+      return firstInvalid;
+    };
+    var selectedCourse = function(){
+      var picked = inqForm.querySelector('input[name="course"]:checked');
+      if(!picked) return "미정";
+      if(picked.value === "custom") return readValue("office-inquiry-course-custom") || picked.getAttribute("data-fallback") || "기타 맞춤 교육";
+      return picked.value;
+    };
+    var buildInquiry = function(){
+      var course = selectedCourse();
+      var qa = function(no, question, answer){
+        var indented = String(answer).split(/\r?\n/).map(function(line){ return "   " + line; }).join("\n");
+        return no + ". " + question + "\n" + indented;
+      };
+      var body = [
+        "안녕하세요, 배혜정 강사님.",
+        "오피스 홈페이지의 강의 의뢰 폼으로 연락드립니다.",
+        "",
+        qa(1, "어떤 강의를 의뢰하시나요?", course),
+        "",
+        qa(2, "희망하시는 강의 일자와 시간은 언제인가요?", readValue("office-inquiry-date") || "미정"),
+        "",
+        qa(3, "의뢰하시는 분의 성함은 어떻게 되시나요?", readValue("office-inquiry-name")),
+        "",
+        qa(4, "소속 기관 또는 단체명을 알려주세요.", readValue("office-inquiry-org")),
+        "",
+        qa(5, "강의는 어디에서 진행되나요?", readValue("office-inquiry-place") || "미정"),
+        "",
+        qa(6, "답변 받으실 연락처(이메일 또는 전화번호)", readValue("office-inquiry-contact")),
+        "",
+        qa(7, "대상 인원이나 추가로 전하고 싶은 내용이 있나요?", readValue("office-inquiry-message") || "없음"),
+        "",
+        "감사합니다."
+      ].join("\n");
+      var subject = "[강의 의뢰] " +
+        readValue("office-inquiry-org").replace(/\s+/g, " ") + " / " +
+        readValue("office-inquiry-name").replace(/\s+/g, " ") + " - " +
+        course.replace(/\s+/g, " ");
+      return { subject: subject, body: body };
+    };
+    var reportInvalid = function(firstInvalid){
+      setInqStatus("필수 항목을 확인해 주세요. 빨간 안내가 있는 칸을 채우면 됩니다.", "warn");
+      if(firstInvalid && firstInvalid.focus) firstInvalid.focus();
+    };
+    var encodePart = function(text){
+      return encodeURIComponent(text).replace(/[!'()*]/g, function(ch){
+        return "%" + ch.charCodeAt(0).toString(16).toUpperCase();
+      });
+    };
+
+    requiredFields.forEach(function(item){
+      var input = document.getElementById(item.id);
+      if(input) input.addEventListener("input", function(){ clearError(item.id); });
+    });
+    Array.prototype.forEach.call(inqForm.querySelectorAll('input[name="course"]'), function(radio){
+      radio.addEventListener("change", function(){
+        if(!customField) return;
+        if(radio.value === "custom" && radio.checked){
+          customField.hidden = false;
+          if(customInput && customInput.focus) customInput.focus();
+        } else {
+          customField.hidden = true;
+        }
+      });
+    });
+
+    inqForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      var firstInvalid = validateInquiry();
+      if(firstInvalid){ reportInvalid(firstInvalid); return; }
+      var data = buildInquiry();
+      var mailto = "mailto:" + INQ_EMAIL + "?subject=" + encodePart(data.subject) + "&body=" + encodePart(data.body);
+      setInqStatus("메일 앱을 열고 있습니다. 메일 앱이 열리지 않으면 ‘작성 내용 복사하기’를 눌러 주세요.", "ok");
+      window.location.href = mailto;
+    });
+
+    if(copyInquiryBtn){
+      copyInquiryBtn.addEventListener("click", function(){
+        var firstInvalid = validateInquiry();
+        if(firstInvalid){ reportInvalid(firstInvalid); return; }
+        var data = buildInquiry();
+        var payload = "받는 사람: " + INQ_EMAIL + "\n제목: " + data.subject + "\n\n" + data.body;
+        writeClipboard(payload, function(ok){
+          if(ok){
+            if(fallbackWrap) fallbackWrap.hidden = true;
+            setInqStatus("수신 주소와 작성 내용을 복사했습니다. 메일 앱의 받는 사람 칸과 본문에 붙여넣어 주세요.", "ok");
+            return;
+          }
+          setInqStatus("자동 복사가 되지 않았습니다. 아래 칸의 내용을 직접 복사해 주세요.", "warn");
+          if(fallbackWrap && fallbackText){
+            fallbackText.value = payload;
+            fallbackWrap.hidden = false;
+            fallbackText.focus();
+            fallbackText.select();
+          }
+        });
+      });
+    }
+  }
 
   /* ── init ────────────────────────────────── */
   tick();
