@@ -1254,7 +1254,9 @@
         var dt = (dtEl && dtEl.validity && dtEl.validity.valid) ? (fd.get("date") || "").toString() : "";
         D.todo.push({ id: uid(), text: tt, date: dt || "", done: false, at: Date.now() });
         save("todo", D.todo); renderTodo(); renderSecSummary();
-        form.reset(); form.querySelector('input[name="text"]').focus();
+        form.reset();
+        $$(".dchip", form.parentNode).forEach(function(c){ c.setAttribute("aria-pressed","false"); });
+        form.querySelector('input[name="text"]').focus();
         toast(dt ? humanDate(dt) + " 할 일로 저장했습니다" : "할 일을 저장했습니다");
       } else if(kind === "content"){
         var ct = (fd.get("title") || "").toString().trim();
