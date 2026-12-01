@@ -75,7 +75,7 @@
   .page{max-width:1120px;margin:0 auto;padding:clamp(14px,3.2vw,30px) clamp(14px,3.6vw,30px) calc(28px + var(--safe-b))}
 
   /* ── header ───────────────────────────────── */
-  .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-bottom:clamp(14px,2.4vw,22px)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:clamp(14px,2.4vw,22px)}
   .topbar__right{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
   .reqpick{
     display:none;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;
@@ -109,8 +109,8 @@
   .clockchip .dot{width:7px;height:7px;border-radius:50%;background:#54C08A;box-shadow:0 0 0 3px rgba(84,192,138,.18)}
 
   /* ── background music toggle ──────────────── */
-  /* 헤더 아래 한 줄을 통째로 써서 시계 배지·브랜드와 절대 겹치지 않게 합니다. */
-  .bgmrow{flex:1 0 100%;display:flex;justify-content:flex-end;margin-top:2px}
+  /* 헤더 바로 아래 오른쪽 정렬 한 줄 — 시계 배지·브랜드와 절대 겹치지 않습니다. */
+  .bgmrow{display:flex;justify-content:flex-end;margin:-2px 0 clamp(12px,2.2vw,16px)}
   .bgm{
     display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;
     border-radius:999px;border:1px solid rgba(255,255,255,.9);
@@ -605,16 +605,17 @@
         <span id="clockText">12월 1일 (화) · 09:00</span>
       </div>
     </div>
-    <div class="bgmrow">
-      <button class="bgm" id="bgmBtn" type="button" aria-pressed="false" aria-label="배경음악 쩡쩡 힘내 켜기" title="배경음악 · 쩡쩡 힘내">
-        <span class="bgm__ico" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>
-        <span class="bgm__txt">
-          <span class="bgm__title">쩡쩡 힘내</span>
-          <span class="bgm__act" id="bgmAct">BGM · 켜기</span>
-        </span>
-      </button>
-    </div>
   </header>
+
+  <div class="bgmrow">
+    <button class="bgm" id="bgmBtn" type="button" aria-pressed="false" aria-label="배경음악 쩡쩡 힘내 켜기" title="배경음악 · 쩡쩡 힘내">
+      <span class="bgm__ico" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>
+      <span class="bgm__txt">
+        <span class="bgm__title">쩡쩡 힘내</span>
+        <span class="bgm__act" id="bgmAct">BGM · 켜기</span>
+      </span>
+    </button>
+  </div>
 
   <main id="main">
     <div class="layout">
