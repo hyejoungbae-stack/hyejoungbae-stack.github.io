@@ -246,6 +246,18 @@
   }
   .roombadge .dot{width:6px;height:6px;border-radius:50%;background:#54C08A}
 
+  /* 좁은 폰(360px 안팎)에서 하단 배지 두 개와 버튼이 서로 닿지 않도록 */
+  @media (max-width:400px){
+    .roombadge{font-size:9.2px;padding:5px 9px;gap:5px}
+    .roomwx{font-size:8.7px;padding:4px 8px;gap:4px;right:10px}
+  }
+  @media (max-width:345px){
+    .roombadge{font-size:8.5px;padding:4px 7px}
+    .roomwx{font-size:8.1px;padding:3px 6px;bottom:8px;right:8px}
+    .hs__disc{width:34px;height:34px}
+    .hs__pill{font-size:8.3px;padding:2px 5px}
+  }
+
   /* ── 강의 의뢰 바로가기(바로가기 패널 하단) ── */
   .reqrow{
     display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;
