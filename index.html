@@ -1829,6 +1829,10 @@
     Sky_phase = phase; Sky_w = w; Sky_temp = (temp == null ? null : Math.round(temp));
     if(Sky) Sky.set({ phase:phase, w:w, hour:hour, temp:Sky_temp, isDay:isDay });
     skyChip();
+    var kv = $("#kvWeather");
+    if(kv && Sky_temp != null && !(sim && sim.w)){
+      kv.textContent = ANYANG.name + " 기준 " + Sky_temp + "° " + (WMO[code] ? WMO[code][0] : WX_LABEL[w]);
+    }
   }
 
   function skyLoad(){
