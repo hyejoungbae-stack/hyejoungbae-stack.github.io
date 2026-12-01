@@ -504,7 +504,7 @@
             <span class="sr-only">— 책장, AI 리서치 노트 열기</span>
           </button>
 
-          <button class="hs" data-room="news" style="--x:87%;--y:41%;--xm:88%;--ym:41%;--c:#E11D48">
+          <button class="hs" data-room="news" style="--x:87%;--y:41%;--xm:88%;--ym:45%;--c:#E11D48">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-news"/></svg></span>
             <span class="hs__pill">국내 뉴스</span>
             <span class="sr-only">— 책장 아래, 국내 뉴스 열기</span>
@@ -619,7 +619,7 @@
     <div class="sheet__body">
       <div class="block">
         <div class="block__head"><h3>메모 <span class="count" id="memoCount">0</span></h3></div>
-        <form class="addbar" data-form="memo" autocomplete="off">
+        <form class="addbar" data-form="memo" autocomplete="off" novalidate>
           <input name="text" type="text" maxlength="200" placeholder="짧은 메모를 남겨 보세요" aria-label="메모 내용">
           <button class="btn-add" type="submit">추가</button>
         </form>
@@ -627,7 +627,7 @@
       </div>
       <div class="block">
         <div class="block__head"><h3>할 일 <span class="count" id="todoCount">0</span></h3></div>
-        <form class="addbar" data-form="todo" autocomplete="off">
+        <form class="addbar" data-form="todo" autocomplete="off" novalidate>
           <input name="text" type="text" maxlength="200" placeholder="할 일을 적어 주세요" aria-label="할 일 내용">
           <input name="date" type="date" aria-label="할 일 날짜">
           <button class="btn-add" type="submit">추가</button>
@@ -651,7 +651,7 @@
       <button class="xbtn" data-close aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </header>
     <div class="sheet__body">
-      <form class="addbar" data-form="content" autocomplete="off">
+      <form class="addbar" data-form="content" autocomplete="off" novalidate>
         <input name="title" type="text" maxlength="120" placeholder="콘텐츠 아이디어 제목" aria-label="콘텐츠 제목">
         <input name="note" type="text" maxlength="300" placeholder="메모(선택)" aria-label="콘텐츠 메모">
         <button class="btn-add" type="submit">추가</button>
@@ -677,7 +677,7 @@
       <button class="xbtn" data-close aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </header>
     <div class="sheet__body">
-      <form class="addbar" data-form="research" autocomplete="off">
+      <form class="addbar" data-form="research" autocomplete="off" novalidate>
         <input name="title" type="text" maxlength="120" placeholder="제목" aria-label="리서치 제목">
         <input name="url" type="url" maxlength="400" placeholder="링크 https://" aria-label="리서치 링크">
         <input name="note" type="text" maxlength="300" placeholder="메모(선택)" aria-label="리서치 메모">
@@ -1212,7 +1212,8 @@
       } else if(kind === "todo"){
         var tt = (fd.get("text") || "").toString().trim();
         if(!tt){ toast("할 일을 적어 주세요"); return; }
-        var dt = (fd.get("date") || "").toString();
+        var dtEl = form.querySelector('input[name="date"]');
+        var dt = (dtEl && dtEl.validity && dtEl.validity.valid) ? (fd.get("date") || "").toString() : "";
         D.todo.push({ id: uid(), text: tt, date: dt || "", done: false, at: Date.now() });
         save("todo", D.todo); renderTodo(); renderSecSummary();
         form.reset(); form.querySelector('input[name="text"]').focus();
