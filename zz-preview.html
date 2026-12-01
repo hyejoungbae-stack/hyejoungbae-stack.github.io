@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><title>preview</title>
+<style>
+  body{margin:0;background:#3a3550;display:flex;flex-wrap:wrap;gap:14px;padding:12px;font:12px sans-serif;color:#fff}
+  iframe{border:0;background:#F8F3E9;border-radius:8px}
+  div{display:block}
+</style>
+<div><div>390</div><iframe id="w390" src="index.html" width="390" height="844"></iframe></div>
+<div><div>360</div><iframe id="w360" src="index.html" width="360" height="800"></iframe></div>
+<div><div>320</div><iframe id="w320" src="index.html" width="320" height="760"></iframe></div>
+<div><div>1280</div><iframe id="w1280" src="index.html" width="1280" height="900"></iframe></div>
+<script>
+  // 방 카드 안의 핫스팟·요소 위치를 측정해 돌려줍니다.
+  window.measure = function () {
+    var out = {};
+    ['w390','w360','w320','w1280'].forEach(function (id) {
+      var f = document.getElementById(id);
+      var d = f.contentDocument, win = f.contentWindow;
+      var card = d.querySelector('.roomcard');
+      var cr = card.getBoundingClientRect();
+      var items = [];
+      d.querySelectorAll('.hs').forEach(function (b) {
+        var disc = b.querySelector('.hs__disc').getBoundingClientRect();
+        var pill = b.querySelector('.hs__pill').getBoundingClientRect();
+        var box = b.getBoundingClientRect();
+        items.push({
+          room: b.dataset.room,
+          box: [box.left - cr.left, box.top - cr.top, box.width, box.height],
+          disc: [disc.left - cr.left, disc.top - cr.top, disc.width, disc.height],
+          pill: [pill.left - cr.left, pill.top - cr.top, pill.width, pill.height]
+        });
+      });
+      var badges = [];
+      d.querySelectorAll('.roomwx,.roombadge').forEach(function (b) {
+        var r = b.getBoundingClientRect();
+        badges.push({ cls: b.className, rect: [r.left - cr.left, r.top - cr.top, r.width, r.height] });
+      });
+      out[id] = { card: [cr.width, cr.height], items: items, badges: badges };
+    });
+    return out;
+  };
+</script>
