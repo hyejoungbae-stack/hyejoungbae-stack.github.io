@@ -75,7 +75,7 @@
   .page{max-width:1120px;margin:0 auto;padding:clamp(14px,3.2vw,30px) clamp(14px,3.6vw,30px) calc(28px + var(--safe-b))}
 
   /* ── header ───────────────────────────────── */
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:clamp(14px,2.4vw,22px)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-bottom:clamp(14px,2.4vw,22px)}
   .topbar__right{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0}
   .reqpick{
     display:none;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;
@@ -107,6 +107,38 @@
     font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em;
   }
   .clockchip .dot{width:7px;height:7px;border-radius:50%;background:#54C08A;box-shadow:0 0 0 3px rgba(84,192,138,.18)}
+
+  /* ── background music toggle ──────────────── */
+  /* 헤더 아래 한 줄을 통째로 써서 시계 배지·브랜드와 절대 겹치지 않게 합니다. */
+  .bgmrow{flex:1 0 100%;display:flex;justify-content:flex-end;margin-top:2px}
+  .bgm{
+    display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.9);
+    background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 6px 18px -14px rgba(58,38,120,.7), inset 0 1px 0 #fff;
+    cursor:pointer;color:var(--ink-soft);letter-spacing:-.01em;
+    transition:background .16s ease, box-shadow .16s ease, transform .12s ease, border-color .16s ease;
+  }
+  .bgm:hover{background:#fff;box-shadow:0 10px 22px -16px rgba(58,38,120,.9), inset 0 1px 0 #fff}
+  .bgm:active{transform:scale(.98)}
+  .bgm__ico{
+    flex:0 0 auto;width:27px;height:27px;border-radius:50%;
+    display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:7px;
+    background:linear-gradient(150deg,#9B7CFA 0%,#6C4BE8 55%,#5533D6 100%);color:#fff;
+    box-shadow:0 8px 14px -10px rgba(76,47,184,.95), inset 0 1px 0 rgba(255,255,255,.32);
+  }
+  .bgm__ico .bar{width:2.5px;height:5px;border-radius:2px;background:currentColor;opacity:.9;transform-origin:bottom}
+  .bgm__ico .bar:nth-child(2){height:9px;opacity:1}
+  .bgm__ico .bar:nth-child(3){height:6px}
+  .bgm__txt{display:flex;flex-direction:column;gap:1px;text-align:left;line-height:1.18;min-width:0}
+  .bgm__title{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+  .bgm__act{font-size:9.6px;font-weight:700;color:var(--purple);letter-spacing:-.01em;white-space:nowrap}
+  .bgm.is-playing{border-color:rgba(108,75,232,.32);background:rgba(255,255,255,.94)}
+  .bgm.is-playing .bgm__act{color:var(--purple-deep)}
+  .bgm.is-playing .bgm__ico .bar{animation:bgmWave 1.05s ease-in-out infinite}
+  .bgm.is-playing .bgm__ico .bar:nth-child(2){animation-delay:.17s}
+  .bgm.is-playing .bgm__ico .bar:nth-child(3){animation-delay:.34s}
+  @keyframes bgmWave{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
 
   /* ── layout ───────────────────────────────── */
   .layout{
@@ -573,6 +605,15 @@
         <span id="clockText">12월 1일 (화) · 09:00</span>
       </div>
     </div>
+    <div class="bgmrow">
+      <button class="bgm" id="bgmBtn" type="button" aria-pressed="false" aria-label="배경음악 쩡쩡 힘내 켜기" title="배경음악 · 쩡쩡 힘내">
+        <span class="bgm__ico" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>
+        <span class="bgm__txt">
+          <span class="bgm__title">쩡쩡 힘내</span>
+          <span class="bgm__act" id="bgmAct">BGM · 켜기</span>
+        </span>
+      </button>
+    </div>
   </header>
 
   <main id="main">
@@ -979,6 +1020,8 @@
   <span id="toastText"></span>
 </div>
 
+<audio id="officeBgm" src="bgm.mp3" loop preload="metadata"></audio>
+
 <script>
 (function(){
   "use strict";
@@ -1009,6 +1052,33 @@
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ── background music ────────────────────── */
+  var bgmAudio = $("#officeBgm"), bgmBtn = $("#bgmBtn"), bgmAct = $("#bgmAct");
+  function bgmPaint(on){
+    if(!bgmBtn) return;
+    bgmBtn.classList.toggle("is-playing", on);
+    bgmBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    bgmBtn.setAttribute("aria-label", on ? "배경음악 쩡쩡 힘내 일시정지" : "배경음악 쩡쩡 힘내 켜기");
+    if(bgmAct) bgmAct.textContent = on ? "BGM · 재생 중" : "BGM · 켜기";
+  }
+  function bgmStart(){
+    if(!bgmAudio) return;
+    var p;
+    try{ p = bgmAudio.play(); }catch(e){ bgmPaint(false); return; }
+    if(p && p.catch) p.catch(function(){ bgmPaint(false); toast("음악을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요."); });
+  }
+  if(bgmAudio && bgmBtn){
+    try{ bgmAudio.volume = 0.55; }catch(e){}
+    bgmAudio.addEventListener("play", function(){ bgmPaint(true); });
+    bgmAudio.addEventListener("playing", function(){ bgmPaint(true); });
+    bgmAudio.addEventListener("pause", function(){ bgmPaint(false); });
+    bgmAudio.addEventListener("error", function(){ bgmPaint(false); toast("배경음악 파일을 불러오지 못했어요."); });
+    bgmBtn.addEventListener("click", function(){
+      if(bgmAudio.paused) bgmStart(); else bgmAudio.pause();
+    });
+    bgmPaint(!bgmAudio.paused);
   }
 
   /* ── clock ───────────────────────────────── */
