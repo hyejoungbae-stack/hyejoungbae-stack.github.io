@@ -659,7 +659,7 @@
           <div class="roomtone" id="roomTone" aria-hidden="true"></div>
           <div class="roomglow" id="roomGlow" aria-hidden="true"></div>
 
-          <button class="hs" data-room="profile" style="--x:46%;--y:33%;--c:#6C4BE8" aria-haspopup="false">
+          <button class="hs" data-room="profile" style="--x:46%;--y:31.5%;--ym:29%;--c:#6C4BE8" aria-haspopup="false">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-profile"/></svg></span>
             <span class="hs__pill">강사 프로필</span>
             <span class="sr-only">— 모니터 뒤 벽, 새 창에서 강사 프로필 열기</span>
@@ -1593,20 +1593,23 @@
       return { x:.14 + .72*t, y:.60 - .44*Math.sin(Math.PI*t), moon:false };
     }
 
-    function band(baseY, color, amp, n, seed){
+    function band(baseY, color, scale, n, seed){
       ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, H);
-      ctx.lineTo(0, baseY*H);
-      var step = W/n;
+      var step = W/Math.max(1, n - 1);
       for(var i=0;i<n;i++){
-        var x0 = i*step;
-        var peak = baseY*H - amp*H*(0.5 + 0.5*Math.abs(Math.sin(i*1.7 + seed)));
-        ctx.quadraticCurveTo(x0 + step*0.55, peak - amp*H*0.25, x0 + step, baseY*H - amp*H*0.12);
+        var cx = i*step + Math.sin(seed + i*2.1)*step*.22;
+        var amp = .55 + .45*Math.abs(Math.sin(seed*1.7 + i*1.31));
+        var cy = baseY*H - amp*scale*H*.2;
+        var r = scale*W*(.11 + .05*Math.abs(Math.sin(seed + i*2.7)));
+        for(var k=0;k<4;k++){
+          var a = i*1.7 + k*1.9 + seed;
+          var dx = Math.cos(a)*r*.7, dy = Math.sin(a)*r*.32 - k*r*.1;
+          ctx.beginPath();
+          ctx.arc(cx + dx, cy + dy, r*(.72 + .28*Math.abs(Math.sin(a*1.3))), 0, 6.2832);
+          ctx.fill();
+        }
       }
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillRect(0, baseY*H, W, H - baseY*H);
     }
 
     function draw(dt){
@@ -1643,7 +1646,7 @@
 
       /* 해·달 */
       var orb = orbPos(p, st.hour);
-      var ox = orb.x*W, oy = orb.y*H, R = Math.max(2.4, W*0.062);
+      var ox = orb.x*W, oy = orb.y*H, R = Math.max(2.2, W*(orb.moon ? .048 : .058));
       var rg = ctx.createRadialGradient(ox, oy, 0, ox, oy, Math.max(W, H)*.45);
       rg.addColorStop(0, C("orb", 0, p === "night" ? .30 : .52));
       rg.addColorStop(.45, C("orb", 0, p === "night" ? .12 : .18));
@@ -1668,7 +1671,7 @@
         var cl = clouds[c];
         if(!reduce){ cl.x += cl.sp*dt; if(cl.x > 1.45) cl.x = -.45; }
         var cx = cl.x*W, cy = cl.y*H, cs = cl.s*W*.30;
-        var al = (w === "clear" ? .55 : .82)*cl.a;
+        var al = (w === "clear" ? .55 : .82)*cl.a*((p === "night" || p === "sunset") ? .45 : 1);
         var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cs*1.9);
         cg.addColorStop(0, C("cloud", (w === "rain" || p === "night") ? -.14 : .01, al));
         cg.addColorStop(1, C("cloud", 0, 0));
@@ -1677,8 +1680,8 @@
       }
 
       /* 먼 나무 · 가까운 나무 실루엣 */
-      band(.66, C("far", .02, 1), .115, 6, p === "day" ? 1 : 2);
-      band(.80, C("near", 0, 1), .16, 8, p === "day" ? 3 : 4);
+      band(.70, C("far", .02, 1), .9, 6, p === "day" ? 1 : 2);
+      band(.82, C("near", 0, 1), 1.05, 8, p === "day" ? 3 : 4);
 
       /* 비 */
       if(w === "rain"){
@@ -1753,7 +1756,7 @@
       var night = (p === "night");
       card.classList.toggle("is-night", night);
       var base = 0;
-      if(night) base = (w === "rain") ? .60 : (w === "snow" ? .44 : (w === "fog" ? .42 : .46));
+      if(night) base = (w === "rain") ? .62 : (w === "snow" ? .50 : (w === "fog" ? .48 : .56));
       else if(w === "rain") base = .34;
       else if(p === "sunset") base = .22;
       else if(w === "cloudy") base = .14;
