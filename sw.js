@@ -1,0 +1,74 @@
+/* 진보라 오피스 서비스 워커
+   - 설치형 앱(PWA) 요건: fetch 리스너를 가진 서비스 워커
+   - 전략: 같은 출처는 네트워크 우선(항상 최신), 실패할 때만 캐시
+     → 창밖 실시간 날씨와 페이지 업데이트가 옛 캐시에 갇히지 않습니다.
+   - 다른 출처(Open-Meteo 날씨 API, 폰트 CDN, 국내 뉴스 링크)는 건드리지 않고 그대로 통과 */
+const CACHE = 'jinvora-office-v3';
+const CORE = [
+  '/',
+  '/manifest.webmanifest',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/favicon.png'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(function (cache) {
+        // 일부 자산이 실패해도 설치는 계속 진행
+        return Promise.all(CORE.map(function (url) {
+          return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
+        }));
+      })
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys()
+      .then(function (keys) {
+        return Promise.all(keys.map(function (key) {
+          if (key !== CACHE) return caches.delete(key);
+        }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (event) {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return; // 외부 API·CDN은 손대지 않음
+
+  event.respondWith(
+    fetch(req)
+      .then(function (res) {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then(function (cache) {
+            cache.put(req, copy).catch(function () {});
+          }).catch(function () {});
+        }
+        return res;
+      })
+      .catch(function () {
+        return caches.match(req).then(function (hit) {
+          if (hit) return hit;
+          // 오프라인에서 페이지 이동이면 마지막으로 저장된 오피스 화면
+          if (req.mode === 'navigate') {
+            return caches.match('/').then(function (page) {
+              return page || Response.error();
+            });
+          }
+          return Response.error();
+        });
+      })
+  );
+});

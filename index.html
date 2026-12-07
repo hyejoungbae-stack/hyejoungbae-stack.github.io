@@ -23,8 +23,14 @@
 <meta name="twitter:title" content="배혜정 님의 오피스">
 <meta name="twitter:description" content="진보라가 지키는 일곱 개의 방">
 <meta name="twitter:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261202">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236C4BE8'/%3E%3Cpath d='M24 16V38H41' fill='none' stroke='%23fff' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236C4BE8'/%3E%3Cpath d='M24 16V38H41' fill='none' stroke='%23fff' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest?v=20261208">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=20261208">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261208">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261208">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="진보라 오피스">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -2252,6 +2258,16 @@
       .catch(function(){});
   }, 1800);
 })();
+</script>
+<script>
+/* PWA: 홈 화면에 '앱'으로 설치할 수 있게 서비스 워커 등록 (실패해도 화면 동작에는 영향 없음) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function (err) {
+      console.warn('[PWA] 서비스 워커 등록 실패:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>
