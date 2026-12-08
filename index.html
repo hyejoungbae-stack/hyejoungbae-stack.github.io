@@ -342,8 +342,8 @@
   }
   /* 머리 위로 가끔 떠오르는 하트 */
   .bora__heart{
-    position:absolute;left:47.2%;top:52.4%;font-size:11px;line-height:1;opacity:0;
-    filter:drop-shadow(0 2px 3px rgba(80,20,130,.35));
+    position:absolute;left:47.4%;top:50.6%;font-size:11px;line-height:1;opacity:0;
+    filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(80,20,130,.45));
     animation:boraHeart 9.5s ease-in-out infinite;
   }
   /* 진보라를 톡 누르면 인사하는 영역 */
@@ -379,7 +379,7 @@
   @keyframes boraScreen{0%,100%{opacity:.5}50%{opacity:1}}
   @keyframes boraKey{0%,10%{opacity:.95;transform:scale(.65)}24%{opacity:0;transform:scale(1.6)}100%{opacity:0;transform:scale(1.6)}}
   @keyframes boraSpark{0%,100%{opacity:0;transform:scale(.4)}42%{opacity:.95;transform:scale(1)}68%{opacity:0;transform:scale(1.4)}}
-  @keyframes boraHeart{0%{opacity:0;transform:translate(0,2px) scale(.6)}12%{opacity:.9;transform:translate(-2px,-6px) scale(.95)}62%{opacity:.45}86%{opacity:0;transform:translate(-6px,-18px) scale(1.05)}100%{opacity:0;transform:translate(-6px,-18px) scale(1.05)}}
+  @keyframes boraHeart{0%{opacity:0;transform:translate(0,2px) scale(.6)}12%{opacity:.88;transform:translate(-2px,-5px) scale(.95)}55%{opacity:.48}78%{opacity:0;transform:translate(-5px,-14px) scale(1.05)}100%{opacity:0;transform:translate(-5px,-14px) scale(1.05)}}
   @keyframes boraLive{0%{box-shadow:0 0 0 0 rgba(84,192,138,.6)}70%{box-shadow:0 0 0 4px rgba(84,192,138,0)}100%{box-shadow:0 0 0 0 rgba(84,192,138,0)}}
   @media (prefers-reduced-motion:reduce){
     .bora__breath,.bora__screen{opacity:.34}
