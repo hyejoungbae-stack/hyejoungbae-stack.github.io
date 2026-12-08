@@ -899,6 +899,8 @@
     var s = shooterPos();
     var px = (e.clientX - rect.left) * (W / rect.width);
     var py = (e.clientY - rect.top) * (H / rect.height);
+    // 대포 바로 위를 톡 누르면 지금 조준 각도를 그대로 쓴다
+    if (Math.abs(px - s.x) < r * 1.4 && Math.abs(py - s.y) < r * 1.8) return angle;
     var a = Math.atan2(py - s.y, px - s.x);
     // 위쪽 절반만 사용
     if (a > 0) a = (px >= s.x) ? ANGLE_MAX : ANGLE_MIN;
