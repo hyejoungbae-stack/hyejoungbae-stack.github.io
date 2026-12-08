@@ -1437,7 +1437,7 @@
   function onTile(i) {
     var t = S.tiles[i];
     if (!t) return;
-    if (movingFrom != null) { finishMove(i); return; }
+    if (movingFrom != null && !clearing) { finishMove(i); return; }
     if (placing) {
       if (S.tiles[i].t === 'grass') placeAt(i, placing);
       else { toast('빈 풀밭에만 지을 수 있어요'); sfx('no'); }
