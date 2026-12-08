@@ -184,7 +184,7 @@ input{font:inherit;color:inherit}
   position:relative;z-index:1;
   --tile:40px;
   display:grid;
-  grid-template-columns:repeat(8,var(--tile));
+  grid-template-columns:repeat(13,var(--tile));
   grid-auto-rows:var(--tile);
   border-radius:13px;overflow:hidden;
   background:var(--grass2);
@@ -209,29 +209,31 @@ input{font:inherit;color:inherit}
   content:"";position:absolute;inset:0;
   background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 46%);
 }
-.tile.alt .base{filter:brightness(1.035) saturate(1.03)}
+.tile.alt .base{filter:brightness(1.018) saturate(1.015)}
 .tile .art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tile.built .base{background:linear-gradient(158deg,var(--grass1),var(--grass2) 70%)}
 .tile.off .art{filter:saturate(.3) brightness(.94) opacity(.9)}
 .tile.sel .base::after{
   content:"";position:absolute;inset:0;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 3.6px rgba(47,112,72,.6);
+  box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.92),inset 0 0 0 3px rgba(47,112,72,.62);
   border-radius:2px;
 }
 .board.armed .tile.empty::after{
-  content:"";position:absolute;inset:2.5px;border:1.5px dashed rgba(255,255,255,.8);
-  border-radius:4px;pointer-events:none;
+  content:"";position:absolute;inset:10%;border:1px dashed rgba(255,255,255,.42);
+  border-radius:3px;pointer-events:none;
 }
 .board.demolish .tile.built::after{
-  content:"";position:absolute;inset:2.5px;border:1.5px dashed rgba(217,83,79,.75);
-  border-radius:4px;pointer-events:none;
+  content:"";position:absolute;inset:8%;border:1px dashed rgba(217,83,79,.72);
+  border-radius:3px;pointer-events:none;
 }
 .tile .badge{
-  position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;
-  display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);
+  position:absolute;top:.5px;right:.5px;
+  width:clamp(7px,calc(var(--tile,26px) * .38),13px);height:clamp(7px,calc(var(--tile,26px) * .38),13px);
+  border-radius:50%;display:grid;place-items:center;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
   animation:bob 1.9s ease-in-out infinite;
 }
-.tile .badge svg{width:8.5px;height:8.5px}
+.tile .badge svg{width:68%;height:68%}
 .badge.bad{background:#e35d4f}
 .badge.warn{background:#8d8779}
 .tile.pop .art{animation:tilepop .36s cubic-bezier(.2,1.4,.5,1)}
@@ -542,7 +544,7 @@ input{font:inherit;color:inherit}
 'use strict';
 
 /* ============ 상수 ============ */
-var SIZE = 8, N = SIZE*SIZE;
+var SIZE = 13, N = SIZE*SIZE;
 var KEY = 'jjeongjjeong-city.state.v1';
 var MUTE_KEY = 'jjeongjjeong-city.mute.v1';
 
@@ -833,12 +835,14 @@ var ICONS = {
 function defaultState(){
   var t = new Array(N).fill(null);
   function put(r,c,type){ t[r*SIZE+c] = type; }
-  // 기본 마을: 길이 만나는 작은 중심가
-  put(4,2,'road'); put(4,3,'road'); put(4,4,'road'); put(4,5,'road');
-  put(2,3,'road'); put(3,3,'road'); put(5,3,'road');
-  put(3,2,'house'); put(5,4,'house');
-  put(3,4,'shop');
-  put(6,6,'power');
+  /* 기본 마을: 13×13 한가운데서 십자로가 만나는 작은 중심가 */
+  for(var c=2;c<=10;c++) put(6,c,'road');   // 가로 큰길
+  for(var r=2;r<=10;r++) put(r,6,'road');   // 세로 큰길
+  put(5,4,'house'); put(5,8,'house');       // 큰길 위쪽 집들
+  put(7,4,'house'); put(7,8,'house');       // 큰길 아래쪽 집들
+  put(3,5,'cafe'); put(3,7,'shop');         // 큰길 옆 카페·상가
+  put(4,9,'park'); put(9,4,'park');         // 쉼터 두 곳
+  put(10,4,'power'); put(10,8,'power');     // 발전 단지 (아래 양쪽)
   return {
     name:'쩡쩡시티',
     money:3000,
@@ -847,28 +851,73 @@ function defaultState(){
     tiles:t,
     speed:1,
     best:0,
-    v:1
+    v:2
   };
 }
 
 var S = null;
 var fresh = false;
+var migratedFrom = 0;
+
+/* 예전 크기(8×8=64칸 등)의 지도를 13×13 가운데로 옮긴다.
+   지어진 구역의 경계 상자를 찾아 가운데에 맞추므로 길과 건물 모양이 그대로 남는다. */
+function migrateTiles(old, oldSide){
+  var t = new Array(N).fill(null);
+  var i;
+  if(!oldSide){
+    for(i=0;i<Math.min(old.length, N);i++) t[i] = old[i];
+    return t;
+  }
+  var minR = oldSide, maxR = -1, minC = oldSide, maxC = -1;
+  for(i=0;i<old.length;i++){
+    if(!old[i]) continue;
+    var rr = Math.floor(i/oldSide), cc = i%oldSide;
+    if(rr<minR) minR = rr;
+    if(rr>maxR) maxR = rr;
+    if(cc<minC) minC = cc;
+    if(cc>maxC) maxC = cc;
+  }
+  if(maxR < 0) return t;                       /* 빈 도시 */
+  var spanR = maxR-minR+1, spanC = maxC-minC+1;
+  var offR = Math.floor((SIZE - spanR)/2) - minR;
+  var offC = Math.floor((SIZE - spanC)/2) - minC;
+  if(offR < 0) offR = 0;
+  if(offR > SIZE-spanR) offR = SIZE-spanR;
+  if(offC < 0) offC = 0;
+  if(offC > SIZE-spanC) offC = SIZE-spanC;
+  for(i=0;i<old.length;i++){
+    if(!old[i]) continue;
+    var r = Math.floor(i/oldSide)+offR, c = i%oldSide+offC;
+    if(r>=0 && r<SIZE && c>=0 && c<SIZE) t[r*SIZE+c] = old[i];
+  }
+  return t;
+}
 
 function loadState(){
   try{
     var raw = localStorage.getItem(KEY);
     if(raw){
       var o = JSON.parse(raw);
-      if(o && Array.isArray(o.tiles) && o.tiles.length === N){
+      if(o && Array.isArray(o.tiles) && o.tiles.length){
+        var clean = o.tiles.map(function(x){ return TYPES[x] ? x : null; });
+        var outTiles;
+        if(clean.length === N){
+          outTiles = clean;
+        } else {
+          var side = Math.round(Math.sqrt(clean.length));
+          if(side*side !== clean.length || side < 2) side = 0;
+          outTiles = migrateTiles(clean, side);
+          migratedFrom = clean.length;
+        }
         return {
           name: (typeof o.name==='string' && o.name.trim()) ? o.name.slice(0,12) : '쩡쩡시티',
           money: isFinite(o.money) ? Math.max(0, Math.round(o.money)) : 3000,
           day: isFinite(o.day) ? Math.max(1, Math.round(o.day)) : 1,
           pop: isFinite(o.pop) ? Math.max(0, Math.round(o.pop)) : 0,
-          tiles: o.tiles.map(function(x){ return TYPES[x] ? x : null; }),
+          tiles: outTiles,
           speed: (o.speed===0||o.speed===2) ? o.speed : 1,
           best: isFinite(o.best) ? Math.min(3, Math.max(0, Math.round(o.best))) : 0,
-          v:1
+          v:2
         };
       }
     }
@@ -1070,9 +1119,9 @@ function paintTile(i){
   var nRoad=false,eRoad=false,sRoad=false,wRoad=false;
   if(type === 'road'){
     nRoad = (r>0 && S.tiles[(r-1)*SIZE+c]==='road');
-    sRoad = (r<7 && S.tiles[(r+1)*SIZE+c]==='road');
+    sRoad = (r<SIZE-1 && S.tiles[(r+1)*SIZE+c]==='road');
     wRoad = (c>0 && S.tiles[r*SIZE+c-1]==='road');
-    eRoad = (c<7 && S.tiles[r*SIZE+c+1]==='road');
+    eRoad = (c<SIZE-1 && S.tiles[r*SIZE+c+1]==='road');
   }
   var f = (C && C.flags) ? C.flags[i] : null;
   var sig = [type||'', nRoad?1:0, eRoad?1:0, sRoad?1:0, wRoad?1:0,
@@ -1485,7 +1534,7 @@ function measure(){
   if(hintEl) rootEl.style.setProperty('--hintH', hintEl.offsetHeight + 'px');
 
   var availW = stage.clientWidth;
-  var tileW = Math.max(20, Math.floor(availW / SIZE));
+  var tileW = Math.floor(availW / SIZE);
   var need = tileW * SIZE + (hintEl ? hintEl.offsetHeight + gap : 0);
 
   /* 2단계: 가로 폭 기준 최대 타일로 놓았을 때 남는 높이를 하단 여유로
@@ -1500,7 +1549,7 @@ function measure(){
   var h = stage.clientHeight - (hintEl ? hintEl.offsetHeight + gap : 0);
   if(!w || !h) return;
   var t = Math.floor(Math.min(w / SIZE, h / SIZE));
-  t = Math.max(20, t);
+  t = Math.max(16, t);
   board.style.setProperty('--tile', t + 'px');
   var bt = board.offsetTop;
   if(bt > 0) stage.style.setProperty('--bt', bt + 'px');
@@ -1535,6 +1584,11 @@ function boot(){
       toast('팔레트에서 건물을 고르고 땅을 눌러 지어 보세요');
     }, 700);
     save();
+  } else if(migratedFrom){
+    save();
+    setTimeout(function(){
+      toast('지도를 13×13으로 넓혔어요 · 도시는 한가운데 그대로 있어요');
+    }, 650);
   } else if(C && !C.powered){
     setTimeout(function(){ toast('전력이 모자라요 · 발전소를 지어 주세요'); }, 600);
   }
