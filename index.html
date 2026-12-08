@@ -2527,7 +2527,9 @@
 <script>
 /* ── PWA 앱 업데이트 ───────────────────────────────────────────
    1) 새 버전을 자동 감지해 상단 배너로 알리고, 누르면 즉시 새 워커 활성화 + 새로고침
-   2) '🔄 앱 업데이트' 버튼으로 직접 확인 — 새 버전이면 바로 반영, 최신이면 안내 토스트 */
+   2) '🔄 앱 업데이트' 버튼을 누르면 "확인 중..." → 캐시 전부 삭제 → 새 워커 확인(FORCE_UPDATE)
+      → 서버 최신 HTML(no-store) 확인 → **무조건** 새 버전 페이지로 새로고침
+      (GitHub Pages의 max-age=600 HTTP 캐시에 갇혀 '이미 최신'으로 머무는 일을 없앱니다) */
 (function () {
   'use strict';
 
@@ -2543,9 +2545,30 @@
 
   var reg = null;
   var reloading = false;
+  var manualUpdate = false;  // 버튼으로 직접 업데이트 중이면 새로고침은 hardReload가 맡는다
   var dismissed = false;
   var supported = ('serviceWorker' in navigator);
   var hadController = supported && !!navigator.serviceWorker.controller;
+
+  /* ?u=… 로 새로 열렸으면 주소창의 흔적을 지우고(깔끔하게) 완료 안내를 띄운다 */
+  var cameFromUpdate = false;
+  try {
+    var hereUrl = new URL(location.href);
+    if (hereUrl.searchParams.has('u')) {
+      hereUrl.searchParams.delete('u');
+      history.replaceState(null, '', hereUrl.pathname + (hereUrl.search || '') + hereUrl.hash);
+      cameFromUpdate = true;
+    }
+    if (sessionStorage.getItem('bora-updated')) {
+      sessionStorage.removeItem('bora-updated');
+      cameFromUpdate = true;
+    }
+  } catch (e) {}
+  if (cameFromUpdate) {
+    window.addEventListener('load', function () {
+      setTimeout(function () { say('최신 버전으로 새로 불러왔어요 ✨'); }, 1200);
+    });
+  }
 
   function showBar() {
     if (dismissed || reloading) return;
@@ -2571,7 +2594,7 @@
   if (supported) {
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (!hadController) { hadController = true; return; }  // 첫 설치 때는 새로고침하지 않음
-      if (reloading) return;
+      if (reloading || manualUpdate) return;
       reloading = true;
       location.reload();
     });
@@ -2611,64 +2634,113 @@
     activate(w, '앱을 업그레이드하고 있어요…');
   });
 
-  updBtn.addEventListener('click', function () {
-    if (updBtn.classList.contains('is-busy')) return;
-    updBtn.classList.add('is-busy');
-    function done() {
-      updBtn.classList.remove('is-busy');
-    }
+  /* ── 직접 업데이트: 캐시 삭제 → 새 워커 → 서버 확인 → 무조건 새로고침 ── */
+  function clearAllCaches() {
+    if (!(window.caches && caches.keys)) return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        return caches.delete(k).catch(function () {});
+      }));
+    }).catch(function () {});
+  }
 
-    if (!supported) {
-      done();
-      say('이 브라우저는 앱 업데이트를 지원하지 않아요');
-      return;
-    }
-
-    var getReg = navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(reg);
-
-    getReg.then(function (r) {
-      r = r || reg;
-      if (!r) {
-        done();
-        say('이미 최신 버전이에요!');
+  /* reg.update() 뒤 새 워커가 설치(installed)/대기(waiting) 상태가 될 때까지 잠깐 지켜본다 */
+  function waitInstalled(r, ms) {
+    return new Promise(function (resolve) {
+      if (!r) return resolve('none');
+      if (r.waiting) return resolve('waiting');
+      var nw = r.installing;
+      if (!nw) {
+        setTimeout(function () { resolve(r.waiting ? 'waiting' : 'none'); }, 700);
         return;
       }
-      reg = r;
-      /* update()는 새 워커가 설치될 때까지 기다려 주지 않으므로 상태를 잠깐 지켜본다 */
-      return r.update().then(function () {
-        return new Promise(function (resolve) {
-          if (r.waiting) return resolve('waiting');
-          if (r.installing) {
-            var nw = r.installing;
-            var timer = setTimeout(function () {
-              resolve(nw.state === 'installed' ? 'waiting' : 'none');
-            }, 2800);
-            nw.addEventListener('statechange', function () {
-              if (nw.state === 'installed') { clearTimeout(timer); resolve('waiting'); }
-              else if (nw.state === 'redundant') { clearTimeout(timer); resolve('none'); }
-            });
-            return;
-          }
-          setTimeout(function () { resolve(r.waiting ? 'waiting' : 'none'); }, 700);
-        });
-      }).then(function (state) {
-        done();
-        if (state === 'waiting') {
-          barTxt.textContent = '✨ 새 버전을 받았어요!';
-          activate(r.waiting, '새 버전으로 새로고침합니다…');
-          return;
-        }
-        /* 이미 최신: 다음 방문이 가장 최신이 되도록 캐시만 조용히 비운다 */
-        if (window.caches && caches.keys) {
-          caches.keys().then(function (keys) {
-            keys.forEach(function (k) { caches.delete(k); });
-          }).catch(function () {});
-        }
-        say('이미 최신 버전이에요!');
+      var settled = false;
+      function finish(v) { if (!settled) { settled = true; clearTimeout(timer); resolve(v); } }
+      var timer = setTimeout(function () { finish(nw.state === 'installed' ? 'waiting' : 'none'); }, ms || 2600);
+      nw.addEventListener('statechange', function () {
+        if (nw.state === 'installed') finish('waiting');
+        else if (nw.state === 'redundant') finish('none');
       });
+    });
+  }
+
+  /* 기다리는 새 워커에 FORCE_UPDATE를 보내 바로 활성화시킨다 (캐시는 워커가 다시 비움) */
+  function forceActivate(r, ms) {
+    return new Promise(function (resolve) {
+      var w = r && (r.waiting || r.installing);
+      if (!w) return resolve('none');
+      var settled = false;
+      function finish(v) { if (!settled) { settled = true; clearTimeout(timer); resolve(v); } }
+      var timer = setTimeout(function () { finish('timeout'); }, ms || 2200);
+      try { w.postMessage({ type: 'FORCE_UPDATE' }); } catch (e) {}
+      w.addEventListener('statechange', function () {
+        if (w.state === 'activated') finish('activated');
+        else if (w.state === 'redundant') finish('redundant');
+      });
+    });
+  }
+
+  /* 서버의 최신 HTML을 캐시 없이 한 번 받아 두고, 주소에 ?u=를 붙여 무조건 새로 연다 */
+  function hardReload(msg) {
+    if (reloading) return;
+    reloading = true;
+    if (msg) say(msg);
+    try { sessionStorage.setItem('bora-updated', String(Date.now())); } catch (e) {}
+    var url = location.pathname + '?u=' + Date.now() + (location.hash || '');
+    setTimeout(function () {
+      try { location.replace(url); } catch (e) { location.reload(); }
+    }, 220);
+  }
+
+  updBtn.addEventListener('click', function () {
+    if (updBtn.classList.contains('is-busy')) return;
+    var label = updBtn.querySelector('.upd__txt');
+    manualUpdate = true;
+    updBtn.classList.add('is-busy');
+    updBtn.setAttribute('aria-busy', 'true');
+    if (label) label.textContent = '확인 중...';
+    say('최신 버전을 확인하고 있어요…');
+    var started = Date.now();
+
+    function step(ms) {
+      return new Promise(function (res) {
+        setTimeout(res, Math.max(0, ms - (Date.now() - started)));
+      });
+    }
+
+    var getReg = supported && navigator.serviceWorker.getRegistration
+      ? navigator.serviceWorker.getRegistration()
+      : Promise.resolve(reg);
+
+    getReg.catch(function () { return reg; }).then(function (r) {
+      r = r || reg;
+      reg = r;
+      /* ① 이 도메인의 서비스 워커 캐시를 전부 비운다 */
+      return clearAllCaches()
+        .then(function () {
+          /* ② 새 워커를 확인하고, 기다리는 워커가 있으면 바로 활성화 */
+          if (!r) return 'none';
+          return r.update().catch(function () {}).then(function () {
+            return waitInstalled(r, 2600);
+          }).then(function () {
+            return forceActivate(r, 2200);
+          });
+        })
+        .then(function () {
+          /* ③ 서버의 최신 HTML을 HTTP 캐시 없이 확인 */
+          return fetch('/index.html?v=' + Date.now(), { cache: 'no-store' })
+            .catch(function () { return null; });
+        })
+        .then(function () {
+          return step(750);
+        })
+        .then(function () {
+          /* ④ 무조건 최신 버전 페이지를 새로 띄운다 */
+          hardReload('새 버전으로 새로 엽니다 ✨');
+        });
     }).catch(function () {
-      done();
-      say('업데이트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      /* 확인이 실패해도 직접 누른 것이니 새로고침은 진행 */
+      hardReload('앱을 새로 불러옵니다…');
     });
   });
 })();

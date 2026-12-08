@@ -69,6 +69,10 @@ self.addEventListener('message', function (event) {
 
 function remember(req, res) {
   if (!res || !res.ok || res.type !== 'basic') return;
+  // 캐시 무효화용 타임스탬프(?u=·?v=1712345678901)는 매번 새 키가 되므로 저장하지 않는다
+  try {
+    if (/[?&](u|v)=\d{10,}/.test(new URL(req.url).search)) return;
+  } catch (e) {}
   const copy = res.clone();
   caches.open(CACHE)
     .then(function (cache) { return cache.put(req, copy); })
