@@ -2,8 +2,10 @@
    - 설치형 앱(PWA) 요건: fetch 리스너를 가진 서비스 워커
    - 전략: 같은 출처는 네트워크 우선(항상 최신), 실패할 때만 캐시
      → 창밖 실시간 날씨와 페이지 업데이트가 옛 캐시에 갇히지 않습니다.
-   - 다른 출처(Open-Meteo 날씨 API, 폰트 CDN, 국내 뉴스 링크)는 건드리지 않고 그대로 통과 */
-const CACHE = 'jinvora-office-v4';
+   - 다른 출처(Open-Meteo 날씨 API, 폰트 CDN, 국내 뉴스 링크)는 건드리지 않고 그대로 통과
+   - 앱 업그레이드: 페이지에서 {type:'SKIP_WAITING'} 또는 {type:'FORCE_UPDATE'} 메시지를 보내면
+     기다리던 새 워커가 바로 활성화되고(필요하면 캐시도 비움) 앱이 스스로 새로고침됩니다. */
+const CACHE = 'jinvora-office-v5';
 /* 이 워커는 루트(오피스) 화면만 맡는다. /korea-news/, /profile/ 같은 하위 독립 프로젝트는
    자체 갱신·캐시 규칙을 그대로 쓰도록 가로채지도, 캐시하지도 않고 브라우저에 넘긴다. */
 const BYPASS = /^\/(korea-news|profile)(\/|$)/;
@@ -26,7 +28,6 @@ self.addEventListener('install', function (event) {
           return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
         }));
       })
-      .then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -40,6 +41,28 @@ self.addEventListener('activate', function (event) {
       })
       .then(function () { return self.clients.claim(); })
   );
+});
+
+/* ── 앱 업그레이드 요청 ───────────────────── */
+self.addEventListener('message', function (event) {
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+
+  if (data.type === 'FORCE_UPDATE') {
+    event.waitUntil(
+      caches.keys()
+        .then(function (keys) {
+          return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+        })
+        .catch(function () {})
+        .then(function () { return self.skipWaiting(); })
+    );
+  }
 });
 
 self.addEventListener('fetch', function (event) {

@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf3dc">
+<title>쩡쩡시티</title>
+<style>
+:root{
+  --ink:#4a3f31; --ink-soft:#7c6f5c; --muted:#9c9078;
+  --paper:#fffaf0; --paper2:#fff3d9; --line:#e6d3ac;
+  --chip:#fdf5e4; --chip-line:#efdfbb;
+  --accent:#3f8f5a; --accent-ink:#2f7048;
+  --gold:#e9a53a; --danger:#d9534f; --violet:#7455cf;
+  --shadow:0 4px 12px rgba(96,76,42,.13);
+  --sky1:#fff8e5; --sky2:#e9f4fb; --sky3:#ddefe2;
+  --grass1:#abdf8c; --grass2:#95d077; --grass3:#85c36a;
+  --dark:0;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#f2e9d9; --ink-soft:#cbc0ac; --muted:#a89a8b;
+    --paper:#282219; --paper2:#312a20; --line:#4d4235;
+    --chip:#2e271e; --chip-line:#483c2e;
+    --accent:#5cbb7c; --accent-ink:#93dfab; --gold:#f0b455; --danger:#e2706c; --violet:#9d82ee;
+    --shadow:0 4px 14px rgba(0,0,0,.45);
+    --sky1:#1d1a14; --sky2:#171c22; --sky3:#141d1a;
+    --grass1:#87b873; --grass2:#78a966; --grass3:#6c9d5b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;-webkit-text-size-adjust:100%}
+body{
+  font-family:Pretendard,-apple-system,system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(120% 70% at 50% -8%, var(--sky1) 0%, var(--sky2) 48%, var(--sky3) 100%);
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:manipulation;
+  overscroll-behavior:none;
+}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+
+.app{
+  height:100vh; height:100dvh;
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  grid-template-areas:"back" "hud" "stage" "palette";
+  gap:6px;
+  padding:max(6px,env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));
+  max-width:540px; margin:0 auto;
+}
+
+/* ---------- 오피스로 돌아가기 ---------- */
+.gback{grid-area:back;display:flex;justify-content:flex-start;min-width:0}
+.ghome{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 11px 4px 9px;
+  border-radius:999px;border:1px solid var(--chip-line);background:var(--chip);
+  color:var(--ink-soft);font-size:11.5px;font-weight:700;line-height:1.45;
+  text-decoration:none;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 1px 0 rgba(150,120,70,.08);
+}
+.ghome:hover{background:var(--paper);color:var(--ink)}
+.ghome:active{transform:translateY(.5px)}
+
+/* ---------- HUD ---------- */
+.hud{grid-area:hud;display:grid;gap:5px;min-width:0}
+.hud-top{display:flex;align-items:stretch;gap:5px;min-width:0}
+.nameplate{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;
+  background:var(--paper);border:1.5px solid var(--line);border-radius:12px;
+  padding:4px 8px 4px 6px;box-shadow:var(--shadow);
+}
+.nameplate .pin{width:15px;height:15px;flex:0 0 auto}
+.city-input{
+  flex:1 1 auto;min-width:0;width:100%;border:0;background:transparent;outline:none;
+  font-family:Jua,Pretendard,sans-serif;font-size:17px;line-height:1.2;
+  letter-spacing:.01em;padding:2px 0;
+}
+.city-input::selection{background:#ffe6a8;color:#3a3024}
+.city-input:focus{text-decoration:underline;text-decoration-color:#e3c88c;text-underline-offset:3px}
+.ctrls{display:flex;gap:4px;flex:0 0 auto}
+.rbtn{
+  position:relative;width:33px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--paper);box-shadow:var(--shadow);display:grid;place-items:center;
+  transition:transform .12s;
+}
+.rbtn:active{transform:scale(.93)}
+.rbtn svg{width:17px;height:17px;display:block}
+.rbtn .tag{
+  position:absolute;right:-4px;bottom:-4px;
+  font:700 8px/1 'JetBrains Mono',monospace;padding:2px 3px;border-radius:5px;
+  background:var(--accent);color:#fff;letter-spacing:-.02em;
+}
+.rbtn.muted{opacity:.55}
+
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.stat{
+  background:var(--paper);border:1.5px solid var(--line);border-radius:11px;
+  padding:4px 1px 3px;display:grid;justify-items:center;gap:1px;box-shadow:var(--shadow);
+  min-width:0;overflow:hidden;
+}
+.stat .sv{display:flex;align-items:center;gap:1px;min-width:0}
+.stat svg{width:12px;height:12px;flex:0 0 auto}
+.stat b{
+  font:700 13px/1.15 'JetBrains Mono','Pretendard',monospace;letter-spacing:-.04em;
+  white-space:nowrap;
+}
+.stat .lb{font-size:8.5px;line-height:1;color:var(--muted);letter-spacing:.03em;font-style:normal}
+.stat.low b{color:var(--danger)}
+.stat.mid b{color:#c98a24}
+.stat.high b{color:var(--accent-ink)}
+.stat.flash b{animation:flashNum .55s ease-out}
+
+.grade-row{display:flex;align-items:center;gap:6px;min-width:0}
+.grade-badge{
+  display:flex;align-items:center;gap:3px;flex:0 0 auto;
+  background:linear-gradient(#fff8e3,#ffeec4);border:1.5px solid #ecd39a;border-radius:9px;
+  padding:2px 6px 2px 5px;font-family:Jua,Pretendard,sans-serif;font-size:11px;color:#8a6a1e;
+  white-space:nowrap;
+}
+@media (prefers-color-scheme:dark){
+  .grade-badge{background:linear-gradient(#3a3120,#332b1b);border-color:#5b4a28;color:#e8c884}
+}
+.grade-badge svg{width:11px;height:11px}
+.grade-track{
+  flex:1 1 auto;min-width:0;height:5px;border-radius:99px;background:var(--chip);
+  border:1px solid var(--chip-line);overflow:hidden;
+}
+.grade-track i{
+  display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#9adb8f,#4f9e63);transition:width .6s ease;
+}
+.grade-next{flex:0 0 auto;font-size:8.5px;color:var(--muted);white-space:nowrap;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- MAP ---------- */
+.stage{
+  grid-area:stage;min-height:0;min-width:0;position:relative;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:7px;
+}
+.sky{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sky .sun{
+  position:absolute;left:50%;transform:translateX(-50%);
+  top:calc(var(--bt,120px) - 62px);
+  width:132px;height:132px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,241,199,.98) 33%,rgba(255,228,153,.7) 47%,rgba(255,228,153,0) 70%);
+}
+.sky .cloud{
+  position:absolute;height:13px;border-radius:99px;
+  background:rgba(255,255,255,.78);box-shadow:0 3px 10px rgba(150,175,190,.16);
+}
+.sky .cloud::before,.sky .cloud::after{
+  content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.82);
+}
+.sky .cloud::before{width:19px;height:19px;top:-9px;left:9px}
+.sky .cloud::after{width:12px;height:12px;top:-5px;left:31px}
+.sky .c1{width:50px;left:7%;top:calc(var(--bt,120px) - 96px)}
+.sky .c2{width:34px;right:8%;top:calc(var(--bt,120px) - 44px);opacity:.7}
+.sky .c3{width:40px;right:27%;top:calc(var(--bt,120px) - 118px);opacity:.55}
+.sky .c4{width:28px;left:26%;top:calc(var(--bt,120px) - 30px);opacity:.5}
+.sky .birds{position:absolute;left:16%;top:calc(var(--bt,120px) - 128px);width:58px;height:20px;color:rgba(120,140,150,.42)}
+@media (prefers-color-scheme:dark){
+  .sky .sun{background:radial-gradient(circle,rgba(240,180,85,.28),rgba(240,180,85,0) 68%)}
+  .sky .cloud,.sky .cloud::before,.sky .cloud::after{background:rgba(190,205,215,.13)}
+  .sky .birds{color:rgba(180,200,210,.22)}
+}
+.hint{
+  position:relative;z-index:1;display:flex;align-items:center;gap:5px;
+  font-size:10.5px;color:var(--ink-soft);background:var(--paper);
+  border:1.5px solid var(--line);border-radius:99px;padding:3px 10px;
+  box-shadow:var(--shadow);max-width:100%;overflow:hidden;white-space:nowrap;
+  text-overflow:ellipsis;line-height:1.3;
+}
+.hint .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.hint.on .dot{background:var(--accent)}
+.hint.danger .dot{background:var(--danger)}
+.hint b{font-weight:700;color:var(--ink)}
+.board{
+  position:relative;z-index:1;
+  --tile:40px;
+  display:grid;
+  grid-template-columns:repeat(8,var(--tile));
+  grid-auto-rows:var(--tile);
+  border-radius:13px;overflow:hidden;
+  background:var(--grass2);
+  box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--line),0 14px 26px rgba(74,58,32,.24);
+}
+.tile{
+  position:relative;width:var(--tile);height:var(--tile);
+  background:var(--grass2);overflow:hidden;display:block;
+  border-radius:0;
+}
+.tile .base{
+  position:absolute;inset:0;
+  background:linear-gradient(158deg,var(--grass1),var(--grass2) 58%,var(--grass3));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(52,82,36,.08);
+}
+.tile .base::before{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.3px);
+  background-size:13px 13px;opacity:.32;
+}
+.tile .base::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 46%);
+}
+.tile.alt .base{filter:brightness(1.035) saturate(1.03)}
+.tile .art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tile.built .base{background:linear-gradient(158deg,var(--grass1),var(--grass2) 70%)}
+.tile.off .art{filter:saturate(.3) brightness(.94) opacity(.9)}
+.tile.sel .base::after{
+  content:"";position:absolute;inset:0;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),inset 0 0 0 3.6px rgba(47,112,72,.6);
+  border-radius:2px;
+}
+.board.armed .tile.empty::after{
+  content:"";position:absolute;inset:2.5px;border:1.5px dashed rgba(255,255,255,.8);
+  border-radius:4px;pointer-events:none;
+}
+.board.demolish .tile.built::after{
+  content:"";position:absolute;inset:2.5px;border:1.5px dashed rgba(217,83,79,.75);
+  border-radius:4px;pointer-events:none;
+}
+.tile .badge{
+  position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;
+  display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);
+  animation:bob 1.9s ease-in-out infinite;
+}
+.tile .badge svg{width:8.5px;height:8.5px}
+.badge.bad{background:#e35d4f}
+.badge.warn{background:#8d8779}
+.tile.pop .art{animation:tilepop .36s cubic-bezier(.2,1.4,.5,1)}
+.tile.rise .art{animation:riseIn .5s ease-out}
+
+/* ---------- PALETTE ---------- */
+.palette{grid-area:palette;min-width:0}
+.pal-title,.pal-note{display:none}
+.pal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.pal{
+  position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;
+  column-gap:5px;padding:4px 6px 4px 5px;border-radius:11px;text-align:left;
+  background:var(--paper);border:1.5px solid var(--line);box-shadow:var(--shadow);
+  min-width:0;overflow:hidden;transition:transform .12s,background .15s,border-color .15s;
+}
+.pal:active{transform:scale(.95)}
+.pal .pi{width:24px;height:24px;display:block;grid-row:1/3}
+.pal .pn{font-size:10.5px;line-height:1.15;color:var(--ink-soft);white-space:nowrap;letter-spacing:-.02em}
+.pal .pc{
+  font:700 9px/1 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:-.03em;
+  margin-top:1px;
+}
+.pal[aria-pressed="true"]{
+  background:linear-gradient(#eaf7ea,#d8f0dc);border-color:#7cbf8d;
+  box-shadow:0 0 0 2px rgba(63,143,90,.22),var(--shadow);
+}
+.pal[aria-pressed="true"] .pn{color:var(--accent-ink);font-weight:700}
+.pal.poor{opacity:.5}
+.pal.demolish[aria-pressed="true"]{background:linear-gradient(#fdeceb,#fbdcd9);border-color:#e08d87;box-shadow:0 0 0 2px rgba(217,83,79,.2),var(--shadow)}
+@media (prefers-color-scheme:dark){
+  .pal[aria-pressed="true"]{background:linear-gradient(#2c4033,#26382c);border-color:#5f9c72}
+  .pal.demolish[aria-pressed="true"]{background:linear-gradient(#3a2724,#33211f);border-color:#8c5450}
+}
+
+/* ---------- overlays ---------- */
+.toast{
+  position:fixed;left:50%;z-index:50;
+  bottom:calc(146px + env(safe-area-inset-bottom));
+  transform:translate(-50%,8px);
+  background:rgba(46,38,28,.93);color:#fff8ea;
+  padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  max-width:min(340px,88vw);text-align:center;line-height:1.35;
+  box-shadow:0 6px 18px rgba(0,0,0,.25);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.banner{
+  position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:55;
+  transform:translate(-50%,-24px) scale(.92);opacity:0;pointer-events:none;
+  background:linear-gradient(140deg,#7d5fd8,#5b8fd6);color:#fff;
+  padding:10px 16px;border-radius:14px;text-align:center;
+  box-shadow:0 10px 26px rgba(80,60,160,.35);
+  transition:opacity .3s,transform .3s;
+  max-width:88vw;
+}
+.banner.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.banner small{display:block;font-size:9.5px;letter-spacing:.14em;opacity:.85;margin-bottom:2px}
+.banner b{font-family:Jua,Pretendard,sans-serif;font-size:16px;font-weight:400}
+
+.sheet{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(38,30,20,.34);backdrop-filter:blur(2px);
+  padding:0 8px calc(8px + env(safe-area-inset-bottom));
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet-card{
+  width:100%;max-width:420px;background:var(--paper);
+  border:2px solid var(--line);border-radius:18px;
+  box-shadow:0 22px 44px rgba(30,20,10,.3);
+  padding:11px;display:grid;grid-template-columns:62px 1fr;gap:8px 11px;
+  transform:translateY(16px);transition:transform .22s cubic-bezier(.2,1.2,.6,1);
+}
+.sheet.on .sheet-card{transform:translateY(0)}
+.sheet-art{
+  width:62px;height:62px;border-radius:14px;overflow:hidden;
+  background:linear-gradient(158deg,var(--grass1),var(--grass3));
+  border:1.5px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+}
+.sheet-art svg{width:100%;height:100%;display:block}
+.sheet-body{min-width:0;align-self:center}
+.sheet-body h2{
+  font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16px;
+  display:flex;align-items:center;gap:5px;
+}
+.sheet-body h2 em{
+  font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--muted);letter-spacing:-.02em;
+}
+.sheet-body p{font-size:11.5px;line-height:1.45;color:var(--ink-soft);margin-top:3px}
+.sheet-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.sheet-chips span{
+  font-size:9.5px;padding:2px 6px;border-radius:99px;
+  background:var(--chip);border:1px solid var(--chip-line);color:var(--ink-soft);
+  white-space:nowrap;
+}
+.sheet-chips span.ok{border-color:#8cc79b;color:var(--accent-ink);background:rgba(96,190,124,.12)}
+.sheet-chips span.no{border-color:#e0a09b;color:#b8453f;background:rgba(217,83,79,.1)}
+.sheet-status{
+  grid-column:1/-1;font-size:10.5px;line-height:1.4;color:var(--ink-soft);
+  border-top:1px dashed var(--line);padding-top:6px;display:flex;align-items:center;gap:5px;
+}
+.sheet-actions{grid-column:1/-1;display:flex;gap:6px}
+.btn{
+  flex:1;padding:9px 10px;border-radius:12px;font-size:12.5px;font-weight:700;
+  background:var(--chip);border:1.5px solid var(--chip-line);color:var(--ink);
+  transition:transform .12s;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(#5fbe7f,#3f9a5e);border-color:#31804d;color:#fff}
+.btn.danger{background:linear-gradient(#f0837c,#dd5d55);border-color:#c44a42;color:#fff}
+.btn.wide{flex:1.6}
+
+.confirm{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;
+  background:rgba(38,30,20,.4);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.confirm.on{opacity:1;pointer-events:auto}
+.confirm-card{
+  width:100%;max-width:310px;background:var(--paper);border:2px solid var(--line);
+  border-radius:18px;padding:15px 14px 13px;box-shadow:0 24px 48px rgba(30,20,10,.32);
+  text-align:center;transform:scale(.94);transition:transform .2s cubic-bezier(.2,1.3,.6,1);
+}
+.confirm.on .confirm-card{transform:scale(1)}
+.confirm-card .em{font-size:24px;line-height:1}
+.confirm-card h3{
+  font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:15.5px;margin:6px 0 4px;
+}
+.confirm-card p{font-size:11.5px;line-height:1.5;color:var(--ink-soft)}
+.confirm-card .sheet-actions{margin-top:11px}
+
+/* ---------- animations ---------- */
+@keyframes flashNum{0%{transform:scale(1)}35%{transform:scale(1.16);color:var(--gold)}100%{transform:scale(1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes tilepop{0%{transform:scale(.55) translateY(6px);opacity:.4}60%{transform:scale(1.06) translateY(0);opacity:1}100%{transform:scale(1)}}
+@keyframes riseIn{0%{transform:translateY(4px);opacity:.5}100%{transform:translateY(0);opacity:1}}
+@keyframes smokeUp{
+  0%{transform:translate(0,2px) scale(.55);opacity:0}
+  25%{opacity:.75}
+  100%{transform:translate(-5px,-13px) scale(1.35);opacity:0}
+}
+@keyframes pulseDot{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes floatCube{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes glowBreath{0%,100%{opacity:.35}50%{opacity:.8}}
+.smoke{animation:smokeUp 3.6s ease-out infinite;transform-origin:center}
+.smoke.s2{animation-delay:1.2s}
+.smoke.s3{animation-delay:2.4s}
+.pulse-dot{animation:pulseDot 2.1s ease-in-out infinite;transform-origin:center}
+.float-cube{animation:floatCube 3s ease-in-out infinite;transform-origin:center}
+.glow-line{animation:glowBreath 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+}
+
+/* ---------- wide window ---------- */
+@media (min-width:760px){
+  .app{
+    max-width:1040px;
+    grid-template-columns:minmax(0,1fr) 322px;
+    grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"back back" "hud hud" "stage palette";
+    gap:10px 14px;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .hud{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"top stats" "grade stats";gap:6px 12px;align-items:center}
+  .hud-top{grid-area:top;flex-direction:column;align-items:stretch;gap:6px}
+  .ctrls{justify-content:flex-start}
+  .nameplate{padding:6px 10px;max-width:420px}
+  .city-input{font-size:19px}
+  .stats{grid-area:stats;align-content:center;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .stat{padding:7px 2px 5px}
+  .stat b{font-size:14px}
+  .grade-row{grid-area:grade}
+  .stage{place-items:start center}
+  .sky .c1{top:10px}
+  .sky .c2{top:46px}
+  .sky .c3{top:2px}
+  .sky .c4{top:66px}
+  .sky .birds{top:-6px}
+  .sky .sun{top:-10px}
+  .palette{display:flex;flex-direction:column;gap:7px;background:var(--paper);
+    border:1.5px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);align-self:start}
+  .pal-title{display:block;font-family:Jua,Pretendard,sans-serif;font-size:12.5px;color:var(--ink-soft);letter-spacing:.02em}
+  .pal-note{display:block;font-size:9.5px;line-height:1.5;color:var(--muted);border-top:1px dashed var(--line);padding-top:7px}
+  .pal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
+  .pal{padding:6px 7px;column-gap:6px}
+  .pal .pn{font-size:11px}
+  .pal .pc{font-size:9px}
+  .toast{bottom:auto;top:calc(18px + env(safe-area-inset-top));left:auto;right:16px;transform:translate(0,8px)}
+  .toast.on{transform:translate(0,0)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="gback"><a class="ghome" href="../../">← 오피스 홈</a></div>
+
+  <header class="hud">
+    <div class="hud-top">
+      <div class="nameplate">
+        <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c-3.9 0-7 3.05-7 6.8C5 14.2 12 22 12 22s7-7.8 7-13C19 5.25 15.9 2.2 12 2.2z" fill="#e8735a"/><circle cx="12" cy="8.7" r="2.5" fill="#fff7e8"/></svg>
+        <input id="cityName" class="city-input" value="쩡쩡시티" maxlength="12" aria-label="도시 이름" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="ctrls">
+        <button class="rbtn" id="speedBtn" aria-label="배속 전환" title="배속">
+          <span id="speedGlyph"></span><span class="tag" id="speedTag">1x</span>
+        </button>
+        <button class="rbtn" id="muteBtn" aria-label="소리 끄기" title="소리"></button>
+        <button class="rbtn" id="resetBtn" aria-label="도시 초기화" title="초기화">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 4v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="grade-row">
+      <div class="grade-badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.95-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z" fill="#e9a53a" stroke="#c98a24" stroke-width="1"/></svg>
+        <span id="gradeName">작은 마을</span>
+      </div>
+      <div class="grade-track"><i id="gradeFill"></i></div>
+      <span class="grade-next" id="gradeNext">다음 활기찬 타운</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat" id="stMoney">
+        <div class="sv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#f2b23e"/><circle cx="12" cy="12" r="6.4" fill="#ffd37a"/><text x="12" y="15.6" text-anchor="middle" font-size="8.4" font-weight="700" fill="#a9761a" font-family="Pretendard,sans-serif">원</text></svg><b id="vMoney">3,000</b></div>
+        <i class="lb">자금</i>
+      </div>
+      <div class="stat" id="stPop">
+        <div class="sv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.4" r="3.1" fill="#7fb2e0"/><path d="M2.8 19c0-3.4 2.8-5.6 6.2-5.6S15.2 15.6 15.2 19z" fill="#7fb2e0"/><circle cx="16.6" cy="9.6" r="2.5" fill="#a9cbe8"/><path d="M14.6 18.9c.2-2.6 1.7-4.3 4-4.3 2 0 3.6 1.3 3.9 3.3z" fill="#a9cbe8"/></svg><b id="vPop">0</b></div>
+        <i class="lb">인구</i>
+      </div>
+      <div class="stat" id="stPower">
+        <div class="sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 1.8L4.6 13.4h5.2L8.4 22.2l9.2-12.1h-5.3z" fill="#f2b23e" stroke="#c98a24" stroke-width="1" stroke-linejoin="round"/></svg><b id="vPower">0/0</b></div>
+        <i class="lb">전력 공급/필요</i>
+      </div>
+      <div class="stat" id="stHappy">
+        <div class="sv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#ffd77a"/><circle cx="9" cy="10" r="1.35" fill="#6b5220"/><circle cx="15" cy="10" r="1.35" fill="#6b5220"/><path d="M7.6 14.1a4.8 4.8 0 0 0 8.8 0" stroke="#6b5220" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><b id="vHappy">0%</b></div>
+        <i class="lb">행복도</i>
+      </div>
+      <div class="stat" id="stDay">
+        <div class="sv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.6" width="18" height="16.4" rx="3" fill="#8ec2a0"/><rect x="3" y="4.6" width="18" height="4.4" rx="2.2" fill="#5f9c78"/><rect x="7" y="2.4" width="2.2" height="4.4" rx="1.1" fill="#4d7d61"/><rect x="14.8" y="2.4" width="2.2" height="4.4" rx="1.1" fill="#4d7d61"/><text x="12" y="17.6" text-anchor="middle" font-size="7.6" font-weight="700" fill="#fff" font-family="Pretendard,sans-serif">D</text></svg><b id="vDay">1</b></div>
+        <i class="lb">일수</i>
+      </div>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="sky" aria-hidden="true">
+      <i class="sun"></i>
+      <i class="cloud c1"></i>
+      <i class="cloud c2"></i>
+      <i class="cloud c3"></i>
+      <i class="cloud c4"></i>
+      <svg class="birds" viewBox="0 0 120 40">
+        <path d="M6 18q5-5 10 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M14 22q4-4 8 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M32 10q4-4 8 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="board" id="board" role="grid" aria-label="쩡쩡시티 지도"></div>
+    <div class="hint" id="hint"><span class="dot"></span><span id="hintText">건물을 고르면 땅을 탭해 지을 수 있어요</span></div>
+  </section>
+
+  <footer class="palette">
+    <div class="pal-title">건설 팔레트</div>
+    <div class="pal-grid" id="palGrid"></div>
+    <div class="pal-note">주택·상가·카페·도서관·AI 센터는<br>전력과 도로가 갖춰져야 작동해요.</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="banner" id="banner"><small>도시 성장</small><b id="bannerText">활기찬 타운</b></div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-card" id="sheetCard">
+    <div class="sheet-art" id="sheetArt"></div>
+    <div class="sheet-body">
+      <h2 id="sheetTitle">주택</h2>
+      <p id="sheetDesc"></p>
+      <div class="sheet-chips" id="sheetChips"></div>
+    </div>
+    <div class="sheet-status" id="sheetStatus"></div>
+    <div class="sheet-actions">
+      <button class="btn danger" id="sheetRemove">철거</button>
+      <button class="btn wide" id="sheetClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm" id="confirm">
+  <div class="confirm-card">
+    <div class="em">🏙️</div>
+    <h3>도시를 처음부터 다시 지을까요?</h3>
+    <p>지금까지 지은 건물, 자금, 인구가 모두 사라지고<br>처음 마을과 3,000원으로 돌아갑니다.</p>
+    <div class="sheet-actions">
+      <button class="btn" id="confirmNo">취소</button>
+      <button class="btn danger" id="confirmYes">되돌리기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ 상수 ============ */
+var SIZE = 8, N = SIZE*SIZE;
+var KEY = 'jjeongjjeong-city.state.v1';
+var MUTE_KEY = 'jjeongjjeong-city.mute.v1';
+
+var TYPE_ORDER = ['road','house','shop','park','power','cafe','library','ai'];
+
+var TYPES = {
+  road:   {name:'도로',   cost:10,  power:0,  income:0,   roadReq:false,
+           desc:'건물과 건물을 잇는 길. 주택·상가·카페·도서관·AI 센터는 도로에 닿아야 작동해요.'},
+  house:  {name:'주택',   cost:100, power:2,  income:8,   roadReq:true,
+           desc:'사람이 사는 집. 전력과 도로가 갖춰지면 인구가 늘고 세금이 들어와요.'},
+  shop:   {name:'상가',   cost:150, power:3,  income:20,  roadReq:true,
+           desc:'동네 가게. 전력과 도로가 있으면 장사가 잘 되어 세수가 들어와요.'},
+  park:   {name:'공원',   cost:60,  power:0,  income:-3,  roadReq:false,
+           desc:'나무와 벤치가 있는 쉼터. 행복도를 올리고 옆 건물의 인구·세수를 북돋아요.'},
+  power:  {name:'발전소', cost:400, power:0,  supply:14, income:-8, roadReq:false,
+           desc:'도시 전체에 전력을 보냅니다. 공급 14, 운영비는 하루 8원이에요.'},
+  cafe:   {name:'카페',   cost:220, power:2,  income:16,  roadReq:true,
+           desc:'커피 향이 도는 카페. 행복도 보너스와 이웃 시너지가 함께 붙어요.'},
+  library:{name:'도서관', cost:500, power:4,  income:-6,  roadReq:true,
+           desc:'교육의 심장. 행복도를 크게 올리고 주변 건물의 세수를 북돋아요.'},
+  ai:     {name:'AI 센터',cost:900, power:10, income:60,  roadReq:true,
+           desc:'보랏빛 미래 건물. 전기를 많이 쓰지만 세수와 도시 등급이 크게 올라요.'}
+};
+
+var GRADES = [
+  {name:'작은 마을',      min:0},
+  {name:'활기찬 타운',    min:70},
+  {name:'스마트 에듀 시티',min:170},
+  {name:'AI 메트로폴리스', min:300}
+];
+
+/* ============ 그림(인라인 SVG) ============ */
+var SHADOW = '<ellipse cx="50" cy="80" rx="29" ry="6.5" fill="#2c3f22" opacity=".16"/>';
+
+function roadArt(n,e,s,w){
+  var col='#8f99a1', line='#f6efd6';
+  var hx1 = w ? 0 : 40, hx2 = e ? 100 : 60;
+  var vy1 = n ? 0 : 40, vy2 = s ? 100 : 60;
+  var g = '<g fill="'+col+'">';
+  if(w || e) g += '<rect x="'+hx1+'" y="40" width="'+(hx2-hx1)+'" height="20"/>';
+  if(n || s) g += '<rect x="40" y="'+vy1+'" width="20" height="'+(vy2-vy1)+'"/>';
+  // 가운데는 항상 메꿔 막다른 길도 자연스럽게
+  g += '<rect x="40" y="40" width="20" height="20"/>';
+  g += '</g>';
+  var d = '';
+  var dh = '<rect x="48.6" y="{Y}" width="2.8" height="9" rx="1.4" fill="'+line+'" opacity=".8"/>';
+  var dv = '<rect x="{X}" y="48.6" width="9" height="2.8" rx="1.4" fill="'+line+'" opacity=".8"/>';
+  if(n) d += dh.replace('{Y}','7');
+  if(s) d += dh.replace('{Y}','84');
+  if(w) d += dv.replace('{X}','7');
+  if(e) d += dv.replace('{X}','84');
+  if(n || s) d += dh.replace('{Y}','29');
+  if(w || e) d += dv.replace('{X}','29');
+  if(n || s) d += dh.replace('{Y}','60');
+  if(w || e) d += dv.replace('{X}','60');
+  return g + d;
+}
+
+function houseArt(v){
+  var roof = v ? '#e2735c' : '#ef8b6a';
+  var roofDark = v ? '#c55c47' : '#d0714f';
+  var out = SHADOW;
+  out += '<circle cx="24" cy="74" r="5.2" fill="#6fb655"/>';
+  out += '<rect x="63" y="27" width="8" height="15" rx="1.5" fill="'+roofDark+'"/>';
+  out += '<rect x="27" y="49" width="46" height="32" rx="2.5" fill="#fdf1da"/>';
+  out += '<rect x="27" y="49" width="46" height="3" fill="#f7e6c9"/>';
+  out += '<path d="M20.5 50.5 L50 25 L79.5 50.5 Z" fill="'+roof+'"/>';
+  out += '<path d="M20.5 50.5 L50 25 L79.5 50.5 Z" fill="none" stroke="'+roofDark+'" stroke-width="1.6" stroke-linejoin="round"/>';
+  out += '<rect x="43" y="63" width="14" height="18" rx="1.6" fill="#b9774f"/>';
+  out += '<circle cx="54" cy="72" r="1.2" fill="#f6dfae"/>';
+  out += '<rect x="31" y="56" width="9.5" height="9" rx="1.2" fill="#9fd8ee" stroke="#e6d3ac" stroke-width="1.2"/>';
+  out += '<rect x="59" y="56" width="9.5" height="9" rx="1.2" fill="#9fd8ee" stroke="#e6d3ac" stroke-width="1.2"/>';
+  out += '<rect x="30" y="55" width="11.5" height="2" rx="1" fill="#fffaf0" opacity=".7"/>';
+  return out;
+}
+
+function shopArt(v){
+  var awn = v ? '#e98a72' : '#5fc0b3';
+  var out = SHADOW;
+  out += '<rect x="22" y="46" width="56" height="35" rx="2.5" fill="#fbf5e7"/>';
+  out += '<rect x="22" y="37" width="56" height="10" rx="2" fill="'+awn+'"/>';
+  out += '<rect x="28" y="39.5" width="20" height="5" rx="1.5" fill="#fffaf0" opacity=".85"/>';
+  out += '<rect x="52" y="39.5" width="12" height="5" rx="1.5" fill="#fffaf0" opacity=".55"/>';
+  out += '<rect x="20" y="46" width="60" height="7.5" fill="'+awn+'"/>';
+  for(var i=0;i<6;i++){
+    out += '<circle cx="'+(24+i*10.4)+'" cy="53.5" r="5.2" fill="'+(i%2?'#fff6e6':awn)+'"/>';
+  }
+  out += '<rect x="29" y="60" width="17" height="13" rx="1.2" fill="#bfe6f2" stroke="#e3d6ba" stroke-width="1.2"/>';
+  out += '<rect x="52" y="59" width="16" height="22" rx="1.4" fill="#e6d7b9"/>';
+  out += '<rect x="56" y="63" width="8" height="7" rx="1" fill="#c9e6ee"/>';
+  out += '<rect x="26" y="77" width="48" height="4" rx="1.5" fill="#e0d0b1"/>';
+  return out;
+}
+
+function parkArt(){
+  var out = '<ellipse cx="50" cy="78" rx="27" ry="6" fill="#2c3f22" opacity=".12"/>';
+  out += '<path d="M22 74q28-14 56 0" stroke="#e9dcbb" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>';
+  out += '<rect x="45" y="50" width="5.5" height="18" rx="1.5" fill="#a9764e"/>';
+  out += '<circle cx="47.5" cy="44" r="12.5" fill="#63ab4a"/>';
+  out += '<circle cx="37" cy="51" r="8.5" fill="#74bb58"/>';
+  out += '<circle cx="58" cy="50" r="8" fill="#579a41"/>';
+  out += '<circle cx="44" cy="38" r="6" fill="#7cc860" opacity=".9"/>';
+  out += '<rect x="62" y="66" width="15" height="3.2" rx="1.4" fill="#c58a52"/>';
+  out += '<rect x="62" y="62" width="15" height="2.6" rx="1.2" fill="#d99f63"/>';
+  out += '<rect x="64" y="69" width="2" height="7" fill="#8f6034"/>';
+  out += '<rect x="73" y="69" width="2" height="7" fill="#8f6034"/>';
+  out += '<circle cx="27" cy="66" r="2.2" fill="#f2a0bd"/><circle cx="32" cy="70" r="1.8" fill="#ffd764"/>';
+  out += '<circle cx="56" cy="74" r="1.8" fill="#fffaf0"/><circle cx="38" cy="75" r="1.6" fill="#f2a0bd"/>';
+  return out;
+}
+
+function powerArt(){
+  var out = SHADOW;
+  out += '<g class="smoke s1"><circle cx="34" cy="20" r="4.2" fill="#e9e5dc" opacity=".85"/></g>';
+  out += '<g class="smoke s2"><circle cx="40" cy="13" r="5" fill="#f2eee6" opacity=".8"/></g>';
+  out += '<g class="smoke s3"><circle cx="53" cy="25" r="3.4" fill="#e9e5dc" opacity=".75"/></g>';
+  out += '<rect x="29" y="26" width="11" height="28" rx="1.6" fill="#a7b3bd"/>';
+  out += '<rect x="29" y="31" width="11" height="4" rx="1" fill="#d9615a"/>';
+  out += '<rect x="29" y="26" width="11" height="3" rx="1.5" fill="#c3ccd3"/>';
+  out += '<rect x="46" y="34" width="9" height="20" rx="1.4" fill="#b6c1c9"/>';
+  out += '<rect x="46" y="38" width="9" height="3.4" rx="1" fill="#d9615a"/>';
+  out += '<rect x="20" y="51" width="60" height="30" rx="3" fill="#93a2ad"/>';
+  out += '<rect x="20" y="51" width="60" height="5.5" rx="2" fill="#8494a0"/>';
+  out += '<rect x="25" y="60" width="9" height="7" rx="1" fill="#ffe08a"/>';
+  out += '<rect x="38" y="60" width="9" height="7" rx="1" fill="#ffe08a"/>';
+  out += '<rect x="62" y="60" width="13" height="14" rx="1.4" fill="#7a8894"/>';
+  out += '<path d="M49 59h9l-4.6 7.4h5.2L47.4 78l2.4-9h-5.2z" fill="#ffd166" stroke="#d99a2a" stroke-width=".8" stroke-linejoin="round"/>';
+  return out;
+}
+
+function cafeArt(){
+  var out = SHADOW;
+  out += '<rect x="24" y="48" width="52" height="32" rx="2" fill="#fff4e3"/>';
+  out += '<rect x="20" y="41" width="60" height="8.5" rx="1.5" fill="#3f9184"/>';
+  for(var i=0;i<6;i++){
+    out += '<circle cx="'+(23+i*10.8)+'" cy="49.5" r="5" fill="'+(i%2?'#fff6e4':'#4fa596')+'"/>';
+  }
+  out += '<rect x="24" y="48" width="52" height="3" fill="#2f7d71"/>';
+  out += '<rect x="30" y="57" width="20" height="15" rx="1.2" fill="#f7d9a8" stroke="#e8cfa4" stroke-width="1"/>';
+  out += '<path d="M36 66h9v3.6a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z" fill="#fffaf0"/>';
+  out += '<path d="M45 67.5h2.6a2.2 2.2 0 0 1 0 4.4H45" stroke="#fffaf0" stroke-width="1.5" fill="none"/>';
+  out += '<circle cx="50" cy="45" r="5.6" fill="#fffaf0" stroke="#2f7d71" stroke-width="1.1"/>';
+  out += '<path d="M47.2 44.4h5.6v2.2a1.5 1.5 0 0 1-1.5 1.5h-2.6a1.5 1.5 0 0 1-1.5-1.5z" fill="#b0714e"/>';
+  out += '<path d="M48.4 42.6q1-1.4 0-2.8M51.4 42.6q1-1.4 0-2.8" stroke="#8f6b4e" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+  out += '<rect x="55" y="60" width="14" height="20" rx="1.4" fill="#a9754e"/>';
+  out += '<rect x="58" y="64" width="8" height="7" rx="1" fill="#c9e6ee"/>';
+  out += '<rect x="54" y="78" width="30" height="3.5" rx="1.5" fill="#e0d0b1"/>';
+  out += '<ellipse cx="72" cy="72" rx="8" ry="2.4" fill="#e8d6b4"/>';
+  out += '<rect x="71" y="72" width="2" height="7" fill="#b08a5c"/>';
+  return out;
+}
+
+function libraryArt(){
+  var out = SHADOW;
+  out += '<rect x="17" y="47" width="66" height="33" rx="1.5" fill="#f2e2c4"/>';
+  out += '<path d="M13 47.5 L50 26 L87 47.5 Z" fill="#d3ad78"/>';
+  out += '<path d="M13 47.5 L50 26 L87 47.5 Z" fill="none" stroke="#bd9358" stroke-width="1.6" stroke-linejoin="round"/>';
+  out += '<rect x="17" y="44" width="66" height="4.5" rx="1.5" fill="#e8d3ad"/>';
+  var cols = [22,33,44,55,66,77];
+  for(var i=0;i<cols.length;i++){
+    out += '<rect x="'+cols[i]+'" y="50" width="5" height="26" rx="1.2" fill="#fdf7e9" stroke="#ddc9a5" stroke-width=".8"/>';
+  }
+  out += '<rect x="44" y="58" width="12" height="22" rx="1" fill="#8d6b47"/>';
+  out += '<path d="M46 62h8v4h-8z" fill="#6d5236"/>';
+  out += '<rect x="17" y="76" width="66" height="4" rx="1.5" fill="#dfcaa4"/>';
+  out += '<path d="M46 33.6l4-1.8 4 1.8v4.4h-8z" fill="#fdf7e9" opacity=".95"/>';
+  out += '<circle cx="50" cy="37.6" r="4.4" fill="#fffaf0" stroke="#c9a877" stroke-width=".9"/>';
+  out += '<path d="M47.4 36.1h2v3.2h-2zM49.9 35.2h2v4.1h-2z" fill="#7a97c4"/>';
+  out += '<rect x="14" y="80" width="72" height="3" rx="1.5" fill="#cdb995"/>';
+  return out;
+}
+
+function aiArt(){
+  var out = '<ellipse cx="50" cy="83" rx="27" ry="6" fill="#4a3670" opacity=".35"/>';
+  out += '<ellipse cx="50" cy="33" rx="19" ry="4.6" fill="none" stroke="#63e6ff" stroke-width="1.3" opacity=".4"/>';
+  out += '<circle cx="50" cy="17" r="3.4" fill="#63e6ff" class="pulse-dot"/>';
+  out += '<line x1="50" y1="19" x2="50" y2="30" stroke="#c9b8ff" stroke-width="2" stroke-linecap="round"/>';
+  out += '<g class="float-cube"><rect x="23" y="44" width="6" height="6" rx="1.4" fill="#63e6ff" opacity=".8"/></g>';
+  out += '<g class="float-cube" style="animation-delay:1.4s"><rect x="70" y="52" width="5" height="5" rx="1.2" fill="#ffd166" opacity=".9"/></g>';
+  out += '<path d="M42 50 L44 31 L56 31 L58 50 Z" fill="#9a86f2" opacity=".95"/>';
+  out += '<path d="M44.6 33 L55.4 33 L54.6 39 L45.4 39 Z" fill="#63e6ff" opacity=".55"/>';
+  out += '<rect x="36" y="49" width="28" height="28" rx="2.5" fill="#6f52c9"/>';
+  out += '<rect x="32" y="53" width="3.4" height="22" rx="1.7" fill="#8b74ea"/>';
+  out += '<rect x="64.6" y="53" width="3.4" height="22" rx="1.7" fill="#8b74ea"/>';
+  out += '<rect x="40" y="53" width="20" height="3" rx="1.5" fill="#63e6ff" opacity=".9" class="glow-line"/>';
+  out += '<rect x="40" y="60" width="20" height="3" rx="1.5" fill="#63e6ff" opacity=".5"/>';
+  out += '<rect x="40" y="67" width="20" height="3" rx="1.5" fill="#63e6ff" opacity=".34"/>';
+  out += '<rect x="30" y="76" width="40" height="6" rx="2" fill="#533d9e"/>';
+  out += '<rect x="26" y="81" width="48" height="3.4" rx="1.6" fill="#4a3670"/>';
+  return out;
+}
+
+function grassArt(i){
+  var out='';
+  if(i%3===0){
+    out += '<path d="M30 68q3-7 6-1M37 69q2-5 5-1" stroke="#79b85c" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85"/>';
+  }
+  if(i%5===2){
+    out += '<circle cx="64" cy="38" r="2.2" fill="#f6b6cd"/><circle cx="64" cy="38" r=".8" fill="#fff2b8"/>';
+  }
+  if(i%7===3){
+    out += '<path d="M66 70q2.5-5.5 5.5-1" stroke="#79b85c" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>';
+  }
+  if(i%11===4){
+    out += '<circle cx="38" cy="34" r="1.8" fill="#ffd764"/>';
+  }
+  return out;
+}
+
+var DEMOLISH_ART = ''
+  + '<ellipse cx="50" cy="80" rx="28" ry="6" fill="#2c3f22" opacity=".16"/>'
+  + '<rect x="16" y="54" width="38" height="16" rx="5" fill="#f0a03a"/>'
+  + '<rect x="20" y="43" width="20" height="12" rx="3" fill="#f7bd63"/>'
+  + '<rect x="24" y="46" width="11" height="7" rx="2" fill="#bfe2ef"/>'
+  + '<circle cx="27" cy="73" r="7" fill="#5a5348"/><circle cx="27" cy="73" r="3" fill="#cfc7b8"/>'
+  + '<circle cx="45" cy="73" r="7" fill="#5a5348"/><circle cx="45" cy="73" r="3" fill="#cfc7b8"/>'
+  + '<path d="M54 47l11 3.5v23L54 77z" fill="#cbc4b6"/>'
+  + '<rect x="63" y="50" width="4.5" height="27" rx="2" fill="#a8a094"/>'
+  + '<path d="M70 62l6 2v8l-6 2z" fill="#9b9384"/>';
+
+function artFor(type, opt){
+  opt = opt || {};
+  switch(type){
+    case 'road': return roadArt(opt.n, opt.e, opt.s, opt.w);
+    case 'house': return houseArt(opt.v || 0);
+    case 'shop': return shopArt(opt.v || 0);
+    case 'park': return parkArt();
+    case 'power': return powerArt();
+    case 'cafe': return cafeArt();
+    case 'library': return libraryArt();
+    case 'ai': return aiArt();
+    case 'demolish': return DEMOLISH_ART;
+    default: return grassArt(opt.i || 0);
+  }
+}
+
+var BOLT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 1.6L4.4 13.6h5.3L7.9 22.4l9.7-12.6h-5.4z" fill="#fff"/></svg>';
+var ROADX_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18"/><path d="M12 5v14" opacity=".7"/></g><path d="M15 3l6 6M21 3l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+/* 팔레트용 작은 아이콘 (24px) */
+var ICONS = {
+  road: '<g fill="#8c97a0"><rect x="8.4" y="1.6" width="7.2" height="20.8"/><rect x="1.6" y="8.4" width="20.8" height="7.2"/></g>'
+      + '<g fill="#f6efd6"><rect x="11.2" y="4" width="1.6" height="3" rx=".8"/><rect x="11.2" y="17" width="1.6" height="3" rx=".8"/><rect x="4" y="11.2" width="3" height="1.6" rx=".8"/><rect x="17" y="11.2" width="3" height="1.6" rx=".8"/></g>',
+  house: '<path d="M11.6 3.4L21.4 11H19v8.2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11H2.6z" fill="#ef8b6a"/>'
+      + '<rect x="6" y="11.2" width="12" height="8" fill="#fdf1da"/>'
+      + '<rect x="10" y="13.8" width="4" height="5.6" rx=".6" fill="#c07a4a"/>'
+      + '<rect x="6.6" y="12.6" width="2.8" height="2.6" fill="#9fd8ee"/>'
+      + '<rect x="14.6" y="12.6" width="2.8" height="2.6" fill="#9fd8ee"/>',
+  shop: '<rect x="2.6" y="8" width="18.8" height="11.6" rx="1" fill="#fbf5e7"/>'
+      + '<rect x="1.6" y="5.4" width="20.8" height="4.2" rx="1" fill="#5fc0b3"/>'
+      + '<g fill="#fff6e6"><circle cx="5" cy="9.8" r="1.6"/><circle cx="9.4" cy="9.8" r="1.6"/><circle cx="13.8" cy="9.8" r="1.6"/><circle cx="18.2" cy="9.8" r="1.6"/></g>'
+      + '<rect x="5" y="12.4" width="5.4" height="4.2" fill="#bfe6f2"/>'
+      + '<rect x="13.4" y="12.4" width="5" height="7.2" rx=".5" fill="#e6d7b9"/>',
+  park: '<rect x="10.8" y="12.6" width="2.4" height="7.4" rx="1.1" fill="#a9764e"/>'
+      + '<circle cx="12" cy="8.4" r="6.6" fill="#63ab4a"/>'
+      + '<circle cx="7.4" cy="10.6" r="4.2" fill="#74bb58"/>'
+      + '<circle cx="16.6" cy="10.6" r="3.8" fill="#579a41"/>'
+      + '<circle cx="10" cy="5.6" r="2.4" fill="#7cc860" opacity=".85"/>',
+  power: '<rect x="2.6" y="11" width="18.8" height="8.4" rx="1.2" fill="#93a2ad"/>'
+      + '<rect x="5.6" y="3.6" width="4" height="8" rx="1" fill="#a7b3bd"/>'
+      + '<rect x="5.6" y="5.6" width="4" height="1.6" fill="#d9615a"/>'
+      + '<rect x="12.6" y="6.2" width="3.4" height="5.4" rx=".9" fill="#b6c1c9"/>'
+      + '<path d="M11.6 12h4.6l-2.4 3.4h2.6L12 20.4l1.2-4.4H10.8z" fill="#ffd166"/>',
+  cafe: '<path d="M5.2 10h11v5.4a3.6 3.6 0 0 1-3.6 3.6H8.8a3.6 3.6 0 0 1-3.6-3.6z" fill="#fff4e3" stroke="#3f9184" stroke-width="1.5"/>'
+      + '<path d="M16.2 11.4h1.8a2.5 2.5 0 0 1 0 5h-1.8" stroke="#3f9184" stroke-width="1.5" fill="none"/>'
+      + '<g stroke="#bfa98a" stroke-width="1.2" stroke-linecap="round" fill="none"><path d="M8.4 7.4q1.3-1.7 0-3.2"/><path d="M12.4 7.4q1.3-1.7 0-3.2"/></g>'
+      + '<rect x="3.4" y="19.4" width="16" height="1.8" rx=".9" fill="#3f9184" opacity=".45"/>',
+  library: '<path d="M1.6 9.6L12 3.6l10.4 6z" fill="#d9b98a"/>'
+      + '<rect x="3.2" y="9.8" width="17.6" height="9" fill="#f2e2c4"/>'
+      + '<g fill="#fffaf0"><rect x="5.2" y="11.2" width="1.9" height="6.2"/><rect x="9.2" y="11.2" width="1.9" height="6.2"/><rect x="13.2" y="11.2" width="1.9" height="6.2"/><rect x="16.9" y="11.2" width="1.9" height="6.2"/></g>'
+      + '<rect x="2.4" y="18.8" width="19.2" height="1.8" rx=".9" fill="#cdb995"/>',
+  ai: '<rect x="9" y="6.2" width="6" height="3" rx="1" fill="#8b74ea"/>'
+      + '<circle cx="12" cy="3.2" r="1.7" fill="#63e6ff"/><rect x="11.3" y="4.4" width="1.4" height="2" fill="#c9b8ff"/>'
+      + '<rect x="3.6" y="9.4" width="16.8" height="10" rx="2.2" fill="#6f52c9"/>'
+      + '<rect x="6.6" y="12" width="10.8" height="1.9" rx=".9" fill="#63e6ff"/>'
+      + '<rect x="6.6" y="15.4" width="6.4" height="1.5" rx=".7" fill="#63e6ff" opacity=".55"/>'
+      + '<rect x="15.6" y="15.4" width="1.8" height="1.5" rx=".7" fill="#ffd166"/>'
+      + '<rect x="5.6" y="19.6" width="12.8" height="1.6" rx=".8" fill="#4a3670"/>',
+  demolish: '<rect x="2" y="12" width="10.4" height="5" rx="1.6" fill="#f0a03a"/>'
+      + '<rect x="3.6" y="8.2" width="5.8" height="3.8" rx="1" fill="#f7bd63"/>'
+      + '<rect x="4.8" y="9.4" width="3.2" height="1.6" rx=".5" fill="#bfe2ef"/>'
+      + '<circle cx="5.2" cy="18.4" r="2.4" fill="#5a5348"/><circle cx="10.6" cy="18.4" r="2.4" fill="#5a5348"/>'
+      + '<path d="M13.6 10.2l4 1.4v8.2l-4 1.4z" fill="#cbc4b6"/>'
+      + '<rect x="17.4" y="11.2" width="1.8" height="8.2" rx=".9" fill="#a8a094"/>'
+};
+
+/* ============ 상태 ============ */
+function defaultState(){
+  var t = new Array(N).fill(null);
+  function put(r,c,type){ t[r*SIZE+c] = type; }
+  // 기본 마을: 길이 만나는 작은 중심가
+  put(4,2,'road'); put(4,3,'road'); put(4,4,'road'); put(4,5,'road');
+  put(2,3,'road'); put(3,3,'road'); put(5,3,'road');
+  put(3,2,'house'); put(5,4,'house');
+  put(3,4,'shop');
+  put(6,6,'power');
+  return {
+    name:'쩡쩡시티',
+    money:3000,
+    day:1,
+    pop:0,
+    tiles:t,
+    speed:1,
+    best:0,
+    v:1
+  };
+}
+
+var S = null;
+var fresh = false;
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      if(o && Array.isArray(o.tiles) && o.tiles.length === N){
+        return {
+          name: (typeof o.name==='string' && o.name.trim()) ? o.name.slice(0,12) : '쩡쩡시티',
+          money: isFinite(o.money) ? Math.max(0, Math.round(o.money)) : 3000,
+          day: isFinite(o.day) ? Math.max(1, Math.round(o.day)) : 1,
+          pop: isFinite(o.pop) ? Math.max(0, Math.round(o.pop)) : 0,
+          tiles: o.tiles.map(function(x){ return TYPES[x] ? x : null; }),
+          speed: (o.speed===0||o.speed===2) ? o.speed : 1,
+          best: isFinite(o.best) ? Math.min(3, Math.max(0, Math.round(o.best))) : 0,
+          v:1
+        };
+      }
+    }
+  }catch(e){}
+  return null;
+}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+
+var savedNow = loadState();
+if(savedNow){ S = savedNow; }
+else { S = defaultState(); fresh = true; }
+
+var muted = false;
+try{ muted = localStorage.getItem(MUTE_KEY) === '1'; }catch(e){}
+
+/* ============ DOM ============ */
+var board = document.getElementById('board');
+var stage = document.getElementById('stage');
+var palGrid = document.getElementById('palGrid');
+var nameEl = document.getElementById('cityName');
+var speedBtn = document.getElementById('speedBtn');
+var speedGlyph = document.getElementById('speedGlyph');
+var speedTag = document.getElementById('speedTag');
+var muteBtn = document.getElementById('muteBtn');
+var resetBtn = document.getElementById('resetBtn');
+var toastEl = document.getElementById('toast');
+var bannerEl = document.getElementById('banner');
+var bannerText = document.getElementById('bannerText');
+var sheetEl = document.getElementById('sheet');
+var sheetArt = document.getElementById('sheetArt');
+var sheetTitle = document.getElementById('sheetTitle');
+var sheetDesc = document.getElementById('sheetDesc');
+var sheetChips = document.getElementById('sheetChips');
+var sheetStatus = document.getElementById('sheetStatus');
+var sheetRemove = document.getElementById('sheetRemove');
+var sheetClose = document.getElementById('sheetClose');
+var confirmEl = document.getElementById('confirm');
+
+var vMoney = document.getElementById('vMoney');
+var vPop = document.getElementById('vPop');
+var vPower = document.getElementById('vPower');
+var vHappy = document.getElementById('vHappy');
+var vDay = document.getElementById('vDay');
+var gradeName = document.getElementById('gradeName');
+var gradeFill = document.getElementById('gradeFill');
+var gradeNext = document.getElementById('gradeNext');
+
+/* ============ 소리 ============ */
+var actx = null;
+function audio(){
+  if(muted) return null;
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!actx) actx = new AC();
+    if(actx.state === 'suspended' && actx.resume) actx.resume();
+    return actx;
+  }catch(e){ return null; }
+}
+function tone(freq, dur, type, gain, delay){
+  var ac = audio(); if(!ac) return;
+  try{
+    var t0 = ac.currentTime + (delay||0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.05, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+function sfx(kind){
+  if(kind==='build'){ tone(430, 0.1, 'triangle', 0.05); tone(640, 0.12, 'triangle', 0.03, 0.05); }
+  else if(kind==='coin'){ tone(920, 0.09, 'sine', 0.035); tone(1240, 0.12, 'sine', 0.028, 0.06); }
+  else if(kind==='remove'){ tone(300, 0.12, 'sawtooth', 0.03); tone(180, 0.14, 'sawtooth', 0.025, 0.06); }
+  else if(kind==='no'){ tone(180, 0.13, 'square', 0.028); }
+  else if(kind==='grade'){ tone(660,0.14,'sine',0.05); tone(880,0.14,'sine',0.05,0.13); tone(1180,0.28,'sine',0.045,0.26); }
+  else if(kind==='tap'){ tone(700, 0.05, 'sine', 0.02); }
+}
+
+/* ============ 계산 ============ */
+var C = null;
+
+function compute(){
+  var t = S.tiles;
+  var need=0, supply=0, roads=0, parks=0, cafes=0, libs=0, ais=0, shops=0, houses=0;
+  var i, v;
+  for(i=0;i<N;i++){
+    v = t[i]; if(!v) continue;
+    var d = TYPES[v];
+    need += d.power || 0;
+    supply += d.supply || 0;
+    if(v==='road') roads++;
+    else if(v==='park') parks++;
+    else if(v==='cafe') cafes++;
+    else if(v==='library') libs++;
+    else if(v==='ai') ais++;
+    else if(v==='shop') shops++;
+    else if(v==='house') houses++;
+  }
+  var powered = need <= supply;
+
+  function at(r,c){ return (r>=0 && r<SIZE && c>=0 && c<SIZE) ? t[r*SIZE+c] : null; }
+  function isRoad(r,c){ return at(r,c)==='road'; }
+  function roadOK(r,c){ return isRoad(r-1,c)||isRoad(r+1,c)||isRoad(r,c-1)||isRoad(r,c+1); }
+  function amen(r,c){
+    var n=0;
+    for(var dr=-1;dr<=1;dr++){
+      for(var dc=-1;dc<=1;dc++){
+        if(!dr && !dc) continue;
+        var t2 = at(r+dr, c+dc);
+        if(t2==='park'||t2==='cafe'||t2==='library') n++;
+      }
+    }
+    return n;
+  }
+
+  var income=0, pop=0, houseOff=0, roadless=0;
+  var flags = new Array(N).fill(null);
+
+  for(i=0;i<N;i++){
+    v = t[i]; if(!v || v==='road') continue;
+    var dd = TYPES[v];
+    var r = Math.floor(i/SIZE), c = i%SIZE;
+    var hasRoad = !dd.roadReq || roadOK(r,c);
+    var live = powered && hasRoad;
+    if(!hasRoad) roadless++;
+    if(!live){
+      if(v==='house') houseOff++;
+      if((dd.power || 0) > 0 || dd.roadReq){
+        flags[i] = { noPower: (dd.power||0)>0 && !powered, noRoad: !hasRoad };
+      }
+      continue;
+    }
+    income += dd.income;
+    if(v==='house') pop += 8 + 2*amen(r,c);
+  }
+
+  var h = 52;
+  h += Math.min(18, parks*4);
+  h += Math.min(12, cafes*4);
+  h += Math.min(14, libs*6);
+  h += Math.min(6, ais*3);
+  h += Math.min(8, shops*2);
+  h += Math.min(6, Math.floor(roads*0.5));
+  if(!powered) h -= 24;
+  h -= houseOff*3;
+  h -= roadless*2;
+  if(houses>0 && parks===0) h -= 4;
+  h = Math.max(5, Math.min(100, Math.round(h)));
+
+  var score = pop + shops*6 + cafes*6 + libs*9 + ais*24 + parks*2;
+  var gi = 0;
+  for(i=0;i<GRADES.length;i++){ if(score >= GRADES[i].min) gi = i; }
+
+  return {
+    need:need, supply:supply, powered:powered, income:income, pop:pop,
+    happiness:h, score:score, grade:gi,
+    need_:need, roads:roads, parks:parks, cafes:cafes, libs:libs, ais:ais, shops:shops, houses:houses,
+    houseOff:houseOff, roadless:roadless, flags:flags
+  };
+}
+
+function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+/* ============ 그리기 ============ */
+var tiles = [];
+var lastSig = [];
+
+function buildBoard(){
+  board.innerHTML = '';
+  tiles = [];
+  lastSig = [];
+  for(var i=0;i<N;i++){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.dataset.i = i;
+    b.setAttribute('role','gridcell');
+    b.innerHTML = '<span class="base"></span>';
+    if(i % 2 === 0) b.classList.add('alt');
+    b.addEventListener('click', onTileClick);
+    board.appendChild(b);
+    tiles.push(b);
+  }
+}
+
+function paintTile(i){
+  var el = tiles[i];
+  var type = S.tiles[i];
+  var idx = S.tiles[i];
+  var r = Math.floor(i/SIZE), c = i%SIZE;
+
+  var nRoad=false,eRoad=false,sRoad=false,wRoad=false;
+  if(type === 'road'){
+    nRoad = (r>0 && S.tiles[(r-1)*SIZE+c]==='road');
+    sRoad = (r<7 && S.tiles[(r+1)*SIZE+c]==='road');
+    wRoad = (c>0 && S.tiles[r*SIZE+c-1]==='road');
+    eRoad = (c<7 && S.tiles[r*SIZE+c+1]==='road');
+  }
+  var f = (C && C.flags) ? C.flags[i] : null;
+  var sig = [type||'', nRoad?1:0, eRoad?1:0, sRoad?1:0, wRoad?1:0,
+             f&&f.noPower?1:0, f&&f.noRoad?1:0, i%3, i%5, i%7, i%11,
+             (selIndex===i?1:0)].join('|');
+  if(lastSig[i] === sig) return;
+  lastSig[i] = sig;
+
+  var art = artFor(type, {n:nRoad, e:eRoad, s:sRoad, w:wRoad, v:i%2, i:i});
+  var off = !!(f && (f.noPower || f.noRoad));
+  var badge = '';
+  if(f && f.noPower) badge = '<span class="badge bad" title="전력 부족">'+BOLT_ICON+'</span>';
+  else if(f && f.noRoad) badge = '<span class="badge warn" title="도로 필요">'+ROADX_ICON+'</span>';
+
+  el.className = 'tile' + (i%2===0 ? ' alt' : '') + (type ? ' built' : ' empty') + (off ? ' off' : '') + (selIndex===i ? ' sel' : '');
+  el.innerHTML = '<span class="base"></span><svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+art+'</svg>'+badge;
+  el.setAttribute('aria-label', (r+1)+'행 '+(c+1)+'열 ' + (type ? TYPES[type].name : '빈 땅') +
+    (f && f.noPower ? ', 전력 부족' : '') + (f && f.noRoad ? ', 도로 필요' : ''));
+}
+
+function paintAll(){
+  for(var i=0;i<N;i++) paintTile(i);
+}
+
+var selIndex = -1;
+
+function renderHUD(){
+  vMoney.textContent = fmt(S.money);
+  vPop.textContent = fmt(S.pop);
+  vPower.textContent = C.supply + '/' + C.need;
+  vHappy.textContent = C.happiness + '%';
+  vDay.textContent = S.day;
+
+  var hc = document.getElementById('stHappy');
+  hc.className = 'stat' + (C.happiness < 42 ? ' low' : (C.happiness < 68 ? ' mid' : ' high'));
+  document.getElementById('stPower').className = 'stat' + (C.powered ? '' : ' low');
+
+  gradeName.textContent = GRADES[C.grade].name;
+  var next = GRADES[C.grade+1];
+  if(next){
+    var span = next.min - GRADES[C.grade].min;
+    var pct = Math.max(0, Math.min(100, ((C.score - GRADES[C.grade].min) / span) * 100));
+    gradeFill.style.width = pct + '%';
+    gradeNext.textContent = '다음 ' + next.name;
+  } else {
+    gradeFill.style.width = '100%';
+    gradeNext.textContent = '최고 등급';
+  }
+
+  // 배속 아이콘
+  var sp = S.speed;
+  if(sp === 0){
+    speedGlyph.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></svg>';
+    speedTag.textContent = '정지';
+  } else if(sp === 1){
+    speedGlyph.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4l11 6.6-11 6.6z" fill="currentColor"/></svg>';
+    speedTag.textContent = '1x';
+  } else {
+    speedGlyph.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l7.5 6L3 18z" fill="currentColor"/><path d="M12 6l7.5 6L12 18z" fill="currentColor"/></svg>';
+    speedTag.textContent = '2x';
+  }
+  muteBtn.classList.toggle('muted', muted);
+  muteBtn.innerHTML = muted
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 5.4v13.2L7.4 14.5H4z" fill="currentColor"/><path d="M15.4 9.4l5 5.2M20.4 9.4l-5 5.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.4L12 5.4v13.2L7.4 14.5H4z" fill="currentColor"/><path d="M15.4 8.6a5 5 0 0 1 0 6.8M18 6.4a8.4 8.4 0 0 1 0 11.2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+}
+
+/* ============ 팔레트 ============ */
+function renderPalette(){
+  palGrid.innerHTML = '';
+  TYPE_ORDER.forEach(function(type){
+    var d = TYPES[type];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pal';
+    b.dataset.type = type;
+    b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label', d.name + ' ' + d.cost + '원');
+    b.innerHTML = '<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">'
+      + ICONS[type] + '</svg>'
+      + '<span class="pn">' + d.name + '</span>'
+      + '<span class="pc">' + fmt(d.cost) + '</span>';
+    b.addEventListener('click', function(){ selectTool(type); });
+    palGrid.appendChild(b);
+  });
+  var dbtn = document.createElement('button');
+  dbtn.type = 'button';
+  dbtn.className = 'pal demolish';
+  dbtn.dataset.type = 'demolish';
+  dbtn.setAttribute('aria-pressed','false');
+  dbtn.setAttribute('aria-label','철거');
+  dbtn.innerHTML = '<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">' + ICONS.demolish + '</svg>'
+    + '<span class="pn">철거</span><span class="pc">무료</span>';
+  dbtn.addEventListener('click', function(){ selectTool('demolish'); });
+  palGrid.appendChild(dbtn);
+}
+
+function updatePalette(){
+  var btns = palGrid.querySelectorAll('.pal');
+  for(var i=0;i<btns.length;i++){
+    var b = btns[i];
+    var t = b.dataset.type;
+    b.setAttribute('aria-pressed', tool === t ? 'true' : 'false');
+    if(t !== 'demolish'){
+      b.classList.toggle('poor', S.money < TYPES[t].cost);
+    }
+  }
+  board.classList.toggle('armed', !!tool && tool !== 'demolish');
+  board.classList.toggle('demolish', tool === 'demolish');
+  updateHint();
+}
+
+function updateHint(){
+  var box = document.getElementById('hint');
+  var txt = document.getElementById('hintText');
+  if(!box || !txt) return;
+  var cls = 'hint';
+  if(tool === 'demolish'){
+    txt.innerHTML = '<b>철거</b> · 없앨 건물을 탭하세요';
+    cls += ' danger';
+  } else if(tool){
+    var d = TYPES[tool];
+    if(S.money < d.cost){
+      txt.innerHTML = '<b>' + d.name + '</b> ' + fmt(d.cost) + '원 · 자금이 모자라요';
+      cls += ' danger';
+    } else {
+      txt.innerHTML = '<b>' + d.name + '</b> ' + fmt(d.cost) + '원 · 빈 땅을 탭하세요';
+      cls += ' on';
+    }
+  } else {
+    txt.textContent = '건물을 고르면 땅을 탭해 지을 수 있어요';
+  }
+  box.className = cls;
+}
+
+var tool = null;
+function selectTool(t){
+  tool = (tool === t) ? null : t;
+  updatePalette();
+  if(tool) sfx('tap');
+}
+
+/* ============ 토스트 / 배너 ============ */
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2100);
+}
+
+var bannerTimer = null;
+function banner(title){
+  bannerText.textContent = title;
+  bannerEl.classList.add('on');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(function(){ bannerEl.classList.remove('on'); }, 2800);
+}
+
+/* ============ 시트 ============ */
+var sheetIndex = -1;
+function openSheet(i){
+  var type = S.tiles[i];
+  if(!type) return;
+  sheetIndex = i;
+  var d = TYPES[type];
+  var r = Math.floor(i/SIZE), c = i%SIZE;
+  var f = C.flags[i];
+
+  sheetArt.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+    artFor(type, {i:i, v:i%2, n:true, e:false, s:false, w:false}) + '</svg>';
+  sheetTitle.innerHTML = d.name + ' <em>(' + (r+1) + ',' + (c+1) + ')</em>';
+  sheetDesc.textContent = d.desc;
+
+  var chips = [];
+  if(d.power) chips.push('전력 ' + d.power);
+  if(d.supply) chips.push('전력 공급 +' + d.supply);
+  if(d.income > 0) chips.push('하루 +' + d.income + '원');
+  if(d.income < 0) chips.push('하루 ' + d.income + '원');
+  if(d.roadReq) chips.push('도로 필요');
+  if(type==='park'||type==='cafe'||type==='library') chips.push('행복도 보너스');
+  sheetChips.innerHTML = chips.map(function(x){ return '<span>'+x+'</span>'; }).join('');
+
+  var st = '';
+  if(f && f.noPower) st = '<span class="sheet-chips"><span class="no">전력이 모자라요 · 발전소를 더 지어 주세요</span></span>';
+  else if(f && f.noRoad) st = '<span class="sheet-chips"><span class="no">도로에 닿지 않아 작동하지 않아요</span></span>';
+  else if(type === 'house' || type === 'shop' || type === 'cafe' || type === 'library' || type === 'ai'){
+    st = '<span class="sheet-chips"><span class="ok">전력·도로 정상 · 잘 돌아가고 있어요</span></span>';
+  } else if(type === 'road'){
+    st = '<span class="sheet-chips"><span class="ok">도로 · 이웃 칸과 자연스럽게 이어졌어요</span></span>';
+  } else if(type === 'power'){
+    st = '<span class="sheet-chips"><span class="ok">공급 ' + C.supply + ' / 필요 ' + C.need + '</span></span>';
+  } else {
+    st = '<span class="sheet-chips"><span class="ok">쉼터가 도시를 북돋우고 있어요</span></span>';
+  }
+  sheetStatus.innerHTML = st;
+
+  sheetRemove.textContent = '철거 (+' + Math.round(d.cost*0.3) + '원)';
+  sheetRemove.style.display = type ? '' : 'none';
+  sheetEl.classList.add('on');
+}
+function closeSheet(){ sheetEl.classList.remove('on'); sheetIndex = -1; }
+
+sheetClose.addEventListener('click', closeSheet);
+sheetEl.addEventListener('click', function(e){ if(e.target === sheetEl) closeSheet(); });
+sheetRemove.addEventListener('click', function(){
+  if(sheetIndex < 0) return;
+  demolish(sheetIndex);
+  closeSheet();
+});
+
+/* ============ 액션 ============ */
+function onTileClick(e){
+  var i = parseInt(this.dataset.i, 10);
+  selIndex = i;
+  paintAll();
+  var type = S.tiles[i];
+
+  if(tool === 'demolish'){
+    if(!type){ toast('빈 땅이에요'); sfx('no'); return; }
+    demolish(i);
+    return;
+  }
+  if(tool){
+    if(type){ openSheet(i); return; }
+    var d = TYPES[tool];
+    if(S.money < d.cost){
+      toast('자금이 부족해요 · ' + d.name + ' ' + fmt(d.cost) + '원 필요');
+      sfx('no');
+      return;
+    }
+    S.money -= d.cost;
+    S.tiles[i] = tool;
+    sfx('build');
+    afterChange();
+    flashTile(i, 'pop');
+    toast(d.name + ' 건설 · -' + fmt(d.cost) + '원');
+    return;
+  }
+  if(type){ sfx('tap'); openSheet(i); return; }
+  toast('아래 팔레트에서 건물을 골라 땅을 눌러 보세요');
+  sfx('tap');
+}
+
+function demolish(i){
+  var type = S.tiles[i];
+  if(!type) return;
+  var refund = Math.round(TYPES[type].cost * 0.3);
+  S.tiles[i] = null;
+  S.money += refund;
+  sfx('remove');
+  afterChange();
+  toast(TYPES[type].name + ' 철거 · +' + fmt(refund) + '원');
+}
+
+function flashTile(i, cls){
+  var el = tiles[i];
+  if(!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, 520);
+}
+
+function afterChange(){
+  var prevGrade = C ? C.grade : 0;
+  C = compute();
+  // 도로 변경은 이웃 타일 모양에 영향
+  paintAll();
+  renderHUD();
+  updatePalette();
+  save();
+  if(C.grade > prevGrade){
+    setTimeout(function(){ gradeUp(); }, 180);
+  }
+}
+
+function gradeUp(){
+  var g = GRADES[C.grade];
+  banner(g.name);
+  sfx('grade');
+  toast('도시가 성장했어요 · ' + g.name);
+  S.best = Math.max(S.best || 0, C.grade);
+  save();
+}
+
+/* ============ 시간 ============ */
+var timer = null;
+
+function schedule(){
+  clearTimeout(timer);
+  if(S.speed === 0) return;
+  var ms = S.speed === 2 ? 1000 : 2000;
+  timer = setTimeout(function(){
+    tick();
+    schedule();
+  }, ms);
+}
+
+function tick(){
+  C = compute();
+  var mult = 0.8 + C.happiness / 250;
+  var inc = Math.round(C.income * mult);
+  var before = S.money;
+  S.money = Math.max(0, S.money + inc);
+
+  var target = C.pop;
+  if(S.pop < target) S.pop = Math.min(target, S.pop + Math.max(1, Math.ceil((target - S.pop) * 0.5)));
+  else if(S.pop > target) S.pop = Math.max(target, S.pop - Math.max(1, Math.ceil((S.pop - target) * 0.5)));
+
+  S.day++;
+
+  // 도시 등급 점검 (인구 반영)
+  C = compute();
+
+  paintAll();
+  renderHUD();
+  updatePalette();
+  save();
+
+  if(inc !== 0){
+    var m = document.getElementById('stMoney');
+    m.classList.remove('flash');
+    void m.offsetWidth;
+    m.classList.add('flash');
+    if(inc > 0) sfx('coin');
+  } else if(before === 0 && S.money === 0){
+    // 파산 상태는 조용히 넘어감
+  }
+}
+
+/* ============ 초기화 ============ */
+resetBtn.addEventListener('click', function(){
+  confirmEl.classList.add('on');
+});
+document.getElementById('confirmNo').addEventListener('click', function(){
+  confirmEl.classList.remove('on');
+});
+document.getElementById('confirmYes').addEventListener('click', function(){
+  confirmEl.classList.remove('on');
+  S = defaultState();
+  selIndex = -1;
+  tool = null;
+  C = compute();
+  lastSig = [];
+  paintAll();
+  renderHUD();
+  updatePalette();
+  save();
+  schedule();
+  toast('도시를 새로 시작했어요');
+});
+
+speedBtn.addEventListener('click', function(){
+  S.speed = S.speed === 0 ? 1 : (S.speed === 1 ? 2 : 0);
+  renderHUD();
+  save();
+  schedule();
+  toast(S.speed === 0 ? '일시정지' : (S.speed === 2 ? '2배속으로 흘러갑니다' : '다시 흘러갑니다'));
+  sfx('tap');
+});
+
+muteBtn.addEventListener('click', function(){
+  muted = !muted;
+  try{ localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); }catch(e){}
+  renderHUD();
+  if(!muted) sfx('tap');
+  toast(muted ? '소리를 껐어요' : '소리를 켰어요');
+});
+
+nameEl.addEventListener('change', function(){
+  var v = nameEl.value.trim().slice(0,12);
+  if(!v){ v = '쩡쩡시티'; }
+  S.name = v;
+  nameEl.value = v;
+  save();
+  toast('도시 이름을 저장했어요');
+});
+nameEl.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ e.preventDefault(); nameEl.blur(); }
+});
+
+/* ============ 배치 ============ */
+function measure(){
+  if(!stage) return;
+  var hint = document.getElementById('hint');
+  var hintH = hint ? hint.offsetHeight + 7 : 0;
+  var w = stage.clientWidth;
+  var h = stage.clientHeight - hintH;
+  if(!w || !h) return;
+  var t = Math.floor(Math.min(w / SIZE, h / SIZE));
+  t = Math.max(20, t);
+  board.style.setProperty('--tile', t + 'px');
+  var bt = board.offsetTop;
+  if(bt > 0) stage.style.setProperty('--bt', bt + 'px');
+}
+
+var resizeTimer = null;
+function onResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(measure, 60);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', onResize);
+}
+
+/* ============ 시작 ============ */
+function boot(){
+  nameEl.value = S.name;
+  renderPalette();
+  buildBoard();
+  C = compute();
+  measure();
+  paintAll();
+  renderHUD();
+  updatePalette();
+  schedule();
+  setTimeout(measure, 120);
+
+  if(fresh){
+    setTimeout(function(){
+      toast('팔레트에서 건물을 고르고 땅을 눌러 지어 보세요');
+    }, 700);
+    save();
+  } else if(C && !C.powered){
+    setTimeout(function(){ toast('전력이 모자라요 · 발전소를 지어 주세요'); }, 600);
+  }
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+// 안전장치: 페이지가 숨을 때 저장
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) save();
+});
+window.addEventListener('pagehide', save);
+
+})();
+</script>
+</body>
+</html>

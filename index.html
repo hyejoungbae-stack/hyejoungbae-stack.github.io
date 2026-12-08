@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>배혜정 님의 오피스 · 진보라</title>
-<meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 국내 뉴스, 메모·일정, 콘텐츠, AI 리서치, 날씨, 비서실을 한 화면에서. 진보라가 지키는 일곱 개의 방.">
+<meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 국내 뉴스, 메모·일정, 콘텐츠, AI 리서치, 날씨, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
 <meta name="author" content="배혜정">
 <meta name="theme-color" content="#F8F3E9">
 <link rel="canonical" href="https://hyejoungbae-stack.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="배혜정 님의 오피스">
 <meta property="og:title" content="배혜정 님의 오피스 · 진보라가 지키는 일곱 개의 방">
-<meta property="og:description" content="강사 프로필, 국내 뉴스, 메모·일정, 콘텐츠, AI 리서치, 날씨, 비서실 — 한 화면에 모은 나의 오피스.">
+<meta property="og:description" content="강사 프로필, 국내 뉴스, 메모·일정, 콘텐츠, AI 리서치, 날씨, 비서실 그리고 미니게임 4종 — 한 화면에 모은 나의 오피스.">
 <meta property="og:url" content="https://hyejoungbae-stack.github.io/">
 <meta property="og:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261202">
 <meta property="og:image:type" content="image/png">
@@ -151,6 +151,46 @@
     .bgm__ico{width:29px;height:29px}
     .bgm__title{font-size:13px}
     .bgm__act{font-size:10.4px}
+  }
+
+  /* ── 앱 업데이트 ─────────────────────────── */
+  .bgmrow{gap:8px;align-items:center}
+  .upd{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.9);
+    background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 6px 18px -14px rgba(58,38,120,.7), inset 0 1px 0 #fff;
+    cursor:pointer;color:var(--ink-soft);font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+    transition:background .16s ease, color .16s ease, transform .12s ease;
+  }
+  .upd:hover{background:#fff;color:var(--purple-deep)}
+  .upd:active{transform:scale(.98)}
+  .upd__ico{display:inline-flex;align-items:center;justify-content:center;color:var(--purple-deep)}
+  .upd__ico svg{width:14px;height:14px;display:block}
+  .upd.is-busy .upd__ico{animation:updspin 1.1s linear infinite}
+  @keyframes updspin{to{transform:rotate(360deg)}}
+
+  .updbar{
+    position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));
+    transform:translate(-50%,-18px);
+    z-index:80;display:flex;align-items:center;gap:9px;
+    width:min(440px, calc(100vw - 20px));padding:9px 10px 9px 14px;border-radius:16px;
+    background:linear-gradient(150deg,#8C6BF7,#5533D6);color:#fff;
+    box-shadow:0 22px 44px -24px rgba(43,26,90,.95), inset 0 1px 0 rgba(255,255,255,.28);
+    opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;
+    font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+  }
+  .updbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .updbar__txt{flex:1 1 auto;min-width:0;line-height:1.35}
+  .updbar__btn{
+    flex:0 0 auto;padding:7px 13px;border-radius:999px;border:0;cursor:pointer;
+    background:#fff;color:var(--purple-deep);font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+  }
+  .updbar__btn:active{transform:scale(.97)}
+  .updbar__x{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.18);color:#fff;font-size:11px;line-height:1;
+    display:grid;place-items:center;
   }
 
   /* ── layout ───────────────────────────────── */
@@ -344,6 +384,51 @@
   .secard__face svg{width:60%;height:60%}
   .secard h3{font-size:12.5px;font-weight:800;letter-spacing:-.01em;margin-bottom:2px}
   .secard p{font-size:11.5px;color:var(--ink-soft);line-height:1.55;letter-spacing:-.01em}
+
+  /* ── 미니게임 코너 ────────────────────────── */
+  .gamescard{
+    margin-top:clamp(18px,3vw,26px);padding:clamp(14px,3vw,24px);
+    border-radius:var(--r-lg);scroll-margin-top:16px;
+    background:linear-gradient(160deg,#FFFDF8 0%,#F5F0FF 52%,#EFF8F3 100%);
+    border:1px solid rgba(255,255,255,.92);box-shadow:var(--shadow-card);
+  }
+  .gc-eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--purple-deep)}
+  .gamescard h2{font-size:clamp(17px,4.2vw,22px);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+  .gc-lead{margin-top:6px;font-size:clamp(12px,2.9vw,13.2px);line-height:1.62;color:var(--ink-soft);letter-spacing:-.01em;max-width:62ch}
+  .gc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+  .gcard{
+    display:flex;flex-direction:column;overflow:hidden;text-decoration:none;min-width:0;
+    border-radius:18px;background:#fff;border:1px solid rgba(108,75,232,.14);
+    box-shadow:0 10px 24px -20px rgba(58,38,120,.85);
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .gcard:hover{transform:translateY(-3px);box-shadow:0 18px 30px -20px rgba(58,38,120,.9);border-color:rgba(108,75,232,.32)}
+  .gcard:active{transform:scale(.99)}
+  .gcard__art{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#F1ECFB}
+  .gcard__art img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+  .gcard:hover .gcard__art img{transform:scale(1.045)}
+  .gcard__tag{
+    position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:999px;
+    background:rgba(255,255,255,.92);color:var(--purple-deep);
+    font-size:9.5px;font-weight:800;letter-spacing:-.01em;
+    box-shadow:0 4px 12px -8px rgba(58,38,120,.95);
+  }
+  .gcard__body{display:flex;flex-direction:column;gap:3px;padding:9px 11px 11px;min-width:0}
+  .gcard__title{font-size:clamp(12.5px,3.2vw,14px);font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gcard__desc{
+    font-size:11px;line-height:1.5;color:var(--muted);letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .gcard__go{margin-top:4px;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--purple-deep);letter-spacing:-.01em}
+  @media (min-width:760px){
+    .gc-grid{gap:14px;margin-top:16px}
+    .gcard{flex-direction:row;align-items:stretch}
+    .gcard__art{flex:0 0 46%;aspect-ratio:auto;min-height:134px}
+    .gcard__body{justify-content:center;padding:14px 16px;gap:4px}
+    .gcard__title{font-size:15px}
+    .gcard__desc{font-size:11.6px;-webkit-line-clamp:3}
+    .gcard__go{font-size:11.5px;margin-top:7px}
+  }
 
   .foot{
     margin-top:clamp(18px,3vw,28px);text-align:center;
@@ -660,6 +745,10 @@
   </header>
 
   <div class="bgmrow">
+    <button class="upd" id="appUpdateBtn" type="button" title="앱 업데이트 확인" aria-label="앱 업데이트 확인">
+      <span class="upd__ico" id="updIco" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 12a8.2 8.2 0 1 1-2.7-6.1"/><path d="M20.4 4.3v5.5h-5.5"/></svg></span>
+      <span class="upd__txt">앱 업데이트</span>
+    </button>
     <button class="bgm" id="bgmBtn" type="button" aria-pressed="false" aria-label="배경음악 쩡쩡 힘내 켜기" title="배경음악 · 쩡쩡 힘내">
       <span class="bgm__ico" aria-hidden="true"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>
       <span class="bgm__txt">
@@ -796,6 +885,63 @@
         </div>
     </div>
 
+    <!-- ══ 미니게임 코너 ═══════════════════════════════ -->
+    <section class="gamescard" id="mini-games" aria-labelledby="gamesTitle">
+      <p class="gc-eyebrow">PLAY · 미니게임</p>
+      <h2 id="gamesTitle">🎮 미니게임 코너</h2>
+      <p class="gc-lead">오피스 옆마당에서 잠깐 쉬어 가세요. 만든 도시와 마을은 이 브라우저(기기)에 저장됩니다.</p>
+
+      <div class="gc-grid">
+        <a class="gcard" href="games/city/" aria-label="쩡쩡시티 — 도시 건설 게임 열기">
+          <span class="gcard__art">
+            <img src="games/thumbs/city.jpg" width="720" height="540" loading="lazy" decoding="async" alt="">
+            <span class="gcard__tag">도시 건설</span>
+          </span>
+          <span class="gcard__body">
+            <span class="gcard__title">🏙️ 쩡쩡시티</span>
+            <span class="gcard__desc">도로와 집·카페·AI 센터를 지어 나만의 도시를 키워요.</span>
+            <span class="gcard__go">플레이 <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+
+        <a class="gcard" href="games/village/" aria-label="쩡쩡빌리지 — 힐링 농장 게임 열기">
+          <span class="gcard__art">
+            <img src="games/thumbs/village.jpg" width="720" height="540" loading="lazy" decoding="async" alt="">
+            <span class="gcard__tag">힐링 농장</span>
+          </span>
+          <span class="gcard__body">
+            <span class="gcard__title">🍄 쩡쩡빌리지</span>
+            <span class="gcard__desc">블루베리를 심고 버섯 이웃과 마을을 가꾸는 힐링 게임.</span>
+            <span class="gcard__go">플레이 <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+
+        <a class="gcard" href="games/tetris/" aria-label="테트리스 — 블록 퍼즐 게임 열기">
+          <span class="gcard__art">
+            <img src="games/thumbs/tetris.jpg" width="720" height="540" loading="lazy" decoding="async" alt="">
+            <span class="gcard__tag">블록 퍼즐</span>
+          </span>
+          <span class="gcard__body">
+            <span class="gcard__title">🧱 테트리스</span>
+            <span class="gcard__desc">쌓고 지우는 클래식. 터치와 키보드 모두 됩니다.</span>
+            <span class="gcard__go">플레이 <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+
+        <a class="gcard" href="games/bubble/" aria-label="보글보글 — 버블 슈터 게임 열기">
+          <span class="gcard__art">
+            <img src="games/thumbs/bubble.jpg" width="720" height="540" loading="lazy" decoding="async" alt="">
+            <span class="gcard__tag">버블 슈터</span>
+          </span>
+          <span class="gcard__body">
+            <span class="gcard__title">🫧 보글보글</span>
+            <span class="gcard__desc">같은 색 버블 3개를 붙여 팡팡 터뜨리는 스테이지 게임.</span>
+            <span class="gcard__go">플레이 <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      </div>
+    </section>
+
     <!-- ══ 강의 의뢰 ═══════════════════════════════════ -->
         <section class="contactcard" id="lecture-inquiry" aria-labelledby="lectureTitle">
           <p class="cc-eyebrow">CONTACT · 강의 의뢰</p>
@@ -894,7 +1040,7 @@
 
   <footer class="foot">
     © 2026 배혜정 · 이 오피스는 <strong>index.html</strong> 한 파일로 열립니다<br>
-    강의 소개는 <a href="profile/">profile/</a> 에 그대로 있습니다 · 강의 의뢰는 <a href="#lecture-inquiry">여기서</a> · 비서 진보라
+    강의 소개는 <a href="profile/">profile/</a> 에 그대로 있습니다 · 강의 의뢰는 <a href="#lecture-inquiry">여기서</a> · <a href="#mini-games">미니게임 4종</a> · 비서 진보라
   </footer>
 </div>
 
@@ -1070,6 +1216,12 @@
     </div>
   </div>
 </section>
+
+<div class="updbar" id="updBar" role="region" aria-label="새 버전 안내">
+  <span class="updbar__txt" id="updBarTxt">✨ 새 버전이 나왔어요!</span>
+  <button class="updbar__btn" id="updBarBtn" type="button">앱 업그레이드</button>
+  <button class="updbar__x" id="updBarClose" type="button" aria-label="나중에 하기">✕</button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">
   <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check"/></svg>
@@ -2257,17 +2409,158 @@
       })
       .catch(function(){});
   }, 1800);
+  /* 다른 스크립트(PWA 업데이트)에서 토스트를 함께 쓸 수 있게 */
+  window.officeToast = toast;
 })();
 </script>
 <script>
-/* PWA: 홈 화면에 '앱'으로 설치할 수 있게 서비스 워커 등록 (실패해도 화면 동작에는 영향 없음) */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function (err) {
-      console.warn('[PWA] 서비스 워커 등록 실패:', err);
+/* ── PWA 앱 업데이트 ───────────────────────────────────────────
+   1) 새 버전을 자동 감지해 상단 배너로 알리고, 누르면 즉시 새 워커 활성화 + 새로고침
+   2) '🔄 앱 업데이트' 버튼으로 직접 확인 — 새 버전이면 바로 반영, 최신이면 안내 토스트 */
+(function () {
+  'use strict';
+
+  var bar = document.getElementById('updBar');
+  var barTxt = document.getElementById('updBarTxt');
+  var barBtn = document.getElementById('updBarBtn');
+  var barClose = document.getElementById('updBarClose');
+  var updBtn = document.getElementById('appUpdateBtn');
+  var updIco = document.getElementById('updIco');
+  var say = function (msg) {
+    if (typeof window.officeToast === 'function') window.officeToast(msg);
+  };
+
+  var reg = null;
+  var reloading = false;
+  var dismissed = false;
+  var supported = ('serviceWorker' in navigator);
+  var hadController = supported && !!navigator.serviceWorker.controller;
+
+  function showBar() {
+    if (dismissed || reloading) return;
+    bar.classList.add('show');
+  }
+  function hideBar() { bar.classList.remove('show'); }
+
+  function reloadSoon(msg) {
+    if (reloading) return;
+    reloading = true;
+    if (msg) say(msg);
+    setTimeout(function () { location.reload(); }, 650);
+  }
+
+  /* 기다리는 새 워커를 바로 활성화 (캐시도 새로) */
+  function activate(worker, msg) {
+    if (!worker) { reloadSoon(msg || '앱을 새로 불러옵니다…'); return; }
+    if (msg) say(msg);
+    try { worker.postMessage({ type: 'FORCE_UPDATE' }); } catch (e) {}
+    setTimeout(function () { reloadSoon(); }, 900);
+  }
+
+  if (supported) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }  // 첫 설치 때는 새로고침하지 않음
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then(function (r) {
+          reg = r;
+          // 앱을 다시 열었을 때 이미 새 워커가 기다리고 있으면 바로 안내
+          if (r.waiting && navigator.serviceWorker.controller) showBar();
+          r.addEventListener('updatefound', function () {
+            var nw = r.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) showBar();
+            });
+          });
+          // 켜 둔 채로 오래 있어도 새 버전을 놓치지 않게 30분마다 확인
+          setInterval(function () { r.update().catch(function () {}); }, 30 * 60 * 1000);
+        })
+        .catch(function (err) { console.warn('[PWA] 서비스 워커 등록 실패:', err); });
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && reg) reg.update().catch(function () {});
+    });
+  }
+
+  barClose.addEventListener('click', function () {
+    dismissed = true;
+    hideBar();
+  });
+
+  barBtn.addEventListener('click', function () {
+    hideBar();
+    var w = reg && (reg.waiting || reg.installing);
+    activate(w, '앱을 업그레이드하고 있어요…');
+  });
+
+  updBtn.addEventListener('click', function () {
+    if (updBtn.classList.contains('is-busy')) return;
+    updBtn.classList.add('is-busy');
+    function done() {
+      updBtn.classList.remove('is-busy');
+    }
+
+    if (!supported) {
+      done();
+      say('이 브라우저는 앱 업데이트를 지원하지 않아요');
+      return;
+    }
+
+    var getReg = navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(reg);
+
+    getReg.then(function (r) {
+      r = r || reg;
+      if (!r) {
+        done();
+        say('이미 최신 버전이에요!');
+        return;
+      }
+      reg = r;
+      /* update()는 새 워커가 설치될 때까지 기다려 주지 않으므로 상태를 잠깐 지켜본다 */
+      return r.update().then(function () {
+        return new Promise(function (resolve) {
+          if (r.waiting) return resolve('waiting');
+          if (r.installing) {
+            var nw = r.installing;
+            var timer = setTimeout(function () {
+              resolve(nw.state === 'installed' ? 'waiting' : 'none');
+            }, 2800);
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed') { clearTimeout(timer); resolve('waiting'); }
+              else if (nw.state === 'redundant') { clearTimeout(timer); resolve('none'); }
+            });
+            return;
+          }
+          setTimeout(function () { resolve(r.waiting ? 'waiting' : 'none'); }, 700);
+        });
+      }).then(function (state) {
+        done();
+        if (state === 'waiting') {
+          barTxt.textContent = '✨ 새 버전을 받았어요!';
+          activate(r.waiting, '새 버전으로 새로고침합니다…');
+          return;
+        }
+        /* 이미 최신: 다음 방문이 가장 최신이 되도록 캐시만 조용히 비운다 */
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) { caches.delete(k); });
+          }).catch(function () {});
+        }
+        say('이미 최신 버전이에요!');
+      });
+    }).catch(function () {
+      done();
+      say('업데이트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
   });
-}
+})();
 </script>
 </body>
 </html>
