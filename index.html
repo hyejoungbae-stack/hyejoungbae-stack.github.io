@@ -291,7 +291,9 @@
     font-size:10.5px;font-weight:600;color:var(--ink-soft);letter-spacing:-.01em;
     box-shadow:0 7px 16px -12px rgba(40,20,90,.8);
   }
-  .roombadge .dot{width:6px;height:6px;border-radius:50%;background:#54C08A}
+  .roombadge .dot{width:6px;height:6px;border-radius:50%;background:#54C08A;animation:boraLive 2.8s ease-out infinite}
+  .roombadge__now{display:none;color:var(--purple-deep);font-weight:800;letter-spacing:-.02em}
+  @media (min-width:900px){.roombadge__now{display:inline}}
 
   /* 좁은 폰(360px 안팎)에서 하단 배지 두 개와 버튼이 서로 닿지 않도록 */
   @media (max-width:400px){
@@ -303,6 +305,85 @@
     .roomwx{font-size:8.1px;padding:3px 6px;bottom:8px;right:8px}
     .hs__disc{width:34px;height:34px}
     .hs__pill{font-size:8.3px;padding:2px 5px}
+  }
+
+  /* ── 진보라가 일하는 모습 (방 위 오버레이) ─── */
+  /* 좌표는 모두 1254px 방 원본 기준 비율. 진보라는 x 47~62.7%, y 48.8~60.5%에 앉아 있음 */
+  .bora__breath{
+    position:absolute;left:45.45%;top:46.49%;width:19.06%;height:15.47%;z-index:1;
+    pointer-events:none;background:url(bora-glow.png) center/100% 100% no-repeat;
+    filter:brightness(1.15) saturate(1.05);opacity:.16;transform-origin:50% 94%;
+    animation:boraBreath 5.4s ease-in-out infinite;
+  }
+  .bora__fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+  /* 모니터 화면 빛이 진보라 몸에 은은히 비침 */
+  .bora__screen{
+    position:absolute;left:44.4%;top:48.6%;width:15.4%;height:11.8%;
+    background:radial-gradient(56% 54% at 52% 50%,rgba(186,214,255,.30),rgba(186,214,255,.13) 54%,rgba(186,214,255,0) 78%);
+    mix-blend-mode:screen;animation:boraScreen 5.4s ease-in-out infinite;
+  }
+  /* 키보드 위 타이핑 리듬 점 */
+  .bora__keys{position:absolute;left:44.7%;top:59.8%;width:6%;height:2.8%}
+  .bora__keys i{
+    position:absolute;width:3px;height:3px;border-radius:50%;background:#FFF9E6;opacity:0;
+    box-shadow:0 0 5px 1.5px rgba(255,241,193,.75);
+    animation:boraKey 2.1s ease-out infinite;
+  }
+  .bora__keys i:nth-child(1){left:6%;top:16%;animation-delay:0s}
+  .bora__keys i:nth-child(2){left:25%;top:38%;animation-delay:.13s}
+  .bora__keys i:nth-child(3){left:44%;top:10%;animation-delay:.26s}
+  .bora__keys i:nth-child(4){left:63%;top:42%;animation-delay:.39s}
+  .bora__keys i:nth-child(5){left:82%;top:18%;animation-delay:.52s}
+  /* 책상 위 작은 반짝임 */
+  .bora__spark{
+    position:absolute;left:49.5%;top:61.1%;width:2.6%;height:2.6%;
+    background:radial-gradient(circle,#FFF 0 16%,rgba(255,243,201,.92) 28%,rgba(255,232,170,.28) 46%,rgba(255,232,170,0) 66%);
+    opacity:0;animation:boraSpark 4.2s ease-in-out infinite;
+  }
+  /* 머리 위로 가끔 떠오르는 하트 */
+  .bora__heart{
+    position:absolute;left:52.6%;top:47.4%;font-size:11px;line-height:1;opacity:0;
+    filter:drop-shadow(0 2px 3px rgba(80,20,130,.35));
+    animation:boraHeart 9.5s ease-in-out infinite;
+  }
+  /* 진보라를 톡 누르면 인사하는 영역 */
+  .bora__tap{
+    position:absolute;left:46.5%;top:47.4%;width:17.2%;height:14.6%;z-index:4;
+    padding:0;border:0;background:transparent;cursor:pointer;
+    border-radius:46% 46% 38% 38%;-webkit-tap-highlight-color:transparent;
+  }
+  .bora__tap:focus-visible{outline:2.5px solid #7C3AED;outline-offset:3px}
+  /* 실시간 일하는 상태 말풍선 */
+  .bora__say{
+    position:absolute;left:55%;bottom:53.4%;transform:translateX(-50%);z-index:5;
+    display:inline-flex;align-items:center;gap:4px;max-width:76%;
+    padding:4.6px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;
+    background:rgba(255,255,255,.95);border:1px solid rgba(124,58,237,.2);
+    box-shadow:0 10px 22px -14px rgba(60,30,120,.8),inset 0 1px 0 #fff;
+    font-size:clamp(8.9px,2.35vw,11px);font-weight:800;letter-spacing:-.02em;color:#42306B;
+    transition:opacity .26s ease,transform .26s ease,border-color .3s ease,box-shadow .3s ease;
+  }
+  .bora__say::after{
+    content:"";position:absolute;left:50%;bottom:-4.4px;width:8px;height:8px;
+    transform:translateX(-50%) rotate(45deg);
+    background:rgba(255,255,255,.95);border-right:1px solid rgba(124,58,237,.2);border-bottom:1px solid rgba(124,58,237,.2);
+    border-radius:0 0 2px 0;
+  }
+  .bora__say.is-out{opacity:0;transform:translateX(-50%) translateY(5px) scale(.97)}
+  .bora__say.is-hello{border-color:rgba(124,58,237,.46);box-shadow:0 12px 26px -14px rgba(90,40,170,.9),0 0 0 3px rgba(180,150,255,.22)}
+  @media (max-width:420px){
+    .bora__say{padding:4px 8px}
+    .bora__keys i{width:2.5px;height:2.5px}
+  }
+  @keyframes boraBreath{0%,100%{opacity:.14;transform:scaleY(1)}50%{opacity:.52;transform:scaleY(1.014)}}
+  @keyframes boraScreen{0%,100%{opacity:.5}50%{opacity:1}}
+  @keyframes boraKey{0%,10%{opacity:.95;transform:scale(.65)}24%{opacity:0;transform:scale(1.6)}100%{opacity:0;transform:scale(1.6)}}
+  @keyframes boraSpark{0%,100%{opacity:0;transform:scale(.4)}42%{opacity:.95;transform:scale(1)}68%{opacity:0;transform:scale(1.4)}}
+  @keyframes boraHeart{0%{opacity:0;transform:translate(0,0) scale(.65)}14%{opacity:.85}66%{opacity:0;transform:translate(-5px,-25px) scale(1.05)}100%{opacity:0;transform:translate(-5px,-25px) scale(1.05)}}
+  @keyframes boraLive{0%{box-shadow:0 0 0 0 rgba(84,192,138,.6)}70%{box-shadow:0 0 0 4px rgba(84,192,138,0)}100%{box-shadow:0 0 0 0 rgba(84,192,138,0)}}
+  @media (prefers-reduced-motion:reduce){
+    .bora__breath,.bora__screen{opacity:.34}
+    .roombadge .dot{animation:none}
   }
 
   /* ── 강의 의뢰 바로가기(바로가기 패널 하단) ── */
@@ -811,8 +892,20 @@
             <span class="sr-only">— 화면 아래, 진보라의 비서실 열기</span>
           </button>
 
+          <div class="bora__breath" aria-hidden="true"></div>
+          <div class="bora__fx" aria-hidden="true">
+            <span class="bora__screen"></span>
+            <span class="bora__keys"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="bora__spark"></span>
+            <span class="bora__heart">💜</span>
+          </div>
+
+          <button class="bora__tap" type="button" id="boraTap" aria-label="진보라에게 인사하기"><span class="sr-only">진보라에게 인사하기</span></button>
+
+          <span class="bora__say" id="boraSay"><span id="boraSayTxt">📰 오늘의 AI 뉴스 챙기는 중</span></span>
+
           <span class="roomwx" id="roomWx"><span class="roomwx__dot" aria-hidden="true"></span><b>안양시청</b> 기준 · <span id="roomWxTxt">밤</span></span>
-          <span class="roombadge"><span class="dot" aria-hidden="true"></span>오늘도 진보라가 방을 지키고 있어요</span>
+          <span class="roombadge"><span class="dot" aria-hidden="true"></span>진보라가 열일하고 있어요<span class="roombadge__now" id="boraNow" aria-hidden="true"></span></span>
         </section>
 
         <div class="panel panel--sc">
@@ -2566,6 +2659,73 @@
       say('업데이트를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
   });
+})();
+</script>
+<script>
+/* 진보라가 일하는 모습 — 실시간 상태 말풍선과 인사 반응 */
+(function () {
+  var say = document.getElementById('boraSay');
+  var txt = document.getElementById('boraSayTxt');
+  var now = document.getElementById('boraNow');
+  var tap = document.getElementById('boraTap');
+  if (!say || !txt) return;
+
+  var TASKS = [
+    { msg: '📰 오늘의 AI 뉴스 챙기는 중',   short: '뉴스 챙기는 중' },
+    { msg: '📅 일정·메일 꼼꼼히 살피는 중',  short: '일정·메일 살피는 중' },
+    { msg: '💻 오피스 깔끔하게 정돈하는 중', short: '오피스 정돈 중' },
+    { msg: '🌱 쩡쩡빌리지·시티 돌보는 중',  short: '마을 돌보는 중' },
+    { msg: '✉️ 강의 문의 기다리는 중',     short: '강의 문의 기다리는 중' },
+    { msg: '💜 혜정 님 생각하는 중',       short: '혜정 님 생각 중' }
+  ];
+  var HELLO = '네, 혜정 님! 오늘도 화이팅이에요 💜';
+  var LABEL_HELLO = ' · 혜정 님과 인사 중';
+  var idx = 0, timer = null, helloT = null;
+
+  function paint(msg, label) {
+    txt.textContent = msg;
+    if (now) now.textContent = label;
+  }
+  function paintTask(k) { paint(TASKS[k].msg, ' · ' + TASKS[k].short); }
+
+  function swap(fn) {
+    say.classList.add('is-out');
+    window.setTimeout(function () { fn(); say.classList.remove('is-out'); }, 250);
+  }
+  function step() {
+    if (helloT) return;
+    idx = (idx + 1) % TASKS.length;
+    swap(function () { paintTask(idx); });
+  }
+  function start() {
+    if (timer || helloT) return;
+    timer = window.setInterval(step, 5600);
+  }
+  function stop() {
+    if (timer) { window.clearInterval(timer); timer = null; }
+  }
+
+  paintTask(0);
+  start();
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else start();
+  });
+
+  if (tap) {
+    tap.addEventListener('click', function () {
+      stop();
+      if (helloT) window.clearTimeout(helloT);
+      say.classList.add('is-hello');
+      swap(function () { paint(HELLO, LABEL_HELLO); });
+      helloT = window.setTimeout(function () {
+        helloT = null;
+        say.classList.remove('is-hello');
+        idx = (idx + 1) % TASKS.length;
+        swap(function () { paintTask(idx); start(); });
+      }, 3800);
+    });
+  }
 })();
 </script>
 </body>
