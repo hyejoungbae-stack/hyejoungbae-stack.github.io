@@ -691,10 +691,10 @@
     return '<svg viewBox="0 0 100 100">' +
       '<circle cx="50" cy="52" r="30" fill="url(#gGlow)" opacity=".45"/>' +
       '<ellipse cx="50" cy="93" rx="42" ry="5.6" fill="#373328" opacity=".32"/>' +
-      '<path d="M6 92 32 42 40 54 50 10 60 54 68 42 94 92z" fill="#6b6352"/>' +
-      '<path d="M50 10 60 54 68 42 94 92 50 92z" fill="#4d4839"/>' +
-      '<path d="M6 92 32 42 40 54 50 10 50 92z" fill="#877d67"/>' +
-      '<path d="M20 92 33 62 40 70 46 56 46 92z" fill="#9e947d"/>' +
+      '<path d="M6 92 32 42 40 54 50 10 60 54 68 42 94 92z" fill="#4b4638"/>' +
+      '<path d="M50 10 60 54 68 42 94 92 50 92z" fill="#38342a"/>' +
+      '<path d="M6 92 32 42 40 54 50 10 50 92z" fill="#6b6250"/>' +
+      '<path d="M20 92 33 62 40 70 46 56 46 92z" fill="#82775f"/>' +
       '<g fill="#3fbfe8" stroke="#eafdff" stroke-width="1"><path d="M24 66l4.6-7.4 4.6 7.4-4.6 7.4z"/><path d="M66 52l3.8-6 3.8 6-3.8 6z"/><path d="M46 32l3.4-5.4 3.4 5.4-3.4 5.4z"/></g>' +
       '<circle cx="50" cy="82" r="19" fill="url(#gGlow)" opacity=".55"/>' +
       '<path d="M39 92V79a11 11 0 0 1 22 0v13z" fill="#241f19"/>' +
