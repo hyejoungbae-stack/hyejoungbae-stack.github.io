@@ -72,7 +72,7 @@
   /* ─────────── 상태 ─────────── */
   var S = null;
   var els = [];
-  var clearing = false, placing = null, movingFrom = null;
+  var clearing = false, placing = null, movingFrom = null, selected = null;
   var migrated = false;
 
   function defaults() {
@@ -701,24 +701,88 @@
     return ['house', 'bakery', 'lab', 'flower', 'bench', 'deco', 'tree', 'plot', 'crop'].indexOf(t.t) >= 0;
   }
   function movable(t) {
-    return ['house', 'bakery', 'lab', 'flower', 'bench', 'deco'].indexOf(t.t) >= 0;
+    return removable(t);
   }
 
+  /* 정리 모드: 옮길 수 있는 타일에 빨간 ✕ 배지를 붙이고,
+     고른 타일은 파란 테두리, 옮겨 놓을 빈 터는 초록 테두리와 ＋로 표시해요. */
   function refreshMarks() {
+    var v = $('village');
+    if (v) v.classList.toggle('tidy', !!clearing);
     for (var i = 0; i < S.tiles.length; i++) {
       var el = els[i], t = S.tiles[i];
-      if (!el) continue;
+      if (!el || !t) continue;
+      var can = !!clearing && removable(t);
+      var isSel = !!clearing && selected === i;
+      var isTarget = !!clearing && selected != null && t.t === 'grass';
+
+      el.classList.toggle('tidy-can', can);
+      el.classList.toggle('tidy-dim', !!clearing && !can && !isTarget);
+      el.classList.toggle('tidy-sel', isSel);
+      el.classList.toggle('tidy-target', isTarget);
+
       var x = el.querySelector('.xmark');
-      if (clearing && removable(t)) {
+      if (can) {
         if (!x) {
           x = document.createElement('span');
           x.className = 'xmark';
+          x.setAttribute('aria-hidden', 'true');
           x.textContent = '✕';
           el.appendChild(x);
         }
-      } else if (x) x.remove();
+      } else if (x) {
+        x.parentNode.removeChild(x);
+      }
+
+      var plus = el.querySelector('.tmark');
+      if (isTarget) {
+        if (!plus) {
+          plus = document.createElement('span');
+          plus.className = 'tmark';
+          plus.setAttribute('aria-hidden', 'true');
+          plus.textContent = '＋';
+          el.appendChild(plus);
+        }
+      } else if (plus) {
+        plus.parentNode.removeChild(plus);
+      }
+
+      el.setAttribute('aria-label', labelFor(t) + (can ? ' · 비우기' : (isTarget ? ' · 여기로 옮기기' : '')));
       el.classList.toggle('glow', !!placing && t.t === 'grass');
       el.classList.toggle('placing', !!placing && t.t === 'grass');
+    }
+    updateTidyBar();
+  }
+
+  /* 정리 모드 안내 막대: 모드가 켜져 있으면 늘 떠 있고, 무엇을 누르면 되는지 알려 줘요. */
+  function updateTidyBar() {
+    var bar = $('tidyBar');
+    if (!bar) return;
+    bar.hidden = !clearing;
+    if (!clearing) return;
+    var txt;
+    if (selected != null && S.tiles[selected]) {
+      txt = '<b>' + labelFor(S.tiles[selected]) + '</b> 선택 · 옮길 빈 터를 누르거나 ✕로 비우세요';
+    } else {
+      txt = '옮길 건물·밭을 누르고 빈 터를 누르면 옮겨져요 · ✕는 비우기(절반 환불)';
+    }
+    $('tidyText').innerHTML = txt;
+  }
+
+  function setTidy(on) {
+    clearing = !!on;
+    placing = null;
+    movingFrom = null;
+    selected = null;
+    hideHint();
+    renderHUD();
+    refreshMarks();
+    fitGrid();
+    if (clearing) {
+      toast('🚜 정리 모드 · 옮길 건물이나 밭을 눌러 보세요');
+      sfx('pop');
+    } else {
+      toast('정리 모드를 끝냈어요');
     }
   }
 
@@ -732,7 +796,13 @@
     $('happyVal').textContent = happiness() + (bonus() > 0 ? ' · +' + Math.round(bonus() * 100) + '%' : '');
     $('soundBtn').textContent = S.muted ? '🔇' : '🔊';
     $('soundBtn').classList.toggle('off', S.muted);
-    $('clearBtn').classList.toggle('on', clearing);
+    var cb = $('clearBtn');
+    cb.classList.toggle('on', clearing);
+    var label = clearing ? '정리 끝내기' : '정리 모드';
+    if (cb.dataset.label !== label) {
+      cb.dataset.label = label;
+      cb.innerHTML = '<span class="di">' + (clearing ? '✅' : '🚜') + '</span><i>' + label + '</i>';
+    }
     $('buildBtn').classList.toggle('on', !!placing);
   }
 
@@ -1113,19 +1183,6 @@
     openSheet(isBridge ? '🪵' : '💧', isBridge ? '나무 다리' : '시냇물', '쩡쩡빌리지의 작은 쉼터', body);
   }
 
-  function openClearSheet(i) {
-    var t = S.tiles[i];
-    var canMove = movable(t);
-    var name = labelFor(t);
-    var body = '<div class="note"><b>' + name + '</b>을(를) 어떻게 할까요? 비우면 터만 남고, 지은 값의 절반을 돌려받아요.</div>';
-    if (canMove) {
-      body += row({ ico: '↔️', title: '다른 터로 옮기기', desc: '옮길 곳(빈 풀밭)을 골라 주세요', go: '옮기기', act: 'move', i: i, hot: true });
-    }
-    body += row({ ico: '🚜', title: '터 비우기', desc: '절반 환불 · ' + name + ' 사라짐', go: '비우기', act: 'clearit', i: i });
-    body += row({ ico: '✋', title: '그냥 두기', desc: '아무것도 바꾸지 않아요', go: '닫기', act: 'close' });
-    openSheet('🚜', name + ' 정리', '정리 모드', body);
-  }
-
   function openInfoSheet() {
     var body = '<div class="stat-grid">' +
       '<div class="stat"><span>골드</span><b>' + S.gold + '</b></div>' +
@@ -1274,6 +1331,7 @@
     S.gold += back;
     S.tiles[i] = { t: 'grass' };
     S.stats.cleared++;
+    if (selected === i) { selected = null; movingFrom = null; }
     save();
     renderAll();
     syncResidents();
@@ -1284,9 +1342,28 @@
   }
 
   function beginMove(i) {
+    selected = i;
     movingFrom = i;
     closeSheet();
-    showHint('옮길 빈 터를 눌러 주세요');
+    refreshMarks();
+    fitGrid();
+    toast(labelFor(S.tiles[i]) + ' 선택 · 옮길 빈 터를 누르세요');
+  }
+
+  /* ✕를 누를 때: 지은 값의 절반을 돌려받고 터를 비우는지 한 번 물어봐요. */
+  function askClear(i) {
+    var t = S.tiles[i];
+    if (!removable(t)) return;
+    var back = refundOf(t);
+    askModal({
+      ico: '🚜',
+      title: labelFor(t) + ' 터를 비울까요?',
+      text: back
+        ? '지은 값의 절반인 ' + back + '💰를 돌려받고, 이 터는 빈 풀밭이 돼요.'
+        : '이 터는 빈 풀밭이 되고, 돌려받는 골드는 없어요.',
+      ok: '비우기', cancel: '그만두기', danger: true,
+      onOk: function () { closeModal(); clearTile(i); }
+    });
   }
 
   function startPlacing(type) {
@@ -1296,28 +1373,33 @@
     placing = type;
     clearing = false;
     movingFrom = null;
+    selected = null;
     closeSheet();
     renderHUD();
     refreshMarks();
+    fitGrid();
     showHint(def.name + '을(를) 지을 빈 터를 눌러 주세요');
     sfx('pop');
   }
 
   function finishMove(to) {
-    if (movingFrom == null) return;
-    var from = movingFrom;
-    if (to === from || S.tiles[to].t !== 'grass') { toast('빈 풀밭을 골라 주세요'); sfx('no'); return; }
+    if (movingFrom == null && selected == null) return;
+    if (to === selected) { selected = null; movingFrom = null; refreshMarks(); toast('선택을 풀었어요'); return; }
+    if (S.tiles[to].t !== 'grass') { toast('빈 풀밭을 골라 주세요'); sfx('no'); return; }
+    var from = selected != null ? selected : movingFrom;
     var moved = S.tiles[from];
     S.tiles[to] = moved;
     S.tiles[from] = { t: 'grass' };
     S.tiles[to].movedAt = Date.now();
     movingFrom = null;
+    selected = null;
     hideHint();
     save();
     renderAll();
+    fitGrid();
     fxAtTile(to, '이사 완료!', 'big');
     sfx('build');
-    toast('옮겼어요');
+    toast('옮겼어요 · 계속 정리하려면 다른 터를 누르세요');
   }
 
   function gainXp(n) {
@@ -1361,7 +1443,30 @@
       else { toast('빈 풀밭에만 지을 수 있어요'); sfx('no'); }
       return;
     }
-    if (clearing) { openClearSheet(i); return; }
+    if (clearing) {
+      // 정리 모드: 건물·밭을 누르면 '옮길 대상'으로 잡히고, 빈 풀밭을 누르면 그 자리로 옮겨져요.
+      if (t.t === 'grass') {
+        if (selected != null) { finishMove(i); return; }
+        toast('빈 풀밭이에요 · 옮길 건물을 먼저 눌러 주세요');
+        sfx('no');
+        return;
+      }
+      if (t.t === 'water' || t.t === 'bridge') {
+        toast('이 터는 그대로 두는 곳이에요');
+        sfx('no');
+        return;
+      }
+      if (removable(t)) {
+        if (selected === i) { selected = null; movingFrom = null; refreshMarks(); toast('선택을 풀었어요'); return; }
+        selected = i;
+        movingFrom = i;
+        refreshMarks();
+        fitGrid();
+        sfx('pop');
+        toast(labelFor(t) + ' 선택 · 옮길 빈 터를 누르세요');
+        return;
+      }
+    }
 
     switch (t.t) {
       case 'grass': openBuildSheet(i); break;
@@ -1392,7 +1497,7 @@
     if (cmd === 'bake') { collectBake(i); return; }
     if (cmd === 'potion') { collectPotion(i); return; }
     if (cmd === 'potionuse') { usePotion(i); return; }
-    if (cmd === 'clearit') { clearTile(i); return; }
+    if (cmd === 'clearit') { askClear(i); return; }
     if (cmd === 'move') { beginMove(i); return; }
   }
 
@@ -1435,7 +1540,7 @@
       Object.keys(STORE).forEach(function (k) { localStorage.removeItem(STORE[k]); });
     } catch (e) { /* ignore */ }
     S = defaults();
-    clearing = false; placing = null; movingFrom = null;
+    clearing = false; placing = null; movingFrom = null; selected = null;
     resList.forEach(function (r) { r.el.remove(); });
     resList = [];
     renderAll();
@@ -1450,7 +1555,10 @@
     $('grid').addEventListener('click', function (e) {
       var b = e.target.closest('.tile');
       if (!b) return;
-      onTile(parseInt(b.dataset.i, 10));
+      var i = parseInt(b.dataset.i, 10);
+      // 타일 오른쪽 위 ✕ 배지를 누르면 '비우기' 확인
+      if (clearing && e.target.closest('.xmark')) { askClear(i); return; }
+      onTile(i);
     });
 
     $('sheetBody').addEventListener('click', function (e) {
@@ -1475,17 +1583,15 @@
     $('resetBtn').addEventListener('click', resetStep1);
 
     $('clearBtn').addEventListener('click', function () {
-      clearing = !clearing;
-      if (clearing) { placing = null; movingFrom = null; showHint('비울 터를 눌러 주세요'); }
-      else hideHint();
-      renderHUD();
-      refreshMarks();
-      sfx('pop');
+      setTidy(!clearing);
     });
+    $('tidyDone').addEventListener('click', function () { setTidy(false); });
 
     $('buildBtn').addEventListener('click', function () {
       if (placing) { placing = null; hideHint(); renderHUD(); refreshMarks(); return; }
+      if (clearing) { setTidy(false); }
       clearing = false;
+      refreshMarks();
       openBuildSheet(null);
     });
 

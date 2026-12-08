@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#cdeaba" />
 <title>쩡쩡빌리지</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=20261208a" />
 </head>
 <body>
 
@@ -151,6 +151,12 @@
     </svg>
     </div>
 
+    <div class="tidybar" id="tidyBar" hidden role="status" aria-live="polite">
+      <span class="tb-ico" aria-hidden="true">🚜</span>
+      <span class="tb-text" id="tidyText">옮길 건물·밭을 누르고 빈 터를 누르면 옮겨져요</span>
+      <button type="button" class="tb-done" id="tidyDone">완료</button>
+    </div>
+
     <div class="field" id="field">
       <div class="grid-wrap" id="gridWrap">
         <div class="grid" id="grid" aria-label="마을 터"></div>
@@ -203,6 +209,6 @@
   </div>
 </div>
 
-<script src="game.js"></script>
+<script src="game.js?v=20261208a"></script>
 </body>
 </html>
