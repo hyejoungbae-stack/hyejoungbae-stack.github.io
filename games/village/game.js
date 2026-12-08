@@ -5,8 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ─────────── 상수 ─────────── */
-  var GRID_SIZE = 7, TILE_N = GRID_SIZE * GRID_SIZE;
-  var BRIDGE_COL = (GRID_SIZE - 1) / 2;
+  var GRID_SIZE = 13, TILE_N = GRID_SIZE * GRID_SIZE;
+  var BRIDGE_COL = (GRID_SIZE - 1) / 2;   // 13칸의 정중앙 열 = 6
   var STORE = {
     tiles: 'jv.tiles',
     res: 'jv.res',
@@ -98,24 +98,26 @@
   var clearing = false, placing = null, movingFrom = null, selected = null;
   var migrated = false;
 
-  /* 다리 건너편: 바위·언덕·반짝 광맥의 새 구역. 가운데에 반짝 광산이 있어요. */
+  /* 다리 건너편: 바위·언덕·반짝 광맥의 새 구역.
+     13×13 한가운데(row 6, col 6)에 반짝 광산, 맨 윗줄 정중앙(col 6)에 본마을로 돌아가는 다리 입구. */
   function bridgeDefaults() {
     var tiles = [], i;
     for (i = 0; i < TILE_N; i++) tiles.push({ t: 'stone' });
     var put = function (r, c, tile) { tiles[r * GRID_SIZE + c] = tile; };
     // 위쪽 가운데: 본마을 나무 다리와 이어지는 입구
-    put(0, 3, { t: 'bridge' });
-    // 가장자리 바위 언덕
-    [[0, 0], [0, 1], [0, 5], [0, 6], [1, 1], [1, 5], [3, 0], [3, 6], [6, 0], [6, 6]]
+    put(0, BRIDGE_COL, { t: 'bridge' });
+    // 가장자리를 두르는 바위 언덕
+    [[0, 0], [0, 1], [0, 11], [0, 12], [1, 1], [1, 11],
+     [11, 1], [11, 11], [12, 0], [12, 1], [12, 11], [12, 12]]
       .forEach(function (p) { put(p[0], p[1], { t: 'rock' }); });
-    // 반짝 광맥 바위
-    put(1, 3, { t: 'vein' });
-    put(3, 4, { t: 'vein' });
-    // 광산을 잎으로 감싸는 바위 소나무
-    put(2, 1, { t: 'pine' });
-    put(2, 5, { t: 'pine' });
+    // 광산 위쪽의 반짝 광맥 바위
+    put(4, 5, { t: 'vein' });
+    put(4, 7, { t: 'vein' });
+    // 광산을 감싸는 바위 소나무
+    put(8, 4, { t: 'pine' });
+    put(8, 8, { t: 'pine' });
     // 한가운데 반짝 광산 (철거 불가 랜드마크)
-    put(2, 3, { t: 'mine' });
+    put(6, 6, { t: 'mine' });
     return tiles;
   }
 
@@ -125,13 +127,28 @@
     var put = function (r, c, tile) { tiles[r * GRID_SIZE + c] = tile; };
 
     // 위쪽 중앙에 버섯 집 한 채, 양옆에 빈 밭 두 칸
-    put(0, 2, { t: 'plot' });
-    put(0, 3, { t: 'house', col: 0 });
-    put(0, 4, { t: 'plot' });
-    // 꽃밭과 나무 몇 그루
-    put(1, 1, { t: 'flower' });
-    put(1, 5, { t: 'tree' });
+    put(1, BRIDGE_COL - 1, { t: 'plot' });
+    put(1, BRIDGE_COL, { t: 'house', col: 0 });
+    put(1, BRIDGE_COL + 1, { t: 'plot' });
+    // 집 뒤 꽃 한 송이와 마을을 감싸는 나무들
+    put(0, BRIDGE_COL, { t: 'flower' });
+    put(0, 3, { t: 'tree' });
+    put(0, 9, { t: 'tree' });
     put(2, 3, { t: 'flower' });
+    put(2, 9, { t: 'flower' });
+    // 가운데 들판을 채우는 나무들
+    put(4, 2, { t: 'tree' });
+    put(4, 10, { t: 'tree' });
+    put(6, 3, { t: 'tree' });
+    // 아래쪽 연못과 연못가 나무
+    put(9, 3, { t: 'water' });
+    put(9, 4, { t: 'water' });
+    put(10, 3, { t: 'water' });
+    put(10, 4, { t: 'water' });
+    put(8, 2, { t: 'tree' });
+    put(10, 2, { t: 'tree' });
+    put(8, 10, { t: 'tree' });
+    put(10, 9, { t: 'tree' });
     // 맨 아랫줄은 시냇물, 가운데는 나무 다리
     for (i = 0; i < GRID_SIZE; i++) {
       put(GRID_SIZE - 1, i, { t: i === BRIDGE_COL ? 'bridge' : 'water' });
@@ -150,20 +167,34 @@
     };
   }
 
-  /* 4×4(16칸)·5×5(25칸) 시절에 저장된 마을을 7×7(49칸)로 넓혀요.
-     왼쪽 위(행 0~3, 열 0~4)의 건물·작물·꽃밭·나무는 그대로 옮기고,
-     새로 열린 오른쪽 두 열과 아래쪽 두 줄은 빈 풀밭으로 둬요.
-     시냇물·나무 다리는 새 맨 아랫줄(행 6)로 옮겨 마을 아래를 흐르게 해요. */
+  /* 예전에 저장된 작은 마을(4×4 16칸 · 5×5 25칸 · 7×7 49칸 …)을 13×13(169칸)로 넓혀요.
+     저장된 건물·밭·작물·나무는 하나도 잃지 않고 13×13 안쪽 가운데로 그대로 옮기고,
+     새로 생긴 둘레는 빈 풀밭으로 둬요.
+     맨 아랫줄은 새 시냇물(행 12)이 되고, 나무 다리는 정중앙 열(col 6)에 놓여요. */
   function migrateTiles(old, oldSize) {
     var out = [], i, r, c, t;
     for (i = 0; i < TILE_N; i++) out.push({ t: 'grass' });
-    var rows = Math.min(4, oldSize), cols = Math.min(5, oldSize);
+
+    // 예전 마을의 맨 아랫줄이 시냇물이면 그 줄은 새 시냇물로 대신해요.
+    var rows = oldSize, cols = oldSize, wet = 0;
+    for (c = 0; c < oldSize; c++) {
+      var b = old[(oldSize - 1) * oldSize + c];
+      if (!b || b.t === 'water' || b.t === 'bridge') wet++;
+    }
+    if (rows > 1 && wet >= oldSize - 1) rows -= 1;
+    if (rows > GRID_SIZE - 1) rows = GRID_SIZE - 1;
+    if (cols > GRID_SIZE) cols = GRID_SIZE;
+
+    // 시냇물 줄을 뺀 12줄 안에서 가운데로 맞춰요.
+    var rowOff = Math.max(0, Math.floor((GRID_SIZE - 1 - rows) / 2));
+    var colOff = Math.max(0, Math.floor((GRID_SIZE - cols) / 2));
+
     for (r = 0; r < rows; r++) {
       for (c = 0; c < cols; c++) {
         t = old[r * oldSize + c];
         if (!t || typeof t.t !== 'string') t = { t: 'grass' };
         if (t.t === 'water' || t.t === 'bridge') t = { t: 'grass' };
-        out[r * GRID_SIZE + c] = t;
+        out[(r + rowOff) * GRID_SIZE + (c + colOff)] = t;
       }
     }
     for (c = 0; c < GRID_SIZE; c++) {
@@ -172,14 +203,40 @@
     return out;
   }
 
+  /* 예전 다리 건너편(7×7 49칸 등) 저장값을 13×13으로 넓혀요.
+     지은 시설은 가운데로 그대로 옮기고, 다리 입구는 맨 윗줄 정중앙(0,6),
+     반짝 광산은 한가운데(6,6)로 다시 놓아요. */
+  function migrateBridge(old) {
+    var oldSize = Math.round(Math.sqrt(old.length)) || 0;
+    var out = [], i, r, c;
+    for (i = 0; i < TILE_N; i++) out.push({ t: 'stone' });
+    if (oldSize >= 2) {
+      var rows = Math.min(oldSize, GRID_SIZE), cols = Math.min(oldSize, GRID_SIZE);
+      var rowOff = Math.max(0, Math.floor((GRID_SIZE - rows) / 2));
+      var colOff = Math.max(0, Math.floor((GRID_SIZE - cols) / 2));
+      for (r = 0; r < rows; r++) {
+        for (c = 0; c < cols; c++) {
+          var t = old[r * oldSize + c];
+          if (!t || typeof t.t !== 'string') t = { t: 'stone' };
+          if (t.t === 'mine' || t.t === 'bridge') t = { t: 'stone' };
+          out[(r + rowOff) * GRID_SIZE + (c + colOff)] = t;
+        }
+      }
+    }
+    out[(0) * GRID_SIZE + BRIDGE_COL] = { t: 'bridge' };
+    out[6 * GRID_SIZE + 6] = { t: 'mine' };
+    return out;
+  }
+
   function load() {
     var d = defaults();
     try {
       var t = JSON.parse(localStorage.getItem(STORE.tiles) || 'null');
       if (Array.isArray(t)) {
+        var s = Math.round(Math.sqrt(t.length));
         if (t.length === TILE_N) d.tiles = t;
-        else if (t.length === 16 || t.length === 25) {
-          d.tiles = migrateTiles(t, Math.round(Math.sqrt(t.length)));
+        else if (s >= 2 && s * s === t.length) {
+          d.tiles = migrateTiles(t, s);
           migrated = true;
         }
       }
@@ -202,7 +259,13 @@
       /* 다리 건너편 저장값은 따로 둬요. 없는(처음 여는) 저장이면 기본 광산 구역이 그대로 생깁니다. */
       var br = JSON.parse(localStorage.getItem(STORE.bridge) || 'null');
       if (br && typeof br === 'object') {
-        if (Array.isArray(br.tiles) && br.tiles.length === TILE_N) d.bridge.tiles = br.tiles;
+        if (Array.isArray(br.tiles)) {
+          if (br.tiles.length === TILE_N) d.bridge.tiles = br.tiles;
+          else if (br.tiles.length > 0) {
+            d.bridge.tiles = migrateBridge(br.tiles);
+            migrated = true;
+          }
+        }
         if (br.mine && typeof br.mine === 'object') {
           var m = d.bridge.mine, src = br.mine;
           if (typeof src.at === 'number') m.at = src.at;
@@ -1005,11 +1068,14 @@
     if (!clearing) return;
     var txt;
     if (selected != null && T()[selected]) {
-      txt = '<b>' + labelFor(T()[selected]) + '</b> 선택 · 옮길 빈 터를 누르거나 ✕로 비우세요';
+      txt = '<b>' + labelFor(T()[selected]) + '</b> 선택 · 옮길 빈 터를 누르거나 비우기로 치우세요';
     } else {
       txt = '옮길 건물·밭을 누르고 빈 터를 누르면 옮겨져요 · ✕는 비우기(절반 환불)';
     }
     $('tidyText').innerHTML = txt;
+    // 고른 건물을 작은 ✕ 대신 손가락으로 편하게 비울 수 있는 버튼
+    var tc = $('tidyClear');
+    if (tc) tc.hidden = !(selected != null && T()[selected] && removable(T()[selected]));
   }
 
   function setTidy(on) {
@@ -1147,7 +1213,7 @@
       } else if (t.t === 'bakery') {
         var n = bakeReady(t);
         if (b) {
-          if (n > 0) { b.className = 'badge on gold'; b.textContent = '빵 ' + n; }
+          if (n > 0) { b.className = 'badge on gold'; b.textContent = '빵' + n; }
           else {
             var w = Math.ceil((BAKE_MS - (now - (t.at || now))) / 1000);
             b.className = 'badge on';
@@ -1158,7 +1224,7 @@
       } else if (t.t === 'lab') {
         var p = potionReady(t);
         if (b) {
-          if (p > 0) { b.className = 'badge on mint'; b.textContent = '물약 ' + p; }
+          if (p > 0) { b.className = 'badge on mint'; b.textContent = '물약' + p; }
           else {
             var w2 = Math.ceil((POTION_MS - (now - (t.at || now))) / 1000);
             b.className = 'badge on';
@@ -1174,7 +1240,7 @@
       } else if (t.t === 'mine') {
         var ore = mineReady();
         if (b) {
-          if (ore > 0) { b.className = 'badge on gold'; b.textContent = '광석 ' + ore; }
+          if (ore > 0) { b.className = 'badge on gold'; b.textContent = '광석' + ore; }
           else {
             var mw = Math.ceil((mineInterval() - (now - (mine().at || now))) / 1000);
             b.className = 'badge on';
@@ -1191,7 +1257,7 @@
       } else if (t.t === 'gem') {
         var gn = gemReady(t);
         if (b) {
-          if (gn > 0) { b.className = 'badge on mint'; b.textContent = '세공 ' + gn; }
+          if (gn > 0) { b.className = 'badge on mint'; b.textContent = '세공' + gn; }
           else {
             var gw = Math.ceil((GEM_MS - (now - (t.at || now))) / 1000);
             b.className = 'badge on';
@@ -1201,8 +1267,8 @@
         el.classList.toggle('ripe', gn > 0);
       } else if (t.t === 'bridge') {
         if (b) {
-          if (!unlocked()) { b.className = 'badge on'; b.textContent = '🔒 Lv.' + AREA_UNLOCK_LV; }
-          else { b.className = 'badge on gold'; b.textContent = inBridge() ? '본마을' : '건너가기'; }
+          if (!unlocked()) { b.className = 'badge on'; b.textContent = '🔒25'; }
+          else { b.className = 'badge on gold'; b.textContent = inBridge() ? '🏡' : '🌉'; }
         }
       }
     }
@@ -1210,7 +1276,7 @@
 
   /* ─────────── 주민 ─────────── */
   var resList = [];
-  /* 주민이 걸어 다니는 범위: 7×7 마을 땅(격자) 안쪽의 % 좌표.
+  /* 주민이 걸어 다니는 범위: 13×13 마을 땅(격자) 안쪽의 % 좌표.
      fitGrid()가 격자 위치에 맞춰 이 범위를 다시 계산해요. */
   var walk = { x0: 4, x1: 92, y0: 40, y1: 94 };
   function freeSpot(self) {
@@ -1293,24 +1359,29 @@
   }
 
   /* ─────────── 화면 맞춤 ───────────
-     작은 폰(360×640)에서도 하늘·울타리·7×7 격자·하단 독이 스크롤 없이 한 화면에 들어오도록,
-     격자 한 칸 크기를 '가로'와 '세로' 양쪽에서 계산해 둘 중 작은 값으로 맞춥니다. */
+     작은 폰(360×640)에서도 하늘·울타리·13×13 격자·하단 독이 스크롤 없이 한 화면에 들어오도록,
+     격자 한 칸 크기를 '가로'와 '세로' 양쪽에서 계산해 둘 중 작은 값으로 맞춥니다.
+     13×13(169칸)에서는 한 칸이 24~27px로 작아지므로, 타일 안의 글자·배지·✕·＋ 크기도
+     --tile 값을 따라 함께 줄어들게 CSS가 맞춰 두었어요. */
   function fitGrid() {
     var v = $('village'), field = $('field'), w = $('gridWrap'), g = $('grid');
     if (!v || !field || !w || !g) return;
     var cs = getComputedStyle(field);
     var gc = getComputedStyle(g);
-    var gap = parseFloat(gc.columnGap || gc.gap) || 4;
+    var gap = parseFloat(gc.columnGap || gc.gap) || 2;
+    var lines = GRID_SIZE - 1;
     var availW = field.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     var availH = field.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-    // 7칸 + 사이 간격 6개가 들어가는 한 칸 크기
-    var size = Math.floor(Math.min((availW - 6 * gap) / GRID_SIZE, (availH - 6 * gap) / GRID_SIZE, 470));
-    size = Math.max(12, size);
-    var side = Math.round(size * GRID_SIZE + gap * (GRID_SIZE - 1));
+    // 13칸 + 사이 간격 12개가 들어가는 한 칸 크기
+    var size = Math.floor(Math.min((availW - lines * gap) / GRID_SIZE, (availH - lines * gap) / GRID_SIZE, 46));
+    size = Math.max(10, size);
+    var side = Math.round(size * GRID_SIZE + gap * lines);
     w.style.width = side + 'px';
     v.style.setProperty('--gridH', side + 'px');
+    // 타일 안쪽 배지·✕·＋·주민 크기가 이 값을 따라 줄어들어요.
+    v.style.setProperty('--tile', size + 'px');
 
-    // 주민이 걷는 범위를 7×7 격자(마을 땅) 안쪽으로 맞춰요. 시냇물 줄에는 들어가지 않아요.
+    // 주민이 걷는 범위를 13×13 격자(마을 땅) 안쪽으로 맞춰요. 시냇물 줄에는 들어가지 않아요.
     var vr = v.getBoundingClientRect(), gr = w.getBoundingClientRect();
     if (vr.height > 0 && vr.width > 0) {
       var x0 = (gr.left - vr.left) / vr.width * 100;
@@ -2150,6 +2221,9 @@
       setTidy(!clearing);
     });
     $('tidyDone').addEventListener('click', function () { setTidy(false); });
+    $('tidyClear').addEventListener('click', function () {
+      if (selected != null) askClear(selected);
+    });
 
     $('buildBtn').addEventListener('click', function () {
       if (placing) { placing = null; hideHint(); renderHUD(); refreshMarks(); return; }
@@ -2207,7 +2281,7 @@
   function boot() {
     S = load();
 
-    // 4×4·5×5 저장값을 7×7로 넓힌 경우: 새 마을을 바로 저장해 둬요.
+    // 4×4·5×5·7×7 저장값을 13×13으로 넓힌 경우: 새 마을을 바로 저장해 둬요.
     var widened = migrated;
     if (widened) { save(); migrated = false; }
 
@@ -2240,7 +2314,7 @@
 
     // 다시 왔을 때: 그동안 익은 것 안내
     setTimeout(function () {
-      if (widened) { toast('🌱 마을이 넓어졌어요! 7×7 49칸이 됐어요'); return; }
+      if (widened) { toast('🌱 마을이 넓어졌어요! 13×13 169칸이 됐어요'); return; }
       if (!lastSeen) { toast('🍄 쩡쩡빌리지에 오신 걸 환영해요!'); return; }
       var gap = Date.now() - lastSeen;
       if (gap < 60000) return;
