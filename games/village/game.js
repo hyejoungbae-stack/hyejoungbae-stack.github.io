@@ -802,11 +802,12 @@
     $('soundBtn').classList.toggle('off', S.muted);
     var cb = $('clearBtn');
     cb.classList.toggle('on', clearing);
+    // 라벨만 바꿔요(노드를 새로 만들지 않아 두 번 누르거나 누르는 중에도 안 끊겨요)
+    var ci = cb.querySelector('.di'), cl = cb.querySelector('i');
     var label = clearing ? '정리 끝내기' : '정리 모드';
-    if (cb.dataset.label !== label) {
-      cb.dataset.label = label;
-      cb.innerHTML = '<span class="di">' + (clearing ? '✅' : '🚜') + '</span><i>' + label + '</i>';
-    }
+    if (cl && cl.textContent !== label) cl.textContent = label;
+    var icon = clearing ? '✅' : '🚜';
+    if (ci && ci.textContent !== icon) ci.textContent = icon;
     $('buildBtn').classList.toggle('on', !!placing);
   }
 
