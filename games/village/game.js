@@ -5,6 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ─────────── 상수 ─────────── */
+  var GRID_SIZE = 5, TILE_N = GRID_SIZE * GRID_SIZE;
   var STORE = {
     tiles: 'jv.tiles',
     res: 'jv.res',
@@ -68,14 +69,16 @@
   var S = null;
   var els = [];
   var clearing = false, placing = null, movingFrom = null;
+  var migrated = false;
 
   function defaults() {
     return {
       tiles: [
-        { t: 'plot' }, { t: 'house', col: 0 }, { t: 'plot' }, { t: 'grass' },
-        { t: 'grass' }, { t: 'grass' }, { t: 'flower' }, { t: 'grass' },
-        { t: 'tree' }, { t: 'grass' }, { t: 'grass' }, { t: 'grass' },
-        { t: 'water' }, { t: 'water' }, { t: 'bridge' }, { t: 'water' }
+        { t: 'grass' }, { t: 'plot' },  { t: 'house', col: 0 }, { t: 'plot' },  { t: 'grass' },
+        { t: 'grass' }, { t: 'grass' }, { t: 'flower' },         { t: 'grass' }, { t: 'tree' },
+        { t: 'grass' }, { t: 'grass' }, { t: 'grass' },          { t: 'grass' }, { t: 'grass' },
+        { t: 'grass' }, { t: 'grass' }, { t: 'grass' },          { t: 'grass' }, { t: 'grass' },
+        { t: 'water' }, { t: 'water' }, { t: 'bridge' },         { t: 'water' }, { t: 'water' }
       ],
       gold: 60, berry: 3, xp: 0, lv: 1, potions: 0,
       quest: { idx: 0, base: 0 },
@@ -84,11 +87,34 @@
     };
   }
 
+  /* 4×4(16칸) 시절에 저장된 마을을 5×5(25칸)로 넓혀요.
+     왼쪽 위 4×4를 그대로 옮기고, 맨 오른쪽 칸은 빈 풀밭,
+     시냇물·나무 다리는 새 맨 아랫줄로 옮겨 마을 아래를 흐르게 해요. */
+  function expandTiles(old) {
+    var out = [], i, r, c, t;
+    for (i = 0; i < TILE_N; i++) out.push({ t: 'grass' });
+    for (r = 0; r < 4; r++) {
+      for (c = 0; c < 4; c++) {
+        t = old[r * 4 + c];
+        if (!t || typeof t.t !== 'string') t = { t: 'grass' };
+        if (t.t === 'water' || t.t === 'bridge') t = { t: 'grass' };
+        out[r * GRID_SIZE + c] = t;
+      }
+    }
+    for (c = 0; c < GRID_SIZE; c++) {
+      out[20 + c] = { t: c === 2 ? 'bridge' : 'water' };
+    }
+    return out;
+  }
+
   function load() {
     var d = defaults();
     try {
       var t = JSON.parse(localStorage.getItem(STORE.tiles) || 'null');
-      if (Array.isArray(t) && t.length === 16) d.tiles = t;
+      if (Array.isArray(t)) {
+        if (t.length === TILE_N) d.tiles = t;
+        else if (t.length === 16) { d.tiles = expandTiles(t); migrated = true; }
+      }
       var r = JSON.parse(localStorage.getItem(STORE.res) || 'null');
       if (r && typeof r === 'object') {
         if (typeof r.g === 'number') d.gold = r.g;
@@ -684,15 +710,16 @@
 
   /* ─────────── 주민 ─────────── */
   var resList = [];
+  /* 주민이 걸어 다니는 범위: 마을 전체(하늘·들판·5×5 격자)의 % 좌표 */
   function freeSpot(self) {
     for (var k = 0; k < 10; k++) {
-      var nx = 6 + Math.random() * 82;
-      var ny = 34 + Math.random() * 54;
+      var nx = 5 + Math.random() * 84;
+      var ny = 31 + Math.random() * 57;
       var ok = true;
       for (var j = 0; j < resList.length; j++) {
         var o = resList[j];
         if (o === self || !o) continue;
-        if (Math.abs(o.x - nx) < 16 && Math.abs(o.y - ny) < 15) { ok = false; break; }
+        if (Math.abs(o.x - nx) < 14 && Math.abs(o.y - ny) < 12) { ok = false; break; }
       }
       if (ok) return { x: nx, y: ny };
     }
@@ -1338,6 +1365,10 @@
   function boot() {
     S = load();
 
+    // 4×4 저장값을 5×5로 넓힌 경우: 새 마을을 바로 저장해 둬요.
+    var widened = migrated;
+    if (widened) { save(); migrated = false; }
+
     var lastSeen = 0;
     try { lastSeen = parseInt(localStorage.getItem(STORE.seen) || '0', 10) || 0; } catch (e) { lastSeen = 0; }
 
@@ -1355,6 +1386,7 @@
 
     // 다시 왔을 때: 그동안 익은 것 안내
     setTimeout(function () {
+      if (widened) { toast('🌱 마을이 넓어졌어요! 5×5 25칸이 됐어요'); return; }
       if (!lastSeen) { toast('🍄 쩡쩡빌리지에 오신 걸 환영해요!'); return; }
       var gap = Date.now() - lastSeen;
       if (gap < 60000) return;
