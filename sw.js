@@ -1,14 +1,16 @@
-/* 진보라 오피스 서비스 워커
+/* 진보라 오피스 서비스 워커 (캐시 v9)
    - 설치형 앱(PWA) 요건: fetch 리스너를 가진 서비스 워커
-   - 전략: 같은 출처는 네트워크 우선(항상 최신), 실패할 때만 캐시
-     → 창밖 실시간 날씨와 페이지 업데이트가 옛 캐시에 갇히지 않습니다.
+   - 원칙: 화면(HTML)과 미니게임(/games/), 하위 프로젝트(/korea-news/, /profile/)는
+     fetch(req, {cache:'no-store'})로 네트워크에서 항상 최신을 받는다.
+     → GitHub Pages의 cache-control: max-age=600(10분) HTTP 캐시에 옛 화면이 갇히지 않습니다.
+     → 네트워크가 실패했을 때만 캐시로 폴백합니다.
+   - 그 밖의 같은 출처 정적 자산은 네트워크 우선(성공 시 캐시 갱신), 실패 시 캐시
    - 다른 출처(Open-Meteo 날씨 API, 폰트 CDN, 뉴스 링크)는 건드리지 않고 그대로 통과
    - 앱 업그레이드: 페이지에서 {type:'SKIP_WAITING'} 또는 {type:'FORCE_UPDATE'} 메시지를 보내면
      기다리던 새 워커가 바로 활성화되고(필요하면 캐시도 비움) 앱이 스스로 새로고침됩니다. */
-const CACHE = 'jinvora-office-v8';
-/* 이 워커는 루트(오피스) 화면만 맡는다. /korea-news/, /profile/ 같은 하위 독립 프로젝트는
-   자체 갱신·캐시 규칙을 그대로 쓰도록 가로채지도, 캐시하지도 않고 브라우저에 넘긴다. */
-const BYPASS = /^\/(korea-news|profile)(\/|$)/;
+const CACHE = 'jinvora-office-v9';
+/* 항상 네트워크에서 최신을 받아야 하는 경로 (미니게임·하위 프로젝트) */
+const FRESH = /^\/(games|korea-news|profile)(\/|$)/;
 const CORE = [
   '/',
   '/manifest.webmanifest',
@@ -23,9 +25,9 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE)
       .then(function (cache) {
-        // 일부 자산이 실패해도 설치는 계속 진행
+        // 일부 자산이 실패해도 설치는 계속 진행 (no-store로 옛 HTTP 캐시를 쓰지 않게)
         return Promise.all(CORE.map(function (url) {
-          return cache.add(new Request(url, { cache: 'reload' })).catch(function () {});
+          return cache.add(new Request(url, { cache: 'no-store' })).catch(function () {});
         }));
       })
   );
@@ -65,6 +67,35 @@ self.addEventListener('message', function (event) {
   }
 });
 
+function remember(req, res) {
+  if (!res || !res.ok || res.type !== 'basic') return;
+  const copy = res.clone();
+  caches.open(CACHE)
+    .then(function (cache) { return cache.put(req, copy); })
+    .catch(function () {});
+}
+
+/* 네트워크 최우선 + no-store: HTTP 캐시(10분)를 건너뛰고 항상 서버 최신을 받는다.
+   실패했을 때만 캐시 → 마지막 화면 순서로 폴백. */
+function networkFresh(req) {
+  return fetch(req, { cache: 'no-store' })
+    .then(function (res) {
+      remember(req, res);
+      return res;
+    })
+    .catch(function () {
+      return caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          return caches.match('/').then(function (page) {
+            return page || Response.error();
+          });
+        }
+        return Response.error();
+      });
+    });
+}
+
 self.addEventListener('fetch', function (event) {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -72,23 +103,24 @@ self.addEventListener('fetch', function (event) {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return; // 외부 API·CDN은 손대지 않음
-  if (BYPASS.test(url.pathname)) return; // 하위 프로젝트는 그대로 통과 (옛 캐시가 뉴스를 비우지 않도록)
+
+  /* 화면 문서(HTML)와 미니게임·하위 프로젝트는 언제나 서버 최신 */
+  const isDoc = req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').indexOf('text/html') !== -1;
+  if (isDoc || FRESH.test(url.pathname)) {
+    event.respondWith(networkFresh(req));
+    return;
+  }
 
   event.respondWith(
     fetch(req)
       .then(function (res) {
-        if (res && res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then(function (cache) {
-            cache.put(req, copy).catch(function () {});
-          }).catch(function () {});
-        }
+        remember(req, res);
         return res;
       })
       .catch(function () {
         return caches.match(req).then(function (hit) {
           if (hit) return hit;
-          // 오프라인에서 페이지 이동이면 마지막으로 저장된 오피스 화면
           if (req.mode === 'navigate') {
             return caches.match('/').then(function (page) {
               return page || Response.error();

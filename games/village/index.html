@@ -86,71 +86,75 @@
   </section>
 
   <main class="village" id="village">
-    <div class="sun" aria-hidden="true"></div>
-    <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <div class="sky" id="sky" aria-hidden="true">
+    <div class="sun"></div>
+    <svg class="scene" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <!-- 구름 -->
-      <g fill="#ffffff" opacity=".78">
-        <ellipse cx="112" cy="52" rx="50" ry="14"/><ellipse cx="140" cy="45" rx="28" ry="11"/>
-        <ellipse cx="296" cy="80" rx="36" ry="10" opacity=".65"/>
+      <g fill="#ffffff" opacity=".72">
+        <ellipse cx="104" cy="24" rx="36" ry="9"/><ellipse cx="126" cy="18" rx="20" ry="7"/>
+        <ellipse cx="300" cy="36" rx="24" ry="6.4" opacity=".6"/>
       </g>
       <!-- 먼 동산 -->
-      <path d="M0 170c52-30 100-26 148-6s100 26 152 2 74-14 100-2v136H0z" fill="#cdebb8"/>
-      <path d="M0 206c62-32 122-14 182 8s132 8 218-26v112H0z" fill="#b9e19d"/>
+      <path d="M0 63c48-19 94-17 142-6s96 14 148 2 84-9 110-1v62H0z" fill="#cdebb8"/>
+      <path d="M0 79c60-16 118-5 178 5s130 3 222-13v49H0z" fill="#b9e19d"/>
       <!-- 숲 가장자리 나무들 -->
-      <g opacity=".92">
-        <g transform="translate(42 176)"><rect x="-3" y="0" width="6" height="24" rx="3" fill="#b08050"/>
-          <circle cx="0" cy="-8" r="18" fill="#9ad97a"/><circle cx="-14" cy="4" r="11" fill="#a6df87"/><circle cx="13" cy="2" r="12" fill="#8ecf6f"/></g>
-        <g transform="translate(86 182) scale(.7)"><rect x="-3" y="0" width="6" height="22" rx="3" fill="#b08050"/>
-          <circle cx="0" cy="-8" r="17" fill="#a3dd84"/><circle cx="11" cy="2" r="11" fill="#94d276"/></g>
-        <g transform="translate(196 190) scale(.55)"><rect x="-3" y="0" width="6" height="22" rx="3" fill="#b08050"/>
-          <circle cx="0" cy="-8" r="16" fill="#a8e18a"/></g>
-        <g transform="translate(322 178)"><rect x="-3" y="0" width="6" height="24" rx="3" fill="#b08050"/>
-          <circle cx="0" cy="-8" r="18" fill="#96d578"/><circle cx="-13" cy="4" r="11" fill="#a6df87"/><circle cx="14" cy="2" r="12" fill="#8bcd6d"/></g>
-        <g transform="translate(364 184) scale(.68)"><rect x="-3" y="0" width="6" height="22" rx="3" fill="#b08050"/>
-          <circle cx="0" cy="-8" r="16" fill="#9edb80"/><circle cx="10" cy="3" r="10" fill="#93d075"/></g>
+      <g opacity=".94">
+        <g transform="translate(44 86)"><rect x="-2.6" y="-13" width="5.2" height="15" rx="2.6" fill="#b08050"/>
+          <circle cx="0" cy="-21" r="11" fill="#9ad97a"/><circle cx="-9" cy="-13" r="7" fill="#a6df87"/><circle cx="9" cy="-14" r="7.4" fill="#8ecf6f"/></g>
+        <g transform="translate(92 88) scale(.72)"><rect x="-2.6" y="-13" width="5.2" height="15" rx="2.6" fill="#b08050"/>
+          <circle cx="0" cy="-21" r="11" fill="#a3dd84"/><circle cx="9" cy="-13" r="7" fill="#94d276"/></g>
+        <g transform="translate(198 89) scale(.56)"><rect x="-2.6" y="-13" width="5.2" height="15" rx="2.6" fill="#b08050"/>
+          <circle cx="0" cy="-21" r="12" fill="#a8e18a"/></g>
+        <g transform="translate(316 86)"><rect x="-2.6" y="-13" width="5.2" height="15" rx="2.6" fill="#b08050"/>
+          <circle cx="0" cy="-21" r="11" fill="#96d578"/><circle cx="-9" cy="-13" r="7" fill="#a6df87"/><circle cx="9" cy="-14" r="7.4" fill="#8bcd6d"/></g>
+        <g transform="translate(358 88) scale(.68)"><rect x="-2.6" y="-13" width="5.2" height="15" rx="2.6" fill="#b08050"/>
+          <circle cx="0" cy="-21" r="11" fill="#9edb80"/><circle cx="7" cy="-14" r="7" fill="#93d075"/></g>
       </g>
       <!-- 앞들판 -->
-      <path d="M0 250c72-18 132-4 200 8s140-2 200-20v62H0z" fill="#a9d98a"/>
+      <path d="M0 105c70-9 130-2 200 1s140-4 200-11v25H0z" fill="#a9d98a"/>
       <!-- 마을로 들어가는 길 -->
-      <path d="M180 300c7-18 12-30 20-42 8 12 13 24 20 42z" fill="#e9d2a8" opacity=".7"/>
+      <path d="M184 120c5-11 10-18 16-24 6 6 11 13 16 24z" fill="#e9d2a8" opacity=".72"/>
       <!-- 울타리 -->
-      <g stroke="#dcae78" stroke-width="3.4" stroke-linecap="round">
-        <path d="M4 266h144M252 266h144"/>
-        <path d="M4 280h144M252 280h144"/>
+      <g stroke="#dcae78" stroke-width="2.8" stroke-linecap="round">
+        <path d="M2 93h144M254 93h144"/>
+        <path d="M2 103h144M254 103h144"/>
       </g>
       <g fill="#c08a55">
-        <rect x="9" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="45" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="81" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="117" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="147" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="257" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="293" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="329" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="365" y="257" width="6" height="28" rx="2.6"/>
-        <rect x="391" y="257" width="6" height="28" rx="2.6"/>
+        <rect x="7" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="43" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="79" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="115" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="146" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="258" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="294" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="330" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="365" y="87" width="5" height="21" rx="2.2"/>
+        <rect x="390" y="87" width="5" height="21" rx="2.2"/>
       </g>
       <!-- 울타리 옆 꽃과 버섯 -->
       <g>
-        <g transform="translate(30 258)"><path d="M0 0v-11" stroke="#6aa84f" stroke-width="2.2" stroke-linecap="round"/>
-          <g fill="#f2809b"><circle cx="0" cy="-15" r="3"/><circle cx="-4" cy="-12" r="3"/><circle cx="4" cy="-12" r="3"/><circle cx="-2.4" cy="-9" r="3"/><circle cx="2.4" cy="-9" r="3"/></g>
-          <circle cx="0" cy="-12" r="1.8" fill="#ffe07a"/></g>
-        <g transform="translate(126 259)"><path d="M0 0v-10" stroke="#6aa84f" stroke-width="2.2" stroke-linecap="round"/>
-          <g fill="#f6b93b"><circle cx="0" cy="-14" r="3"/><circle cx="-4" cy="-11" r="3"/><circle cx="4" cy="-11" r="3"/><circle cx="-2.4" cy="-8" r="3"/><circle cx="2.4" cy="-8" r="3"/></g>
-          <circle cx="0" cy="-11" r="1.8" fill="#fff3c4"/></g>
-        <g transform="translate(344 260)"><path d="M0 0v-10" stroke="#6aa84f" stroke-width="2.2" stroke-linecap="round"/>
-          <g fill="#c7a2ee"><circle cx="0" cy="-14" r="3"/><circle cx="-4" cy="-11" r="3"/><circle cx="4" cy="-11" r="3"/><circle cx="-2.4" cy="-8" r="3"/><circle cx="2.4" cy="-8" r="3"/></g>
-          <circle cx="0" cy="-11" r="1.8" fill="#fff3c4"/></g>
-        <g transform="translate(163 268)"><path d="M-7 0c0-6 3-9 7-9s7 3 7 9z" fill="#ef6f6c"/>
-          <g fill="#fffaf0"><circle cx="-3" cy="-4" r="1.6"/><circle cx="2" cy="-5.4" r="1.8"/></g>
-          <path d="M-2.8 0h5.6v5a2.8 2.8 0 0 1-5.6 0z" fill="#f7e3c8"/></g>
-        <g transform="translate(240 270)"><path d="M-6 0c0-5 2.6-7.6 6-7.6S6-5 6 0z" fill="#b48ce0"/>
-          <path d="M-2.4 0h4.8v4.4a2.4 2.4 0 0 1-4.8 0z" fill="#f7e3c8"/></g>
+        <g transform="translate(28 104)"><path d="M0 0v-9" stroke="#6aa84f" stroke-width="1.8" stroke-linecap="round"/>
+          <g fill="#f2809b"><circle cx="0" cy="-12" r="2.4"/><circle cx="-3.2" cy="-9.8" r="2.4"/><circle cx="3.2" cy="-9.8" r="2.4"/><circle cx="-1.9" cy="-7.4" r="2.4"/><circle cx="1.9" cy="-7.4" r="2.4"/></g>
+          <circle cx="0" cy="-9.8" r="1.5" fill="#ffe07a"/></g>
+        <g transform="translate(124 105)"><path d="M0 0v-8" stroke="#6aa84f" stroke-width="1.8" stroke-linecap="round"/>
+          <g fill="#f6b93b"><circle cx="0" cy="-11" r="2.4"/><circle cx="-3.2" cy="-8.8" r="2.4"/><circle cx="3.2" cy="-8.8" r="2.4"/><circle cx="-1.9" cy="-6.4" r="2.4"/><circle cx="1.9" cy="-6.4" r="2.4"/></g>
+          <circle cx="0" cy="-8.8" r="1.5" fill="#fff3c4"/></g>
+        <g transform="translate(344 104)"><path d="M0 0v-8" stroke="#6aa84f" stroke-width="1.8" stroke-linecap="round"/>
+          <g fill="#c7a2ee"><circle cx="0" cy="-11" r="2.4"/><circle cx="-3.2" cy="-8.8" r="2.4"/><circle cx="3.2" cy="-8.8" r="2.4"/><circle cx="-1.9" cy="-6.4" r="2.4"/><circle cx="1.9" cy="-6.4" r="2.4"/></g>
+          <circle cx="0" cy="-8.8" r="1.5" fill="#fff3c4"/></g>
+        <g transform="translate(166 110)"><path d="M-5.6 0c0-4.8 2.4-7.2 5.6-7.2s5.6 2.4 5.6 7.2z" fill="#ef6f6c"/>
+          <g fill="#fffaf0"><circle cx="-2.4" cy="-3.2" r="1.3"/><circle cx="1.6" cy="-4.3" r="1.4"/></g>
+          <path d="M-2.2 0h4.4v4a2.2 2.2 0 0 1-4.4 0z" fill="#f7e3c8"/></g>
+        <g transform="translate(238 111)"><path d="M-4.8 0c0-4 2-6 4.8-6s4.8 2 4.8 6z" fill="#b48ce0"/>
+          <path d="M-1.9 0h3.8v3.5a1.9 1.9 0 0 1-3.8 0z" fill="#f7e3c8"/></g>
       </g>
     </svg>
+    </div>
 
-    <div class="grid-wrap" id="gridWrap">
-      <div class="grid" id="grid" aria-label="마을 터"></div>
+    <div class="field" id="field">
+      <div class="grid-wrap" id="gridWrap">
+        <div class="grid" id="grid" aria-label="마을 터"></div>
+      </div>
     </div>
 
     <div class="res-layer" id="resLayer" aria-hidden="true"></div>

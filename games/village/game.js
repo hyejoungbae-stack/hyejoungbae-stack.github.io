@@ -35,7 +35,7 @@
     deco:   { name: '꾸미기 버섯', emoji: '🍄', gold: 14, berry: 0, note: '행복도 +2 · 수확 보너스' },
     plot:   { name: '새 밭',      emoji: '🌱', gold: 8,   berry: 0, note: '작물을 심을 수 있어요' }
   };
-  var BUILD_ORDER = ['house', 'bakery', 'lab', 'flower', 'bench', 'deco', 'plot'];
+  var BUILD_ORDER = ['plot', 'house', 'bakery', 'lab', 'flower', 'bench', 'deco'];
 
   var BAKE_MS = 35000, BAKE_MAX = 3, POTION_MS = 45000, POTION_MAX = 2, POTION_BAG = 9;
 
@@ -897,18 +897,23 @@
     }, 4800);
   }
 
-  /* ─────────── 화면 맞춤 ─────────── */
+  /* ─────────── 화면 맞춤 ───────────
+     작은 폰(360×640)에서도 하늘·울타리·7×7 격자·하단 독이 스크롤 없이 한 화면에 들어오도록,
+     격자 한 칸 크기를 '가로'와 '세로' 양쪽에서 계산해 둘 중 작은 값으로 맞춥니다. */
   function fitGrid() {
-    var v = $('village'), w = $('gridWrap');
-    if (!v || !w) return;
-    var availW = v.clientWidth - 14;
-    var availH = v.clientHeight - 18;
-    var size = Math.min(availW, availH, 430);
-    // 아주 낮은 화면에서도 7×7 격자가 마을 영역을 넘지 않게 해요.
-    if (size < 120) size = Math.min(Math.max(80, size), availW, availH);
-    w.style.width = Math.round(size) + 'px';
-    var gh = w.getBoundingClientRect().height;
-    v.style.setProperty('--gridH', Math.round(gh) + 'px');
+    var v = $('village'), field = $('field'), w = $('gridWrap'), g = $('grid');
+    if (!v || !field || !w || !g) return;
+    var cs = getComputedStyle(field);
+    var gc = getComputedStyle(g);
+    var gap = parseFloat(gc.columnGap || gc.gap) || 4;
+    var availW = field.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    var availH = field.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    // 7칸 + 사이 간격 6개가 들어가는 한 칸 크기
+    var size = Math.floor(Math.min((availW - 6 * gap) / GRID_SIZE, (availH - 6 * gap) / GRID_SIZE, 470));
+    size = Math.max(22, size);
+    var side = Math.round(size * GRID_SIZE + gap * (GRID_SIZE - 1));
+    w.style.width = side + 'px';
+    v.style.setProperty('--gridH', side + 'px');
 
     // 주민이 걷는 범위를 7×7 격자(마을 땅) 안쪽으로 맞춰요. 시냇물 줄에는 들어가지 않아요.
     var vr = v.getBoundingClientRect(), gr = w.getBoundingClientRect();
@@ -959,6 +964,8 @@
     $('sheetTitle').textContent = title;
     $('sheetSub').textContent = sub || '';
     $('sheetBody').innerHTML = body;
+    // 짓기·심기처럼 고르는 목록이 있는 시트만 더 낮게(380px) 잡아요
+    $('sheet').classList.toggle('pick', body.indexOf('pick-wrap') >= 0);
     $('sheet').hidden = false;
     $('backdrop').hidden = false;
   }
@@ -967,27 +974,35 @@
     $('backdrop').hidden = true;
   }
 
-  /* 목록이 더 있다는 걸 알려 주는 안내: 끝까지 내리면 사라져요 */
+  /* 목록이 더 있다는 걸 알려 주는 안내: 끝까지 내리면 사라져요.
+     폰·웹뷰마다 다른 기본 스크롤바 대신, 늘 보이는 레일을 직접 그립니다. */
   function wirePickScroll() {
     var s = document.querySelector('.pick-scroll');
     var h = $('pickHint');
-    if (!s || !h) return;
-    var upd = function () {
-      var atEnd = s.scrollTop + s.clientHeight >= s.scrollHeight - 6;
-      h.classList.toggle('done', atEnd);
+    var rail = $('pickRail');
+    if (!s || !rail) return;
+    var thumb = rail.querySelector('i');
+    var sync = function () {
+      var sh = s.scrollHeight, ch = s.clientHeight;
+      if (sh <= ch + 2) { rail.hidden = true; }
+      else {
+        rail.hidden = false;
+        var railH = rail.clientHeight;
+        var th = Math.max(26, Math.round(ch / sh * railH));
+        var maxTop = railH - th;
+        var top = Math.round(s.scrollTop / (sh - ch) * maxTop);
+        thumb.style.height = th + 'px';
+        thumb.style.top = Math.max(0, Math.min(maxTop, top)) + 'px';
+      }
+      if (h) h.classList.toggle('done', s.scrollTop + ch >= sh - 6);
     };
-    upd();
-    s.addEventListener('scroll', upd, { passive: true });
+    sync();
+    s.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
   }
 
   function openBuildSheet(i) {
-    var body;
-    if (i == null) {
-      body = '<div class="note">빈 터를 골라 지을 수 있어요. 아래에서 골라도 좋아요!</div>';
-    } else {
-      body = '';
-    }
-    body += '<div class="pick-scroll"><div class="pick-grid">';
+    var body = '<div class="pick-wrap"><div class="pick-scroll"><div class="pick-grid">';
     for (var k = 0; k < BUILD_ORDER.length; k++) {
       var key = BUILD_ORDER[k], def = BUILDS[key];
       var ok = affordable(def);
@@ -999,29 +1014,29 @@
         disabled: !ok, hot: ok
       });
     }
-    body += '</div></div>';
-    body += '<div class="pick-hint" id="pickHint">↕ 아래로 스크롤하면 더 있어요</div>';
-    openSheet('🏗️', '무엇을 지을까요?', '마을을 조금씩 채워 보세요', body);
+    body += '</div></div><div class="pick-rail" id="pickRail" hidden><i></i></div></div>';
+    body += '<div class="pick-hint" id="pickHint">↕ 스크롤하면 더 있어요</div>';
+    openSheet('🏗️', '무엇을 지을까요?', i == null ? '빈 터를 눌러도 지을 수 있어요' : '마을을 조금씩 채워 보세요', body);
     wirePickScroll();
   }
 
   function openPlantSheet(i) {
-    var body = '<div class="note">다 자라면 <b>반짝이며 톡!</b> 눌러 수확해요. 심은 시각이 저장되어 앱을 껐다 켜도 그대로 자라요.</div>';
-    body += '<div class="pick-scroll"><div class="pick-grid">';
+    var body = '<div class="note slim">다 자라면 <b>반짝이며 톡!</b> 눌러 수확해요.</div>';
+    body += '<div class="pick-wrap"><div class="pick-scroll"><div class="pick-grid">';
     var order = ['straw', 'basil', 'blue', 'corn', 'pumpkin', 'tomato', 'violet'];
     for (var k = 0; k < order.length; k++) {
       var key = order[k], c = CROPS[key];
       var ok = S.gold >= c.cost;
       body += card({
         ico: c.emoji, title: c.name,
-        desc: (c.ms / 1000) + '초 · ' + c.cost + '💰 → ' + c.gold + '💰' + (c.berry ? ' ' + c.berry + '🫐' : ''),
+        desc: (c.ms / 1000) + '초 · ' + c.cost + '→' + c.gold + '💰' + (c.berry ? ' ' + c.berry + '🫐' : ''),
         go: ok ? '심기' : '골드 부족',
         act: 'plant:' + key, i: i,
         disabled: !ok, hot: ok
       });
     }
-    body += '</div></div>';
-    body += '<div class="pick-hint" id="pickHint">↕ 아래로 스크롤하면 더 있어요</div>';
+    body += '</div></div><div class="pick-rail" id="pickRail" hidden><i></i></div></div>';
+    body += '<div class="pick-hint" id="pickHint">↕ 스크롤하면 더 있어요</div>';
     openSheet('🌱', '밭에 무엇을 심을까요?', '작물마다 자라는 시간이 달라요', body);
     wirePickScroll();
   }
