@@ -94,6 +94,8 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
 }
 .chip.lv{flex:1.25;gap:3px}
 .chip.lv b{font-size:11px}
+.chip.ore{flex:.92}
+.chip.ore b{color:#3f7a8a}
 .xpbar{flex:1;min-width:12px;height:5px;border-radius:99px;background:#e7d9be;overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd166,#f0a63e);transition:width .45s cubic-bezier(.3,1,.4,1)}
 
@@ -205,6 +207,8 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
 .tile .badge.on{display:block}
 .badge.gold{color:#8a5310;background:linear-gradient(#fff3c9,#ffe08f)}
 .badge.mint{color:#2f6d5a;background:linear-gradient(#e6fbf2,#c9f0e0)}
+/* 광산은 입구가 보이도록 시간 배지를 타일 위쪽에 달아요 */
+.tile.t-mine .badge{bottom:auto;top:2px}
 
 .tile.ripe .art{animation:ripePop 1.15s ease-in-out infinite;box-shadow:inset 0 0 0 1.8px rgba(255,236,140,.9), 0 2px 0 rgba(74,110,56,.2)}
 .spark{
@@ -312,6 +316,60 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
   padding:5px 12px;border-radius:99px;white-space:nowrap;
   animation:bubbleIn .2s ease-out;pointer-events:none;max-width:92%;overflow:hidden;text-overflow:ellipsis;
 }
+
+/* ───────── 구역 전환 알약 (🏡 본마을 ↔ 🌉 다리 건너편) ───────── */
+.area-switch{
+  position:absolute;right:8px;top:8px;z-index:8;display:flex;gap:2px;
+  background:rgba(255,253,245,.9);border:1.5px solid var(--line);border-radius:99px;
+  padding:2.5px;box-shadow:0 2px 0 rgba(122,95,64,.14);backdrop-filter:blur(4px);
+  transition:opacity .2s ease;
+}
+.as-btn{
+  display:inline-flex;align-items:center;gap:2px;font-family:var(--f-title);font-size:11px;
+  line-height:1.1;padding:4px 8px;border-radius:99px;color:#7a6446;white-space:nowrap;
+  transition:background .18s ease,color .18s ease;
+}
+.as-btn.on{
+  background:linear-gradient(#ffe9a8,#f6b93f);color:#6b4415;
+  box-shadow:inset 0 0 0 1.5px rgba(201,134,29,.5);
+}
+.as-btn.locked{color:#9a8b74}
+.as-btn .as-lock{font-size:8.5px;line-height:1;margin-left:1px}
+.village.tidy .area-switch{opacity:0;pointer-events:none}
+
+/* ───────── 다리 건너편: 바위·언덕·반짝 광맥 ───────── */
+.sky-bridge{display:none}
+.village.at-bridge .sky-main{display:none}
+.village.at-bridge .sky-bridge{display:block}
+.village.at-bridge{
+  background:
+    radial-gradient(120% 60% at 50% 4%, rgba(255,238,198,.6), rgba(255,238,198,0) 60%),
+    linear-gradient(#c4cfda 0%, #b8b9ae 34%, #a49c88 100%);
+}
+.village.at-bridge .sun{
+  background:radial-gradient(circle,rgba(255,226,168,.92),rgba(255,226,168,.28) 55%,rgba(255,226,168,0) 70%);
+}
+.village.at-bridge .res-layer{display:none}
+.village.at-bridge .tile .art{
+  background:linear-gradient(160deg,#c9c0a9,#a89d85);
+  box-shadow:inset 0 0 0 1.2px rgba(80,70,52,.2), 0 2px 0 rgba(70,62,46,.28);
+}
+.village.at-bridge .tile:nth-child(7n+2) .art{background:linear-gradient(160deg,#c2b89f,#a1967e)}
+.village.at-bridge .tile:nth-child(7n+4) .art{background:linear-gradient(160deg,#d0c7b0,#b1a68d)}
+.village.at-bridge .tile.t-water .art,
+.village.at-bridge .tile.t-bridge .art{
+  background:linear-gradient(160deg,#a6e0f2,#63b8db);
+  box-shadow:inset 0 0 0 1.2px rgba(40,110,140,.14), 0 2px 0 rgba(40,110,140,.2);
+}
+.village.at-bridge .tile.t-mine .art{
+  background:linear-gradient(160deg,#b0a288,#8d8270);
+  overflow:visible;
+  box-shadow:inset 0 0 0 2px rgba(240,176,74,.55),0 0 0 1.5px rgba(255,240,190,.75),0 3px 7px rgba(60,50,30,.32);
+  animation:mineGlow 3s ease-in-out infinite;
+}
+.village.at-bridge .tile.t-mine .art svg{transform:scale(1.06);transition:transform .15s ease}
+.village.at-bridge .tile.t-mine:active .art svg{transform:scale(1)}
+.village.at-bridge .happy-pill{background:rgba(255,253,245,.9)}
 
 /* ───────── 하단 독 ───────── */
 .dock{
@@ -473,6 +531,30 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
 }
 .toast.gold{background:linear-gradient(#4a3a22,#3a2c19);color:#ffe9a8}
 
+/* Lv.25 다리 건너편 해금 배너 */
+.unlock{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:22px;
+  background:rgba(48,36,22,.52);animation:fade .2s ease;
+}
+.unlock-card{
+  position:relative;width:100%;max-width:334px;overflow:hidden;
+  border-radius:22px;padding:20px 18px 15px;text-align:center;
+  background:linear-gradient(#fffdf6,#f7ecd6);
+  border:2px solid #ffd97a;
+  box-shadow:0 18px 44px rgba(40,28,14,.4), inset 0 0 0 2px rgba(255,255,255,.7);
+  animation:popIn .3s cubic-bezier(.2,1.2,.4,1);
+}
+.unlock-ico{font-size:44px;line-height:1;animation:unlockBob 2.2s ease-in-out infinite}
+.unlock-tag{
+  display:inline-block;margin:7px 0 3px;font-family:var(--f-num);font-size:9.5px;letter-spacing:1.1px;
+  color:#a9711f;background:#fdf1d8;border:1px solid rgba(201,134,29,.35);border-radius:99px;padding:2px 9px;
+}
+.unlock-card h3{margin:3px 0 6px;font-family:var(--f-title);font-weight:400;font-size:19px;color:#4d3a26}
+.unlock-card p{margin:0 0 13px;font-size:12px;color:#7f6b52;line-height:1.55}
+.unlock-card p b{color:#6b563e}
+.unlock-btns{display:flex;gap:7px}
+.unlock-spark{position:absolute;font-size:14px;animation:unlockSpark 2.6s ease-in-out infinite;pointer-events:none}
+
 /* 확인 모달 */
 .modal-wrap{
   position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:22px;
@@ -507,6 +589,12 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes unlockBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes unlockSpark{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes mineGlow{
+  0%,100%{box-shadow:inset 0 0 0 2px rgba(240,176,74,.5),0 0 0 1.5px rgba(255,240,190,.7),0 3px 7px rgba(60,50,30,.32)}
+  50%{box-shadow:inset 0 0 0 2px rgba(255,214,110,.9),0 0 0 2.5px rgba(255,246,208,.95),0 3px 11px rgba(220,160,60,.45)}
+}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @keyframes flyBy{0%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(14px,-12px) rotate(6deg)}100%{transform:translate(0,0) rotate(-6deg)}}
 @keyframes dockTip{
@@ -536,6 +624,8 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
   .tidybar{gap:5px;padding:5px 6px;left:6px;right:6px;top:3px}
   .tb-text{font-size:10.5px;line-height:1.28}
   .tb-done{font-size:11px;padding:5px 8px}
+  .area-switch{right:6px;top:6px;padding:2px}
+  .as-btn{font-size:10px;padding:3.5px 6px;gap:1px}
 }
 
 @media (min-width:520px){

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#cdeaba" />
 <title>쩡쩡빌리지</title>
-<link rel="stylesheet" href="style.css?v=20261208e" />
+<link rel="stylesheet" href="style.css?v=20261208f" />
 </head>
 <body>
 
@@ -69,6 +69,7 @@
     <div class="hud-chips">
       <div class="chip"><span class="ci">💰</span><b id="goldVal">0</b></div>
       <div class="chip"><span class="ci">🫐</span><b id="berryVal">0</b></div>
+      <div class="chip ore" id="oreChip" hidden><span class="ci">⛏️</span><b id="oreVal">0</b></div>
       <div class="chip"><span class="ci">👥</span><b id="folkVal">0</b></div>
       <div class="chip lv"><span class="ci">⭐</span><b id="lvVal">Lv.1</b><span class="xpbar"><i id="xpFill"></i></span></div>
     </div>
@@ -86,7 +87,7 @@
   </section>
 
   <main class="village" id="village">
-    <div class="sky" id="sky" aria-hidden="true">
+    <div class="sky sky-main" id="sky" aria-hidden="true">
     <div class="sun"></div>
     <svg class="scene" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <!-- 구름 -->
@@ -151,6 +152,56 @@
     </svg>
     </div>
 
+    <div class="sky sky-bridge" id="skyBridge" aria-hidden="true">
+    <div class="sun"></div>
+    <svg class="scene" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#ffffff" opacity=".55">
+        <ellipse cx="96" cy="26" rx="34" ry="8"/><ellipse cx="118" cy="20" rx="18" ry="6"/>
+        <ellipse cx="312" cy="32" rx="22" ry="6" opacity=".5"/>
+      </g>
+      <!-- 먼 바위 산줄기 -->
+      <path d="M0 70l46-30 34 20 40-32 42 34 38-22 46 28 52-18 46 22 56-26v74H0z" fill="#a9a695"/>
+      <path d="M0 82l52-22 38 16 46-20 50 24 40-14 52 20 46-12 76 18v28H0z" fill="#bcb5a2"/>
+      <!-- 광산이 있는 언덕 -->
+      <path d="M0 104c60-16 120-4 200 2s140 0 200-14v28H0z" fill="#a9a08b"/>
+      <!-- 소나무 숲 -->
+      <g opacity=".95">
+        <g transform="translate(40 92)"><rect x="-2" y="-9" width="4" height="11" rx="2" fill="#7d5a3a"/>
+          <path d="M0 0-9-16h5L-11-28h4L0-42l7 14h4l-7 12h5z" fill="#5f8a63"/></g>
+        <g transform="translate(76 94) scale(.8)"><rect x="-2" y="-9" width="4" height="11" rx="2" fill="#7d5a3a"/>
+          <path d="M0 0-9-16h5L-11-28h4L0-42l7 14h4l-7 12h5z" fill="#6a9470"/></g>
+        <g transform="translate(210 92) scale(.9)"><rect x="-2" y="-9" width="4" height="11" rx="2" fill="#7d5a3a"/>
+          <path d="M0 0-9-16h5L-11-28h4L0-42l7 14h4l-7 12h5z" fill="#5f8a63"/></g>
+        <g transform="translate(346 94) scale(.85)"><rect x="-2" y="-9" width="4" height="11" rx="2" fill="#7d5a3a"/>
+          <path d="M0 0-9-16h5L-11-28h4L0-42l7 14h4l-7 12h5z" fill="#6a9470"/></g>
+      </g>
+      <!-- 언덕 위 광산 입구와 반짝이는 광맥 -->
+      <g transform="translate(300 104)">
+        <path d="M-40 0c-2-22 6-36 22-44 8-4 14-5 20-4 10 1 18 10 22 25 2 9 3 17 3 23z" fill="#8f8776"/>
+        <path d="M-28 0c-1-16 5-27 17-33 5-2 9-3 13-2 6 1 11 6 13 15 1 6 2 14 2 20z" fill="#a49b88"/>
+        <path d="M-6 0v-13a11 11 0 0 1 22 0V0z" fill="#4d4336"/>
+        <path d="M-2 -22l4-6 4 6-4 6z" fill="#8ce0ff"/>
+      </g>
+      <g fill="#fff3b0"><circle cx="268" cy="62" r="2"/><circle cx="336" cy="52" r="1.6"/><circle cx="300" cy="72" r="1.4"/></g>
+      <!-- 광석을 나르는 길 -->
+      <path d="M180 120c5-13 11-21 18-28 7 7 13 15 18 28z" fill="#c9bda3" opacity=".75"/>
+      <g stroke="#b3a68b" stroke-width="2.6" stroke-linecap="round">
+        <path d="M2 96h118M276 96h126"/><path d="M2 106h118M276 106h126"/>
+      </g>
+      <g fill="#9c9179">
+        <rect x="10" y="90" width="5" height="21" rx="2.2"/><rect x="52" y="90" width="5" height="21" rx="2.2"/>
+        <rect x="94" y="90" width="5" height="21" rx="2.2"/><rect x="286" y="90" width="5" height="21" rx="2.2"/>
+        <rect x="328" y="90" width="5" height="21" rx="2.2"/><rect x="370" y="90" width="5" height="21" rx="2.2"/>
+      </g>
+      <g fill="#8cc96c" opacity=".9"><path d="M150 112c1-5 2-6 3-6s2 1 3 6z"/><path d="M240 112c1-5 2-6 3-6s2 1 3 6z"/></g>
+    </svg>
+    </div>
+
+    <div class="area-switch" id="areaSwitch" role="group" aria-label="구역 전환">
+      <button type="button" class="as-btn on" id="asMain" aria-label="본마을로">🏡 본마을</button>
+      <button type="button" class="as-btn" id="asBridge" aria-label="다리 건너편으로">🌉 다리 건너편<span class="as-lock" id="asLock" hidden>🔒</span></button>
+    </div>
+
     <div class="tidybar" id="tidyBar" hidden role="status" aria-live="polite">
       <span class="tb-ico" aria-hidden="true">🚜</span>
       <span class="tb-text" id="tidyText">옮길 건물·밭을 누르고 빈 터를 누르면 옮겨져요</span>
@@ -197,6 +248,22 @@
 
 <div class="toast" id="toast" hidden></div>
 
+<div class="unlock" id="unlock" hidden role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+  <div class="unlock-card">
+    <span class="unlock-spark" style="left:16px;top:22px">✨</span>
+    <span class="unlock-spark" style="right:20px;top:38px;animation-delay:.5s">💎</span>
+    <span class="unlock-spark" style="left:30px;bottom:56px;animation-delay:1s">✨</span>
+    <div class="unlock-ico">🌉</div>
+    <div class="unlock-tag">NEW AREA · Lv.25</div>
+    <h3 id="unlockTitle">다리 건너편이 열렸어요!</h3>
+    <p>물 건너 <b>바위 언덕</b>과 <b>⛏️ 반짝 광산</b>이 나타났어요.<br>광산을 톡톡 두드려 <b>광석·골드·물약</b>을 캐 보세요.</p>
+    <div class="unlock-btns">
+      <button type="button" class="mbtn solid" id="unlockGo">다리 건너러 가기</button>
+      <button type="button" class="mbtn ghost" id="unlockLater">나중에</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-wrap" id="modalWrap" hidden>
   <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-ico" id="modalIco">🍄</div>
@@ -209,6 +276,6 @@
   </div>
 </div>
 
-<script src="game.js?v=20261208e"></script>
+<script src="game.js?v=20261208f"></script>
 </body>
 </html>

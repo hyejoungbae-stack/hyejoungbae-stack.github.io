@@ -14,8 +14,18 @@
     stats: 'jv.stats',
     pref: 'jv.pref',
     seen: 'jv.seen',
-    tidytip: 'jv.tidytip'
+    tidytip: 'jv.tidytip',
+    bridge: 'jv.bridge'
   };
+
+  /* ─────────── 다리 건너편 & 광산 ─────────── */
+  var AREA_UNLOCK_LV = 25;      // 다리 건너편이 열리는 레벨
+  var MINE_MS = 40000;          // 광산에 광석 하나가 쌓이는 시간
+  var ORE_MAX = 4;              // 가만히 둬도 쌓이는 최대 광석
+  var SWING_MAX = 6;            // 곡괭이 6번 = 광석 1개
+  var GEM_MS = 70000, GEM_MAX = 2;
+  var MINE_LV_MAX = 8;
+  var VIEW_KEY = 'jv.view';
 
   var CROPS = {
     straw:   { name: '딸기',     emoji: '🍓', ms: 5000,  cost: 3,  gold: 8,  berry: 0, xp: 2 },
@@ -37,6 +47,18 @@
     plot:   { name: '새 밭',      emoji: '🌱', gold: 8,   berry: 0, note: '작물을 심을 수 있어요' }
   };
   var BUILD_ORDER = ['plot', 'house', 'bakery', 'lab', 'flower', 'bench', 'deco'];
+
+  /* 다리 건너편에서만 지을 수 있는 시설 */
+  var BRIDGE_BUILDS = {
+    plot:    { name: '새 밭',       emoji: '🌱', gold: 8,   berry: 0, note: '작물을 심을 수 있어요' },
+    shelter: { name: '광부 쉼터',   emoji: '🏚️', gold: 70,  berry: 1, note: '광부 +2명 · 채굴 보상 +12%' },
+    gem:     { name: '보석 세공소', emoji: '💎', gold: 110, berry: 2, note: '70초마다 세공 보석이 나와요' },
+    forge:   { name: '대장간',      emoji: '🔥', gold: 130, berry: 2, note: '채굴 보상 +20% · 업그레이드 할인' },
+    lantern: { name: '랜턴',        emoji: '🏮', gold: 26,  berry: 0, note: '행복도 +5 · 광산이 밝아져요' },
+    rock:    { name: '바위 정원',   emoji: '🪨', gold: 16,  berry: 0, note: '행복도 +1 · 광부들의 쉼터' },
+    pine:    { name: '바위 소나무', emoji: '🌲', gold: 34,  berry: 0, note: '행복도 +3 · 언덕의 그늘' }
+  };
+  var BRIDGE_BUILD_ORDER = ['plot', 'shelter', 'gem', 'forge', 'lantern', 'rock', 'pine'];
 
   var BAKE_MS = 35000, BAKE_MAX = 3, POTION_MS = 45000, POTION_MAX = 2, POTION_BAG = 9;
 
@@ -76,6 +98,27 @@
   var clearing = false, placing = null, movingFrom = null, selected = null;
   var migrated = false;
 
+  /* 다리 건너편: 바위·언덕·반짝 광맥의 새 구역. 가운데에 반짝 광산이 있어요. */
+  function bridgeDefaults() {
+    var tiles = [], i;
+    for (i = 0; i < TILE_N; i++) tiles.push({ t: 'stone' });
+    var put = function (r, c, tile) { tiles[r * GRID_SIZE + c] = tile; };
+    // 위쪽 가운데: 본마을 나무 다리와 이어지는 입구
+    put(0, 3, { t: 'bridge' });
+    // 가장자리 바위 언덕
+    [[0, 0], [0, 1], [0, 5], [0, 6], [1, 1], [1, 5], [3, 0], [3, 6], [6, 0], [6, 6]]
+      .forEach(function (p) { put(p[0], p[1], { t: 'rock' }); });
+    // 반짝 광맥 바위
+    put(1, 3, { t: 'vein' });
+    put(3, 4, { t: 'vein' });
+    // 광산을 잎으로 감싸는 바위 소나무
+    put(2, 1, { t: 'pine' });
+    put(2, 5, { t: 'pine' });
+    // 한가운데 반짝 광산 (철거 불가 랜드마크)
+    put(2, 3, { t: 'mine' });
+    return tiles;
+  }
+
   function defaults() {
     var tiles = [], i;
     for (i = 0; i < TILE_N; i++) tiles.push({ t: 'grass' });
@@ -96,6 +139,10 @@
 
     return {
       tiles: tiles,
+      bridge: {
+        tiles: bridgeDefaults(),
+        mine: { at: Date.now(), swings: 0, pile: 0, lv: 1, ore: 0, mined: 0, goldGot: 0 }
+      },
       gold: 60, berry: 3, xp: 0, lv: 1, potions: 0,
       quest: { idx: 0, base: 0 },
       stats: { harvest: 0, bread: 0, planted: 0, bluePlanted: 0, built: 0, potionsMade: 0, cleared: 0 },
@@ -152,6 +199,21 @@
       }
       var p = JSON.parse(localStorage.getItem(STORE.pref) || 'null');
       if (p && typeof p.muted === 'boolean') d.muted = p.muted;
+      /* 다리 건너편 저장값은 따로 둬요. 없는(처음 여는) 저장이면 기본 광산 구역이 그대로 생깁니다. */
+      var br = JSON.parse(localStorage.getItem(STORE.bridge) || 'null');
+      if (br && typeof br === 'object') {
+        if (Array.isArray(br.tiles) && br.tiles.length === TILE_N) d.bridge.tiles = br.tiles;
+        if (br.mine && typeof br.mine === 'object') {
+          var m = d.bridge.mine, src = br.mine;
+          if (typeof src.at === 'number') m.at = src.at;
+          if (typeof src.swings === 'number') m.swings = src.swings;
+          if (typeof src.pile === 'number') m.pile = src.pile;
+          if (typeof src.lv === 'number') m.lv = Math.max(1, Math.min(MINE_LV_MAX, src.lv));
+          if (typeof src.ore === 'number') m.ore = src.ore;
+          if (typeof src.mined === 'number') m.mined = src.mined;
+          if (typeof src.goldGot === 'number') m.goldGot = src.goldGot;
+        }
+      }
     } catch (e) { /* 저장값이 깨져도 처음 마을로 시작 */ }
     return d;
   }
@@ -163,19 +225,38 @@
       localStorage.setItem(STORE.quest, JSON.stringify(S.quest));
       localStorage.setItem(STORE.stats, JSON.stringify(S.stats));
       localStorage.setItem(STORE.pref, JSON.stringify({ muted: S.muted }));
+      localStorage.setItem(STORE.bridge, JSON.stringify(S.bridge));
     } catch (e) { /* 저장 공간이 없으면 조용히 넘어감 */ }
   }
 
   /* ─────────── 계산 ─────────── */
+  var view = 'main';   // 'main' 본마을 · 'bridge' 다리 건너편
+
+  function tilesOf(area) { return area === 'bridge' ? S.bridge.tiles : S.tiles; }
+  function T() { return tilesOf(view); }
+  function inBridge() { return view === 'bridge'; }
+  function unlocked() { return S.lv >= AREA_UNLOCK_LV; }
+  /* 빈 터: 본마을은 풀밭, 다리 건너편은 돌땅 */
+  function isEmpty(t) { return !!t && (t.t === 'grass' || t.t === 'stone'); }
+
   function countType(type) {
-    var n = 0;
-    for (var i = 0; i < S.tiles.length; i++) if (S.tiles[i].t === type) n++;
+    var n = 0, lists = [S.tiles, S.bridge.tiles];
+    for (var k = 0; k < lists.length; k++) {
+      for (var i = 0; i < lists[k].length; i++) if (lists[k][i].t === type) n++;
+    }
     return n;
   }
-  function residents() { return 1 + 2 * countType('house'); }
-  function happiness() { return countType('flower') * 4 + countType('bench') * 5 + countType('deco') * 2; }
+  function residents() { return 1 + 2 * countType('house') + 2 * countType('shelter'); }
+  function happiness() {
+    return countType('flower') * 4 + countType('bench') * 5 + countType('deco') * 2 +
+      countType('lantern') * 5 + countType('pine') * 3 + countType('rock') * 1 + countType('vein') * 2;
+  }
   function bonus() { return Math.min(0.5, happiness() / 100); }
-  function needXp(lv) { return 30 + (lv - 1) * 20; }
+  /* Lv.25부터도 계속 자랄 수 있게, 25 이후는 한 단계가 완만하게 늘어나요. */
+  function needXp(lv) {
+    if (lv < AREA_UNLOCK_LV) return 30 + (lv - 1) * 20;
+    return 500 + (lv - AREA_UNLOCK_LV) * 16;
+  }
   function stageOf(t) {
     var p = (Date.now() - (t.at || Date.now())) / CROPS[t.c].ms;
     return p >= 1 ? 2 : p >= 0.45 ? 1 : 0;
@@ -185,6 +266,30 @@
   }
   function potionReady(t) {
     return Math.max(0, Math.min(POTION_MAX, Math.floor((Date.now() - (t.at || Date.now())) / POTION_MS)));
+  }
+
+  /* ── 광산 ── */
+  function mine() { return S.bridge.mine; }
+  function forgeCount() { return countType('forge'); }
+  function shelterCount() { return countType('shelter'); }
+  function mineMul() {
+    return (1 + 0.25 * (mine().lv - 1)) * (1 + 0.2 * forgeCount()) * (1 + 0.12 * Math.min(3, shelterCount()));
+  }
+  function mineInterval() {
+    return Math.max(12000, Math.round(MINE_MS / (1 + 0.07 * (mine().lv - 1) + 0.1 * forgeCount())));
+  }
+  function mineTimed() {
+    return Math.max(0, Math.min(ORE_MAX, Math.floor((Date.now() - (mine().at || Date.now())) / mineInterval())));
+  }
+  function mineReady() { return Math.min(ORE_MAX + 1, mineTimed() + (mine().pile || 0)); }
+  function oreGold() { return Math.round((7 + S.lv * 0.9) * (1 + bonus()) * mineMul()); }
+  function gemReady(t) {
+    return Math.max(0, Math.min(GEM_MAX, Math.floor((Date.now() - (t.at || Date.now())) / GEM_MS)));
+  }
+  function gemGold() { return Math.round(26 * (1 + bonus()) * (1 + 0.15 * (mine().lv - 1))); }
+  function mineUpCost() {
+    var lv = mine().lv, disc = forgeCount() > 0 ? 0.8 : 1;
+    return { gold: Math.round(120 * lv * disc), ore: lv * 2 };
   }
 
   function metricValue(m) {
@@ -198,6 +303,8 @@
       case 'harvest': return S.stats.harvest;
       case 'potionsMade': return S.stats.potionsMade;
       case 'residents': return residents();
+      case 'ore': return mine().mined || 0;
+      case 'mine': return mine().lv;
       default: return 0;
     }
   }
@@ -547,9 +654,122 @@
       '</svg>';
   }
 
+  /* ─────────── 다리 건너편 그림 ─────────── */
+  function artStone() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<g fill="#8a806a" opacity=".5"><ellipse cx="24" cy="74" rx="9" ry="3.8"/><ellipse cx="66" cy="87" rx="7" ry="3"/></g>' +
+      '<g fill="#776d58" opacity=".55"><circle cx="38" cy="60" r="2.6"/><circle cx="73" cy="52" r="1.9"/><circle cx="53" cy="79" r="1.7"/><circle cx="28" cy="40" r="1.4"/></g>' +
+      '<path d="M16 88c7-4 12 1 18-1s11-4 17-1" stroke="#776d58" stroke-width="2.4" fill="none" opacity=".38" stroke-linecap="round"/>' +
+      '<path d="M60 24c6-2 11 1 15 5" stroke="#776d58" stroke-width="2" fill="none" opacity=".3" stroke-linecap="round"/>' +
+      '<g fill="#7fae62" opacity=".75"><path d="M79 78c.8-4.8 1.9-5.8 2.8-5.8s2 1 2.8 5.8z"/></g>' +
+      '</svg>';
+  }
+
+  function artRock() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="87" rx="31" ry="5.2" fill="#3d382c" opacity=".26"/>' +
+      '<path d="M22 86l7-20 13-5 13 6 8 19z" fill="#857c69"/>' +
+      '<path d="M30 85l6-16 9-4 10 4 6 16z" fill="#aaa08a"/>' +
+      '<path d="M39 69l9-4 9 4-5 3-8-2z" fill="#c8bea6"/>' +
+      '<path d="M66 86l3-9 6-2 6 3 3 8z" fill="#918873"/>' +
+      '<g fill="#7fae62" opacity=".95"><path d="M18 87c.8-4.4 1.7-5.4 2.6-5.4s1.7 1 2.6 5.4z"/><path d="M77 87c.8-4.4 1.7-5.4 2.6-5.4s1.7 1 2.6 5.4z"/></g>' +
+      '</svg>';
+  }
+
+  function artVein() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<circle cx="50" cy="66" r="24" fill="url(#gGlow)" opacity=".55"/>' +
+      '<ellipse cx="50" cy="87" rx="31" ry="5.2" fill="#3d382c" opacity=".26"/>' +
+      '<path d="M21 86l8-23 14-5 14 7 8 21z" fill="#7d7462"/>' +
+      '<path d="M29 85l6-18 10-4 11 5 7 17z" fill="#9a917c"/>' +
+      '<g fill="#3fbfe8" stroke="#f0feff" stroke-width="1.1"><path d="M40 66l6.4-10 6.4 10-6.4 10z"/><path d="M59 76l5-8 5 8-5 8z"/><path d="M57 55l4.4-7 4.4 7-4.4 7z"/></g>' +
+      '<g fill="#ffffff"><circle cx="46" cy="64" r="1.8"/><circle cx="63" cy="74" r="1.4"/></g>' +
+      '</svg>';
+  }
+
+  function artMine() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<circle cx="50" cy="52" r="30" fill="url(#gGlow)" opacity=".45"/>' +
+      '<ellipse cx="50" cy="93" rx="42" ry="5.6" fill="#373328" opacity=".32"/>' +
+      '<path d="M6 92 32 42 40 54 50 10 60 54 68 42 94 92z" fill="#6b6352"/>' +
+      '<path d="M50 10 60 54 68 42 94 92 50 92z" fill="#4d4839"/>' +
+      '<path d="M6 92 32 42 40 54 50 10 50 92z" fill="#877d67"/>' +
+      '<path d="M20 92 33 62 40 70 46 56 46 92z" fill="#9e947d"/>' +
+      '<g fill="#3fbfe8" stroke="#eafdff" stroke-width="1"><path d="M24 66l4.6-7.4 4.6 7.4-4.6 7.4z"/><path d="M66 52l3.8-6 3.8 6-3.8 6z"/><path d="M46 32l3.4-5.4 3.4 5.4-3.4 5.4z"/></g>' +
+      '<circle cx="50" cy="82" r="19" fill="url(#gGlow)" opacity=".55"/>' +
+      '<path d="M39 92V79a11 11 0 0 1 22 0v13z" fill="#241f19"/>' +
+      '<path d="M40 92V79a10 10 0 0 1 20 0" fill="none" stroke="#8f8266" stroke-width="2.8"/>' +
+      '<g fill="#6d4527"><rect x="34" y="75" width="4.4" height="17" rx="1.6"/><rect x="61.6" y="75" width="4.4" height="17" rx="1.6"/><rect x="32" y="71" width="36" height="5" rx="2"/></g>' +
+      '<g fill="#c2965a"><rect x="35.2" y="74" width="2.4" height="18" rx="1"/><rect x="62.8" y="74" width="2.4" height="18" rx="1"/></g>' +
+      '<g fill="#ffe9a0"><circle cx="14" cy="40" r="1.8"/><circle cx="86" cy="34" r="1.5"/><circle cx="18" cy="74" r="1.2"/></g>' +
+      '</svg>';
+  }
+
+  function artPine() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="90" rx="26" ry="5" fill="#5e6b52" opacity=".18"/>' +
+      '<path d="M47 90V62h6v28z" fill="#8a643f"/>' +
+      '<path d="M50 7 34 40h10L29 62h14L25 80h50L61 62h14L57 40h10z" fill="#5f9a66"/>' +
+      '<path d="M50 7 34 40h10L29 62h14L25 80h25z" fill="#71ac74"/>' +
+      '<g fill="#cfeab6" opacity=".8"><circle cx="41" cy="45" r="2"/><circle cx="58" cy="70" r="1.8"/><circle cx="46" cy="74" r="1.4"/></g>' +
+      '</svg>';
+  }
+
+  function artLantern() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="90" rx="24" ry="4.6" fill="#5e584a" opacity=".16"/>' +
+      '<circle cx="50" cy="38" r="17" fill="url(#gGlow)" opacity=".8"/>' +
+      '<rect x="47" y="50" width="6" height="40" rx="3" fill="#8a6b46"/>' +
+      '<rect x="38" y="24" width="24" height="26" rx="8" fill="#ffd98a" stroke="#b4793f" stroke-width="2.2"/>' +
+      '<path d="M42 24v26M58 24v26" stroke="#d69a4c" stroke-width="1.5" opacity=".8"/>' +
+      '<path d="M44 17h12l-2 7H46z" fill="#b4793f"/>' +
+      '<circle cx="50" cy="37" r="3.6" fill="#fff6c9"/>' +
+      '<g fill="#8cc96c" opacity=".9"><path d="M28 88c1-5 2-6 3-6s2 1 3 6z"/><path d="M68 88c1-5 2-6 3-6s2 1 3 6z"/></g>' +
+      '</svg>';
+  }
+
+  function artShelter() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="90" rx="32" ry="5.2" fill="#5e584a" opacity=".18"/>' +
+      '<path d="M18 88V52l32-16 32 16v36z" fill="#b6ac95"/>' +
+      '<path d="M14 54 50 32l36 22-4 6-32-19-32 19z" fill="#8d6544"/>' +
+      '<path d="M42 88V70a8 8 0 0 1 16 0v18z" fill="#6d5334"/>' +
+      '<rect x="25" y="60" width="12" height="12" rx="3" fill="#ffe6a8" stroke="#a98a55" stroke-width="1.6"/>' +
+      '<g stroke="#5f4a30" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M71 88V62"/><path d="M65 69l6-8 6 6"/></g>' +
+      '<circle cx="71" cy="60" r="2.4" fill="#8ce0ff"/>' +
+      '</svg>';
+  }
+
+  function artGem() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="90" rx="32" ry="5.2" fill="#5e584a" opacity=".18"/>' +
+      '<rect x="20" y="46" width="60" height="42" rx="10" fill="url(#gCream)"/>' +
+      '<path d="M13 48h74l-9-14H22z" fill="#7f6fb8"/>' +
+      '<path d="M29 62l10-14 10 14-10 14z" fill="#8ce0ff"/>' +
+      '<path d="M29 62l10-14 10 14z" fill="#c9f3ff"/>' +
+      '<path d="M57 71l6-9 6 9-6 9z" fill="#f0a6d8"/>' +
+      '<rect x="40" y="80" width="20" height="8" rx="3" fill="#a9743f"/>' +
+      '<g fill="#ffe98a"><circle cx="23" cy="40" r="1.6"/><circle cx="78" cy="38" r="1.4"/></g>' +
+      '</svg>';
+  }
+
+  function artForge() {
+    return '<svg viewBox="0 0 100 100">' +
+      '<ellipse cx="50" cy="90" rx="32" ry="5.2" fill="#5e584a" opacity=".18"/>' +
+      '<path d="M22 88V54l28-12 28 12v34z" fill="#a89c86"/>' +
+      '<path d="M18 56 50 40l32 16-3 5-29-13-29 13z" fill="#6f5a44"/>' +
+      '<rect x="33" y="64" width="19" height="17" rx="4" fill="#4d4336"/>' +
+      '<path d="M35 79c3-8 9-11 16-11v11z" fill="#f08a3c"/>' +
+      '<path d="M39 79c2-5 6-6 10-6v6z" fill="#ffd15c"/>' +
+      '<g fill="#5c5142"><path d="M59 74h17v4H59z"/><path d="M64 78h8v5h-8z"/><path d="M61 83h14v4H61z"/></g>' +
+      '<path d="M72 62l6 9" stroke="#7d7261" stroke-width="2.6" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
   function artFor(t) {
     switch (t.t) {
       case 'grass': return artGrass();
+      case 'stone': return artStone();
       case 'plot': return artPlot();
       case 'crop': return artCrop(t.c, stageOf(t));
       case 'house': return artHouse(t.col || 0);
@@ -561,6 +781,14 @@
       case 'tree': return artTree();
       case 'water': return artWater();
       case 'bridge': return artBridge();
+      case 'rock': return artRock();
+      case 'vein': return artVein();
+      case 'pine': return artPine();
+      case 'lantern': return artLantern();
+      case 'shelter': return artShelter();
+      case 'gem': return artGem();
+      case 'forge': return artForge();
+      case 'mine': return artMine();
       default: return artGrass();
     }
   }
@@ -609,6 +837,8 @@
     else if (name === 'level') { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.2, 'triangle', 0.055, i * 0.09); }); }
     else if (name === 'no') { tone(196, 0.14, 'square', 0.035); }
     else if (name === 'pop') { tone(880, 0.07, 'sine', 0.04); }
+    else if (name === 'dig') { tone(160, 0.06, 'square', 0.04); tone(110, 0.1, 'triangle', 0.03, 0.03); }
+    else if (name === 'gem') { tone(1047, 0.09, 'triangle', 0.045); tone(1319, 0.14, 'sine', 0.04, 0.08); }
   }
 
   /* ─────────── UI 도우미 ─────────── */
@@ -648,7 +878,7 @@
 
   /* ─────────── 렌더 ─────────── */
   function renderTile(i) {
-    var t = S.tiles[i], el = els[i];
+    var t = T()[i], el = els[i];
     if (!el) return;
     var sig = t.t;
     if (t.t === 'crop') sig += '|' + t.c + '|' + stageOf(t);
@@ -658,7 +888,7 @@
       el.querySelector('.art').innerHTML = artFor(t);
       el.dataset.sig = sig;
     }
-    if (['crop', 'bakery', 'lab'].indexOf(t.t) < 0) {
+    if (['crop', 'bakery', 'lab', 'gem', 'mine'].indexOf(t.t) < 0) {
       var bd = el.querySelector('.badge');
       if (bd) { bd.className = 'badge'; bd.textContent = ''; }
       var sp = el.querySelector('.spark');
@@ -680,26 +910,37 @@
       case 'tree': return '나무';
       case 'water': return '시냇물';
       case 'bridge': return '나무 다리';
+      case 'stone': return '돌땅 · 지을 수 있어요';
+      case 'rock': return '바위';
+      case 'vein': return '반짝 광맥';
+      case 'pine': return '바위 소나무';
+      case 'lantern': return '랜턴';
+      case 'shelter': return '광부 쉼터';
+      case 'gem': return '보석 세공소';
+      case 'forge': return '대장간';
+      case 'mine': return '반짝 광산';
       default: return '빈 터';
     }
   }
 
   function renderGrid() {
     var grid = $('grid');
-    if (grid.children.length !== S.tiles.length) {
+    var list = T();
+    if (grid.children.length !== list.length) {
       var html = '';
-      for (var i = 0; i < S.tiles.length; i++) {
+      for (var i = 0; i < list.length; i++) {
         html += '<button type="button" class="tile" data-i="' + i + '"><span class="art"></span><span class="badge"></span></button>';
       }
       grid.innerHTML = html;
       els = [].slice.call(grid.children);
     }
-    for (var j = 0; j < S.tiles.length; j++) renderTile(j);
+    for (var j = 0; j < list.length; j++) renderTile(j);
     refreshMarks();
   }
 
   function removable(t) {
-    return ['house', 'bakery', 'lab', 'flower', 'bench', 'deco', 'tree', 'plot', 'crop'].indexOf(t.t) >= 0;
+    return ['house', 'bakery', 'lab', 'flower', 'bench', 'deco', 'tree', 'plot', 'crop',
+      'rock', 'vein', 'pine', 'lantern', 'shelter', 'gem', 'forge'].indexOf(t.t) >= 0;
   }
   function movable(t) {
     return removable(t);
@@ -710,12 +951,13 @@
   function refreshMarks() {
     var v = $('village');
     if (v) v.classList.toggle('tidy', !!clearing);
-    for (var i = 0; i < S.tiles.length; i++) {
-      var el = els[i], t = S.tiles[i];
+    var list = T();
+    for (var i = 0; i < list.length; i++) {
+      var el = els[i], t = list[i];
       if (!el || !t) continue;
       var can = !!clearing && removable(t);
       var isSel = !!clearing && selected === i;
-      var isTarget = !!clearing && selected != null && t.t === 'grass';
+      var isTarget = !!clearing && selected != null && isEmpty(t);
 
       el.classList.toggle('tidy-can', can);
       el.classList.toggle('tidy-dim', !!clearing && !can && !isTarget);
@@ -749,8 +991,8 @@
       }
 
       el.setAttribute('aria-label', labelFor(t) + (can ? ' · 비우기' : (isTarget ? ' · 여기로 옮기기' : '')));
-      el.classList.toggle('glow', !!placing && t.t === 'grass');
-      el.classList.toggle('placing', !!placing && t.t === 'grass');
+      el.classList.toggle('glow', !!placing && isEmpty(t));
+      el.classList.toggle('placing', !!placing && isEmpty(t));
     }
     updateTidyBar();
   }
@@ -762,8 +1004,8 @@
     bar.hidden = !clearing;
     if (!clearing) return;
     var txt;
-    if (selected != null && S.tiles[selected]) {
-      txt = '<b>' + labelFor(S.tiles[selected]) + '</b> 선택 · 옮길 빈 터를 누르거나 ✕로 비우세요';
+    if (selected != null && T()[selected]) {
+      txt = '<b>' + labelFor(T()[selected]) + '</b> 선택 · 옮길 빈 터를 누르거나 ✕로 비우세요';
     } else {
       txt = '옮길 건물·밭을 누르고 빈 터를 누르면 옮겨져요 · ✕는 비우기(절반 환불)';
     }
@@ -797,9 +1039,12 @@
     $('lvVal').textContent = 'Lv.' + S.lv;
     $('xpFill').style.width = Math.min(100, (S.xp / needXp(S.lv)) * 100) + '%';
     $('potionVal').textContent = S.potions;
+    $('oreChip').hidden = !unlocked();
+    $('oreVal').textContent = mine().ore || 0;
     $('happyVal').textContent = happiness() + (bonus() > 0 ? ' · +' + Math.round(bonus() * 100) + '%' : '');
     $('soundBtn').textContent = S.muted ? '🔇' : '🔊';
     $('soundBtn').classList.toggle('off', S.muted);
+    renderAreaSwitch();
     var cb = $('clearBtn');
     cb.classList.toggle('on', clearing);
     // 라벨만 바꿔요(노드를 새로 만들지 않아 두 번 누르거나 누르는 중에도 안 끊겨요)
@@ -809,6 +1054,47 @@
     var icon = clearing ? '✅' : '🚜';
     if (ci && ci.textContent !== icon) ci.textContent = icon;
     $('buildBtn').classList.toggle('on', !!placing);
+  }
+
+  /* 🏡 본마을 ↔ 🌉 다리 건너편 전환 알약 */
+  function renderAreaSwitch() {
+    var sw = $('areaSwitch');
+    if (!sw) return;
+    var ok = unlocked();
+    $('asMain').classList.toggle('on', !inBridge());
+    $('asBridge').classList.toggle('on', inBridge());
+    $('asLock').hidden = ok;
+    $('asBridge').classList.toggle('locked', !ok);
+    sw.classList.toggle('open', ok);
+    $('asBridge').setAttribute('aria-label', ok ? '다리 건너편으로' : '다리 건너편 · Lv.25에 열려요');
+  }
+
+  function lockNotice() {
+    sfx('no');
+    toast('🔒 Lv.' + AREA_UNLOCK_LV + '가 되면 다리 건너편 새 영역과 광산이 열려요! (현재 Lv.' + S.lv + ')');
+  }
+
+  function setView(v, quiet) {
+    if (v === 'bridge' && !unlocked()) { lockNotice(); return; }
+    var changed = v !== view;
+    view = v;
+    placing = null;
+    clearing = false;
+    selected = null;
+    movingFrom = null;
+    hideHint();
+    closeSheet();
+    try { sessionStorage.setItem(VIEW_KEY, v); } catch (e) { /* ignore */ }
+    $('village').classList.toggle('at-bridge', v === 'bridge');
+    $('grid').classList.toggle('at-bridge', v === 'bridge');
+    renderGrid();
+    renderHUD();
+    fitGrid();
+    if (changed && !quiet) {
+      if (v === 'bridge') toast('🌉 다리 건너편 · ⛏️ 반짝 광산에 들러 보세요');
+      else toast('🏡 본마을로 돌아왔어요');
+      sfx('pop');
+    }
   }
 
   function renderQuest() {
@@ -834,8 +1120,9 @@
   /* ─────────── 틱 ─────────── */
   function tick() {
     var now = Date.now();
-    for (var i = 0; i < S.tiles.length; i++) {
-      var t = S.tiles[i], el = els[i];
+    var list = T();
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i], el = els[i];
       if (!el) continue;
       var b = el.querySelector('.badge');
       if (t.t === 'crop') {
@@ -883,6 +1170,39 @@
         if (b) {
           if (S.stats.planted === 0) { b.className = 'badge on mint'; b.textContent = '심기'; }
           else if (b.textContent === '심기') { b.className = 'badge'; b.textContent = ''; }
+        }
+      } else if (t.t === 'mine') {
+        var ore = mineReady();
+        if (b) {
+          if (ore > 0) { b.className = 'badge on gold'; b.textContent = '광석 ' + ore; }
+          else {
+            var mw = Math.ceil((mineInterval() - (now - (mine().at || now))) / 1000);
+            b.className = 'badge on';
+            b.textContent = mw + '초';
+          }
+        }
+        el.classList.toggle('ripe', ore > 0);
+        if (!el.querySelector('.spark')) {
+          var msp = document.createElement('span');
+          msp.className = 'spark';
+          msp.textContent = '✨';
+          el.appendChild(msp);
+        }
+      } else if (t.t === 'gem') {
+        var gn = gemReady(t);
+        if (b) {
+          if (gn > 0) { b.className = 'badge on mint'; b.textContent = '세공 ' + gn; }
+          else {
+            var gw = Math.ceil((GEM_MS - (now - (t.at || now))) / 1000);
+            b.className = 'badge on';
+            b.textContent = gw + '초';
+          }
+        }
+        el.classList.toggle('ripe', gn > 0);
+      } else if (t.t === 'bridge') {
+        if (b) {
+          if (!unlocked()) { b.className = 'badge on'; b.textContent = '🔒 Lv.' + AREA_UNLOCK_LV; }
+          else { b.className = 'badge on gold'; b.textContent = inBridge() ? '본마을' : '건너가기'; }
         }
       }
     }
@@ -1076,10 +1396,17 @@
     window.addEventListener('resize', sync);
   }
 
+  function buildDef(type) {
+    return BRIDGE_BUILDS[type] || BUILDS[type] || null;
+  }
+  function buildOrder() { return inBridge() ? BRIDGE_BUILD_ORDER : BUILD_ORDER; }
+
   function openBuildSheet(i) {
     var body = '<div class="pick-wrap"><div class="pick-scroll"><div class="pick-grid">';
-    for (var k = 0; k < BUILD_ORDER.length; k++) {
-      var key = BUILD_ORDER[k], def = BUILDS[key];
+    var order = buildOrder();
+    for (var k = 0; k < order.length; k++) {
+      var key = order[k], def = buildDef(key);
+      if (!def) continue;
       var ok = affordable(def);
       body += card({
         ico: def.emoji, title: def.name,
@@ -1091,7 +1418,7 @@
     }
     body += '</div></div><div class="pick-rail" id="pickRail" hidden><i></i></div></div>';
     body += '<div class="pick-hint" id="pickHint">↕ 스크롤하면 더 있어요</div>';
-    openSheet('🏗️', '무엇을 지을까요?', i == null ? '빈 터를 눌러도 지을 수 있어요' : '마을을 조금씩 채워 보세요', body);
+    openSheet('🏗️', '무엇을 지을까요?', inBridge() ? '광산 구역에 어울리는 시설' : (i == null ? '빈 터를 눌러도 지을 수 있어요' : '마을을 조금씩 채워 보세요'), body);
     wirePickScroll();
   }
 
@@ -1117,7 +1444,7 @@
   }
 
   function openGrowingSheet(i) {
-    var t = S.tiles[i], c = CROPS[t.c];
+    var t = T()[i], c = CROPS[t.c];
     var left = Math.max(0, c.ms - (Date.now() - t.at));
     var pct = Math.min(100, (1 - left / c.ms) * 100);
     var body = '<div class="stat" style="margin-bottom:8px"><span>' + c.emoji + ' ' + c.name + ' 자라는 중</span>' +
@@ -1140,7 +1467,7 @@
   }
 
   function openBakerySheet(i) {
-    var t = S.tiles[i], n = bakeReady(t);
+    var t = T()[i], n = bakeReady(t);
     var left = Math.ceil((BAKE_MS - ((Date.now() - t.at) % BAKE_MS)) / 1000);
     var body = '<div class="note">🥐 35초마다 빵이 구워져요. 최대 <b>3개</b>까지 쌓이고, 탭해서 꺼내면 골드가 돼요.' +
       (bonus() > 0 ? ' 지금은 행복도 보너스 <b>+' + Math.round(bonus() * 100) + '%</b>가 붙어요.' : '') + '</div>';
@@ -1154,7 +1481,7 @@
   }
 
   function openLabSheet(i) {
-    var t = S.tiles[i], n = potionReady(t);
+    var t = T()[i], n = potionReady(t);
     var left = Math.ceil((POTION_MS - ((Date.now() - t.at) % POTION_MS)) / 1000);
     var body = '<div class="note">🧪 45초마다 반짝 물약이 만들어져요. 물약은 밭의 작물을 <b>바로 완성</b>시켜 줘요.</div>';
     body += row({
@@ -1167,12 +1494,16 @@
   }
 
   function openDecorSheet(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     var info = {
       flower: ['🌸', '꽃밭', '행복도 +4 · 수확 보너스가 올라가요'],
       bench: ['🪵', '나무벤치', '행복도 +5 · 주민들이 쉬어 가요'],
       deco: ['🍄', '꾸미기 버섯', '행복도 +2 · 마을이 아기자기해져요'],
-      tree: ['🌳', '나무', '그늘을 만들어 주는 나무예요']
+      tree: ['🌳', '나무', '그늘을 만들어 주는 나무예요'],
+      rock: ['🪨', '바위 정원', '행복도 +1 · 광부들이 앉아 쉬어 가요'],
+      vein: ['💎', '반짝 광맥', '광산으로 이어지는 반짝이는 광맥이에요'],
+      pine: ['🌲', '바위 소나무', '행복도 +3 · 언덕을 지켜 주는 소나무예요'],
+      lantern: ['🏮', '랜턴', '행복도 +5 · 밤이면 광산 길을 밝혀요']
     }[t.t] || ['🌿', '마을', '아늑한 마을 풍경'];
     var body = '<div class="note">' + info[2] + ' · 지금 마을 행복도는 <b>' + happiness() + '</b>예요.</div>';
     body += row({ ico: info[0], title: info[1], desc: '정리 모드에서 옮기거나 비울 수 있어요', go: '확인', act: 'close' });
@@ -1180,12 +1511,96 @@
   }
 
   function openNatureSheet(i) {
-    var t = S.tiles[i];
-    var isBridge = t.t === 'bridge';
-    var body = '<div class="note">' + (isBridge ? '🪵 나무 다리 너머로 시냇물이 졸졸 흐르고 있어요.' : '💧 맑은 시냇물이 졸졸~ 물고기가 노닐어요.')
-      + ' 이 터는 지을 수 없어요.</div>';
+    var t = T()[i];
+    if (t.t === 'bridge') { openBridgeSheet(); return; }
+    var body = '<div class="note">💧 맑은 시냇물이 졸졸~ 물고기가 노닐어요. 이 터는 지을 수 없어요.</div>';
     body += row({ ico: '😌', title: '잠깐 쉬어 가기', desc: '물소리를 들으며 한숨 돌려요', go: '좋아요', act: 'close' });
-    openSheet(isBridge ? '🪵' : '💧', isBridge ? '나무 다리' : '시냇물', '쩡쩡빌리지의 작은 쉼터', body);
+    openSheet('💧', '시냇물', '쩡쩡빌리지의 작은 쉼터', body);
+  }
+
+  /* ─────────── 나무 다리 · 구역 전환 ─────────── */
+  function openBridgeSheet() {
+    if (!unlocked()) { lockNotice(); return; }
+    var toBridge = !inBridge();
+    var body = '<div class="note">' + (toBridge
+      ? '🪵 물 위의 나무 다리를 건너면 <b>다리 건너편</b>에 반짝 광산이 있어요.'
+      : '🪵 이 다리를 건너면 버섯 집과 밭이 있는 <b>본마을</b>로 돌아가요.') + '</div>';
+    body += row({
+      ico: toBridge ? '🌉' : '🏡',
+      title: toBridge ? '다리 건너편으로 건너가기' : '본마을로 돌아가기',
+      desc: toBridge ? '바위 언덕과 ⛏️ 반짝 광산이 기다려요' : '주민들이 걷고 작물이 자라는 마을',
+      go: '건너가기', act: 'cross', hot: true
+    });
+    body += row({ ico: '⛏️', title: '광산 Lv.' + mine().lv, desc: '가진 광석 ' + (mine().ore || 0) + '개 · 지금 캘 광석 ' + mineReady() + '개', go: '확인', act: 'close' });
+    openSheet('🌉', '나무 다리', '본마을 ↔ 다리 건너편', body);
+  }
+
+  /* ─────────── ⛏️ 반짝 광산 ─────────── */
+  function openMineSheet(i) {
+    var m = mine();
+    var ready = mineReady();
+    var iv = mineInterval();
+    var left = Math.ceil(Math.max(0, iv - ((Date.now() - (m.at || Date.now())) % iv)) / 1000);
+    var up = mineUpCost();
+    var maxed = m.lv >= MINE_LV_MAX;
+    var canUp = !maxed && S.gold >= up.gold && (m.ore || 0) >= up.ore;
+    var keep = $('sheet').hidden ? 0 : $('sheet').scrollTop;
+    var body = '<div class="note slim">⛏️ <b>톡톡 ' + SWING_MAX + '번 = 광석 1개</b> · ' +
+      Math.round(iv / 1000) + '초마다 최대 ' + ORE_MAX + '개 · 가끔 <b>반짝 물약</b>도!</div>';
+    body += row({
+      ico: '💎', title: ready > 0 ? '광석 ' + ready + '개 캐기' : '아직 캘 광석이 없어요',
+      desc: ready > 0 ? '골드 ' + (oreGold() * ready) + '💰 + 광석 ' + ready + '개' : '다음 광석까지 ' + left + '초 · 곡괭이로 더 빨리',
+      go: ready > 0 ? '캐기' : left + '초', act: ready > 0 ? 'minecollect' : 'close', i: i,
+      hot: ready > 0, disabled: ready <= 0
+    });
+    body += row({
+      ico: '⛏️', title: '곡괭이 두드리기',
+      desc: '두드린 횟수 ' + (m.swings || 0) + '/' + SWING_MAX + ' · ' + (SWING_MAX - (m.swings || 0)) + '번 더 두드리면 광석 1개',
+      go: '톡!', act: 'mineswing', i: i, hot: true
+    });
+    body += row({
+      ico: '🔧', title: maxed ? '광산 최고 등급' : '광산 업그레이드 Lv.' + m.lv + ' → Lv.' + (m.lv + 1),
+      desc: maxed ? '더 이상 올릴 수 없어요' : (canUp ? '보상 +25% · 광석이 더 빨리 쌓여요' : '모자라요 · 광석 ' + (m.ore || 0) + '/' + up.ore + '개'),
+      go: maxed ? '완료' : up.gold + '💰 ' + up.ore + '💎',
+      act: maxed ? 'close' : 'mineup', i: i, disabled: !canUp, hot: canUp
+    });
+    body += '<div class="stat-grid">' +
+      '<div class="stat"><span>가진 광석</span><b>' + (m.ore || 0) + '<small>개</small></b></div>' +
+      '<div class="stat"><span>광산 등급</span><b>Lv.' + m.lv + '<small> / ' + MINE_LV_MAX + '</small></b></div>' +
+      '<div class="stat"><span>광석 한 개</span><b>' + oreGold() + '<small>💰</small></b></div>' +
+      '<div class="stat"><span>캔 광석</span><b>' + (m.mined || 0) + '<small>개</small></b></div>' +
+      '</div>';
+    openSheet('⛏️', '반짝 광산', '톡톡 두드려 광석을 캐요', body);
+    $('sheet').scrollTop = keep;
+  }
+
+  function openGemSheet(i) {
+    var t = T()[i], n = gemReady(t);
+    var left = Math.ceil(Math.max(0, GEM_MS - ((Date.now() - (t.at || Date.now())) % GEM_MS)) / 1000);
+    var body = '<div class="note">💎 ' + Math.round(GEM_MS / 1000) + '초마다 반짝 광석을 갈아 <b>세공 보석</b>을 만들어요. 최대 ' + GEM_MAX + '개까지 쌓여요.</div>';
+    body += row({
+      ico: '💎', title: n > 0 ? '세공 보석 ' + n + '개 받기' : '아직 가는 중',
+      desc: n > 0 ? '골드 ' + (gemGold() * n) + '💰' : '다음 세공까지 ' + left + '초',
+      go: n > 0 ? '받기' : left + '초', act: n > 0 ? 'gem' : 'close', i: i,
+      hot: n > 0, disabled: n <= 0
+    });
+    openSheet('💎', '보석 세공소', '광석이 반짝이는 보석으로', body);
+  }
+
+  function openShelterSheet(i) {
+    var body = '<div class="note">🏚️ 광부 쉼터 하나마다 <b>광부 2명</b>이 지내요. 광부가 많을수록 광산 채굴 보상이 올라가요(최대 3곳까지).</div>';
+    body += '<div class="stat-grid"><div class="stat"><span>광부 쉼터</span><b>' + shelterCount() + '<small>곳</small></b></div>' +
+      '<div class="stat"><span>채굴 보상</span><b>×' + (mineMul()).toFixed(2) + '</b></div></div>';
+    body += row({ ico: '⛏️', title: '광산 가 보기', desc: '쉼터에서 쉬다가 광산으로 일하러 가요', go: '알겠어요', act: 'close' });
+    openSheet('🏚️', '광부 쉼터', '광부들이 쉬어 가는 집', body);
+  }
+
+  function openForgeSheet(i) {
+    var body = '<div class="note">🔥 대장간이 있으면 광석에서 나오는 <b>골드가 20% 늘고</b>, 광산 업그레이드 값이 20% 싸져요.</div>';
+    body += '<div class="stat-grid"><div class="stat"><span>채굴 보상</span><b>×' + mineMul().toFixed(2) + '</b></div>' +
+      '<div class="stat"><span>업그레이드</span><b>' + (forgeCount() > 0 ? '20% 할인' : '정가') + '</b></div></div>';
+    body += row({ ico: '⛏️', title: '광산으로 가기', desc: '곡괭이를 새로 벼려 왔어요', go: '알겠어요', act: 'close' });
+    openSheet('🔥', '대장간', '쇠를 두드려 곡괭이를 벼려요', body);
   }
 
   function openInfoSheet() {
@@ -1199,35 +1614,41 @@
       '<div class="stat"><span>총 수확</span><b>' + S.stats.harvest + '<small>번</small></b></div>' +
       '<div class="stat"><span>레벨</span><b>Lv.' + S.lv + '<small> ' + S.xp + '/' + needXp(S.lv) + '</small></b></div>' +
       '</div>';
+    if (unlocked()) {
+      body += '<div class="stat-grid"><div class="stat"><span>광산 등급</span><b>Lv.' + mine().lv + '</b></div>' +
+        '<div class="stat"><span>가진 광석</span><b>' + (mine().ore || 0) + '<small>개</small></b></div></div>';
+    }
     body += '<div class="note"><b>노는 법</b><br>· 밭을 눌러 작물을 심고, 다 자라면 콕 눌러 수확해요.<br>· 빈 터를 눌러 집·빵집·공방을 지어요.<br>· 🚜 정리 모드에서 옮기거나 비울 수 있어요.<br>· 껐다 켜도 마을은 그대로, 작물은 그동안 자라 있어요.</div>';
+    if (!unlocked()) {
+      body += '<div class="note">🌉 <b>Lv.' + AREA_UNLOCK_LV + '</b>가 되면 물 건너 <b>다리 건너편</b>과 ⛏️ 반짝 광산이 열려요. (현재 Lv.' + S.lv + ')</div>';
+    } else {
+      body += '<div class="note">🌉 나무 다리를 누르거나 위의 알약으로 <b>다리 건너편</b>에 가면 ⛏️ 반짝 광산에서 광석·골드·물약을 캘 수 있어요.</div>';
+    }
     body += row({ ico: '🧪', title: '가진 물약 ' + S.potions + '개', desc: '자라는 작물을 눌러 바로 완성할 수 있어요', go: '확인', act: 'close' });
     openSheet('📖', '쩡쩡빌리지', '레벨 ' + S.lv + ' · 주민 ' + residents() + '명의 마을', body);
   }
 
   /* ─────────── 행동 ─────────── */
   function canPlaceAt(i, type) {
-    var t = S.tiles[i];
-    if (t.t !== 'grass') return false;
-    return true;
+    return isEmpty(T()[i]);
   }
 
   function placeAt(i, type) {
-    var def = BUILDS[type];
+    var def = buildDef(type);
     if (!def) return;
     if (i == null) { startPlacing(type); return; }
-    if (!canPlaceAt(i, type)) { sfx('no'); toast('빈 풀밭에만 지을 수 있어요'); return; }
+    if (!canPlaceAt(i, type)) { sfx('no'); toast(inBridge() ? '빈 돌땅에만 지을 수 있어요' : '빈 풀밭에만 지을 수 있어요'); return; }
     if (!affordable(def)) { toast(lackOf(def) + '이에요'); sfx('no'); return; }
     S.gold -= def.gold;
     S.berry -= (def.berry || 0);
     var tile;
     if (type === 'plot') tile = { t: 'plot' };
     else if (type === 'house') tile = { t: 'house', col: Math.floor(Math.random() * 3) };
-    else if (type === 'bakery') tile = { t: 'bakery', at: Date.now() };
-    else if (type === 'lab') tile = { t: 'lab', at: Date.now() };
+    else if (type === 'bakery' || type === 'lab' || type === 'gem') tile = { t: type, at: Date.now() };
     else tile = { t: type };
-    S.tiles[i] = tile;
+    T()[i] = tile;
     S.stats.built++;
-    gainXp(6);
+    gainXp(inBridge() ? 9 : 6);
     save();
     renderAll();
     syncResidents();
@@ -1246,7 +1667,7 @@
     if (!c) return;
     if (S.gold < c.cost) { toast('골드가 모자라요'); sfx('no'); return; }
     S.gold -= c.cost;
-    S.tiles[i] = { t: 'crop', c: kind, at: Date.now() };
+    T()[i] = { t: 'crop', c: kind, at: Date.now() };
     S.stats.planted++;
     if (kind === 'blue') S.stats.bluePlanted++;
     gainXp(1);
@@ -1259,14 +1680,14 @@
   }
 
   function harvest(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     if (!t || t.t !== 'crop' || stageOf(t) < 2) return;
     var c = CROPS[t.c];
     var gold = Math.round(c.gold * (1 + bonus()));
     S.gold += gold;
     S.berry += c.berry;
     S.stats.harvest++;
-    S.tiles[i] = { t: 'plot' };
+    T()[i] = { t: 'plot' };
     gainXp(c.xp);
     save();
     renderAll();
@@ -1276,7 +1697,7 @@
   }
 
   function collectBake(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     var n = bakeReady(t);
     if (n <= 0) { sfx('no'); return; }
     var gold = Math.round(12 * n * (1 + bonus()));
@@ -1293,7 +1714,7 @@
   }
 
   function collectPotion(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     var n = potionReady(t);
     if (n <= 0) { sfx('no'); return; }
     t.at = (t.at || Date.now()) + n * POTION_MS;
@@ -1309,7 +1730,7 @@
   }
 
   function usePotion(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     if (!t || t.t !== 'crop') return;
     if (S.potions <= 0) { toast('가진 물약이 없어요'); sfx('no'); return; }
     S.potions--;
@@ -1322,19 +1743,105 @@
     toast('반짝! ' + CROPS[t.c].name + '이(가) 다 자랐어요');
   }
 
+  /* ─────────── 광산 채굴 ─────────── */
+  function collectMine(i) {
+    var m = mine();
+    var timed = mineTimed(), pile = m.pile || 0;
+    var n = Math.min(ORE_MAX + 1, timed + pile);
+    if (n <= 0) { sfx('no'); return; }
+    if (timed > 0) m.at = (m.at || Date.now()) + timed * mineInterval();
+    m.pile = 0;
+    m.swings = 0;
+    var gold = 0, pots = 0, k;
+    for (k = 0; k < n; k++) {
+      gold += oreGold();
+      if (Math.random() < 0.16) pots++;
+    }
+    S.gold += gold;
+    m.ore = (m.ore || 0) + n;
+    m.mined = (m.mined || 0) + n;
+    m.goldGot = (m.goldGot || 0) + gold;
+    if (pots > 0) S.potions = Math.min(POTION_BAG, S.potions + pots);
+    gainXp(n * 3);
+    save();
+    renderAll();
+    fxAtTile(i, '+' + gold + '💰 +' + n + '💎' + (pots ? ' +' + pots + '🧪' : ''), 'big');
+    sfx('harvest');
+    toast('⛏️ 광석 ' + n + '개 캤어요! +' + gold + '💰' + (pots ? ' +' + pots + '🧪' : ''));
+    openMineSheet(i);
+  }
+
+  function swingMine(i) {
+    var m = mine();
+    if (mineReady() >= ORE_MAX + 1) { toast('광석이 가득 찼어요 · 먼저 캐 주세요'); sfx('no'); openMineSheet(i); return; }
+    m.swings = (m.swings || 0) + 1;
+    var got = 0;
+    if (m.swings >= SWING_MAX) {
+      m.swings = 0;
+      m.pile = Math.min(ORE_MAX, (m.pile || 0) + 1);
+      got = 1;
+    }
+    sfx('dig');
+    save();
+    renderAll();
+    if (got) {
+      fxAtTile(i, '반짝! 광석 +1', 'big');
+      toast('✨ 광석 1개가 나왔어요! 캐서 받아 보세요');
+    }
+    openMineSheet(i);
+  }
+
+  function upgradeMine(i) {
+    var m = mine();
+    if (m.lv >= MINE_LV_MAX) { toast('광산이 최고 등급이에요'); sfx('no'); return; }
+    var up = mineUpCost();
+    if (S.gold < up.gold || (m.ore || 0) < up.ore) {
+      toast('골드 ' + up.gold + '💰 · 광석 ' + up.ore + '💎가 필요해요');
+      sfx('no');
+      return;
+    }
+    S.gold -= up.gold;
+    m.ore -= up.ore;
+    m.lv++;
+    gainXp(20);
+    save();
+    renderAll();
+    fxAtTile(i, '광산 Lv.' + m.lv + '!', 'big');
+    sfx('level');
+    toast('🔧 광산 Lv.' + m.lv + ' · 보상이 커졌어요');
+    openMineSheet(i);
+  }
+
+  function collectGem(i) {
+    var t = T()[i];
+    var n = gemReady(t);
+    if (n <= 0) { sfx('no'); return; }
+    var gold = gemGold() * n;
+    t.at = (t.at || Date.now()) + n * GEM_MS;
+    S.gold += gold;
+    gainXp(n * 4);
+    save();
+    renderAll();
+    fxAtTile(i, '+' + gold + '💰', 'big');
+    sfx('gem');
+    closeSheet();
+    toast('💎 세공 보석 ' + n + '개 · +' + gold + '💰');
+  }
+
   function refundOf(t) {
     if (t.t === 'tree') return 6;
+    if (t.t === 'rock' || t.t === 'vein' || t.t === 'pine') return 0;
     if (t.t === 'plot' || t.t === 'crop') return 0;
-    var key = t.t;
-    return BUILDS[key] ? Math.floor(BUILDS[key].gold / 2) : 0;
+    var def = buildDef(t.t);
+    return def ? Math.floor(def.gold / 2) : 0;
   }
 
   function clearTile(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     if (!removable(t)) return;
     var back = refundOf(t);
     S.gold += back;
-    S.tiles[i] = { t: 'grass' };
+    T()[i] = { t: inBridge() ? 'stone' : 'grass' };
     S.stats.cleared++;
     if (selected === i) { selected = null; movingFrom = null; }
     save();
@@ -1352,27 +1859,27 @@
     closeSheet();
     refreshMarks();
     fitGrid();
-    toast(labelFor(S.tiles[i]) + ' 선택 · 옮길 빈 터를 누르세요');
+    toast(labelFor(T()[i]) + ' 선택 · 옮길 빈 터를 누르세요');
   }
 
   /* ✕를 누를 때: 지은 값의 절반을 돌려받고 터를 비우는지 한 번 물어봐요. */
   function askClear(i) {
-    var t = S.tiles[i];
+    var t = T()[i];
     if (!removable(t)) return;
     var back = refundOf(t);
     askModal({
       ico: '🚜',
       title: labelFor(t) + ' 터를 비울까요?',
       text: back
-        ? '지은 값의 절반인 ' + back + '💰를 돌려받고, 이 터는 빈 풀밭이 돼요.'
-        : '이 터는 빈 풀밭이 되고, 돌려받는 골드는 없어요.',
+        ? '지은 값의 절반인 ' + back + '💰를 돌려받고, 이 터는 빈 ' + (inBridge() ? '돌땅' : '풀밭') + '이 돼요.'
+        : '이 터는 빈 ' + (inBridge() ? '돌땅' : '풀밭') + '이 되고, 돌려받는 골드는 없어요.',
       ok: '비우기', cancel: '그만두기', danger: true,
       onOk: function () { closeModal(); clearTile(i); }
     });
   }
 
   function startPlacing(type) {
-    var def = BUILDS[type];
+    var def = buildDef(type);
     if (!def) return;
     if (!affordable(def)) { toast(lackOf(def) + '이에요'); sfx('no'); return; }
     placing = type;
@@ -1389,13 +1896,14 @@
 
   function finishMove(to) {
     if (movingFrom == null && selected == null) return;
+    var list = T();
     if (to === selected) { selected = null; movingFrom = null; refreshMarks(); toast('선택을 풀었어요'); return; }
-    if (S.tiles[to].t !== 'grass') { toast('빈 풀밭을 골라 주세요'); sfx('no'); return; }
+    if (!isEmpty(list[to])) { toast(inBridge() ? '빈 돌땅을 골라 주세요' : '빈 풀밭을 골라 주세요'); sfx('no'); return; }
     var from = selected != null ? selected : movingFrom;
-    var moved = S.tiles[from];
-    S.tiles[to] = moved;
-    S.tiles[from] = { t: 'grass' };
-    S.tiles[to].movedAt = Date.now();
+    var moved = list[from];
+    list[to] = moved;
+    list[from] = { t: inBridge() ? 'stone' : 'grass' };
+    list[to].movedAt = Date.now();
     movingFrom = null;
     selected = null;
     hideHint();
@@ -1409,18 +1917,33 @@
 
   function gainXp(n) {
     S.xp += n;
-    var up = false;
-    while (S.xp >= needXp(S.lv)) {
+    var up = false, crossed = false;
+    while (S.lv < 99 && S.xp >= needXp(S.lv)) {
       S.xp -= needXp(S.lv);
       S.lv++;
       S.gold += 8;
       S.berry += 1;
       up = true;
+      if (S.lv === AREA_UNLOCK_LV) crossed = true;
     }
     if (up) {
       toast('⭐ 레벨 업! Lv.' + S.lv + ' · +8💰 +1🫐', 'gold');
       sfx('level');
+      renderHUD();
+      renderQuest();
     }
+    if (crossed) {
+      save();
+      setTimeout(showUnlock, 900);
+    }
+  }
+
+  /* Lv.25 달성 축하 배너 */
+  function showUnlock() {
+    if (!unlocked()) return;
+    $('unlock').hidden = false;
+    sfx('level');
+    save();
   }
 
   function claimQuest() {
@@ -1440,23 +1963,23 @@
 
   /* ─────────── 타일 탭 ─────────── */
   function onTile(i) {
-    var t = S.tiles[i];
+    var list = T(), t = list[i];
     if (!t) return;
     if (movingFrom != null && !clearing) { finishMove(i); return; }
     if (placing) {
-      if (S.tiles[i].t === 'grass') placeAt(i, placing);
-      else { toast('빈 풀밭에만 지을 수 있어요'); sfx('no'); }
+      if (isEmpty(list[i])) placeAt(i, placing);
+      else { toast(inBridge() ? '빈 돌땅에만 지을 수 있어요' : '빈 풀밭에만 지을 수 있어요'); sfx('no'); }
       return;
     }
     if (clearing) {
-      // 정리 모드: 건물·밭을 누르면 '옮길 대상'으로 잡히고, 빈 풀밭을 누르면 그 자리로 옮겨져요.
-      if (t.t === 'grass') {
+      // 정리 모드: 건물·밭을 누르면 '옮길 대상'으로 잡히고, 빈 터를 누르면 그 자리로 옮겨져요.
+      if (isEmpty(t)) {
         if (selected != null) { finishMove(i); return; }
-        toast('빈 풀밭이에요 · 옮길 건물을 먼저 눌러 주세요');
+        toast('빈 터예요 · 옮길 건물을 먼저 눌러 주세요');
         sfx('no');
         return;
       }
-      if (t.t === 'water' || t.t === 'bridge') {
+      if (t.t === 'water' || t.t === 'bridge' || t.t === 'mine') {
         toast('이 터는 그대로 두는 곳이에요');
         sfx('no');
         return;
@@ -1474,7 +1997,8 @@
     }
 
     switch (t.t) {
-      case 'grass': openBuildSheet(i); break;
+      case 'grass':
+      case 'stone': openBuildSheet(i); break;
       case 'plot': openPlantSheet(i); break;
       case 'crop':
         if (stageOf(t) >= 2) harvest(i);
@@ -1483,12 +2007,23 @@
       case 'house': openHouseSheet(i); break;
       case 'bakery': openBakerySheet(i); break;
       case 'lab': openLabSheet(i); break;
+      case 'mine':
+        if (!unlocked()) { lockNotice(); break; }
+        openMineSheet(i);
+        break;
+      case 'gem': openGemSheet(i); break;
+      case 'shelter': openShelterSheet(i); break;
+      case 'forge': openForgeSheet(i); break;
       case 'flower':
       case 'bench':
       case 'deco':
-      case 'tree': openDecorSheet(i); break;
-      case 'water':
-      case 'bridge': openNatureSheet(i); break;
+      case 'tree':
+      case 'rock':
+      case 'vein':
+      case 'pine':
+      case 'lantern': openDecorSheet(i); break;
+      case 'water': openNatureSheet(i); break;
+      case 'bridge': openBridgeSheet(); break;
       default: openBuildSheet(i);
     }
   }
@@ -1498,12 +2033,18 @@
     var parts = act.split(':');
     var cmd = parts[0], arg = parts[1];
     if (cmd === 'close') { closeSheet(); return; }
-    if (cmd === 'build') { placeAt(i, arg); return; }    if (cmd === 'plant') { plantAt(i, arg); return; }
+    if (cmd === 'build') { placeAt(i, arg); return; }
+    if (cmd === 'plant') { plantAt(i, arg); return; }
     if (cmd === 'bake') { collectBake(i); return; }
     if (cmd === 'potion') { collectPotion(i); return; }
     if (cmd === 'potionuse') { usePotion(i); return; }
     if (cmd === 'clearit') { askClear(i); return; }
     if (cmd === 'move') { beginMove(i); return; }
+    if (cmd === 'cross') { closeSheet(); setView(inBridge() ? 'main' : 'bridge'); return; }
+    if (cmd === 'minecollect') { collectMine(i); return; }
+    if (cmd === 'mineswing') { swingMine(i); return; }
+    if (cmd === 'mineup') { upgradeMine(i); return; }
+    if (cmd === 'gem') { collectGem(i); return; }
   }
 
   /* ─────────── 초기화 확인 (2단계) ─────────── */
@@ -1548,7 +2089,10 @@
     clearing = false; placing = null; movingFrom = null; selected = null;
     resList.forEach(function (r) { r.el.remove(); });
     resList = [];
+    $('unlock').hidden = true;
+    setView('main', true);
     renderAll();
+    save();
     syncResidents();
     hideHint();
     closeSheet();
@@ -1586,6 +2130,21 @@
     });
 
     $('resetBtn').addEventListener('click', resetStep1);
+
+    /* 구역 전환 알약과 Lv.25 축하 배너 */
+    $('asMain').addEventListener('click', function () { setView('main'); });
+    $('asBridge').addEventListener('click', function () {
+      if (!unlocked()) { lockNotice(); return; }
+      setView('bridge');
+    });
+    $('unlockGo').addEventListener('click', function () {
+      $('unlock').hidden = true;
+      setView('bridge');
+    });
+    $('unlockLater').addEventListener('click', function () { $('unlock').hidden = true; });
+    $('unlock').addEventListener('click', function (e) {
+      if (e.target === $('unlock')) $('unlock').hidden = true;
+    });
 
     $('clearBtn').addEventListener('click', function () {
       setTidy(!clearing);
@@ -1659,6 +2218,15 @@
     try {
       if (localStorage.getItem(STORE.tidytip) !== 'done') $('clearBtn').classList.add('tip');
     } catch (e) { /* ignore */ }
+
+    // 마지막으로 보던 구역: 다리 건너편을 보다 꺼도 열려 있으면 거기서 시작해요.
+    var lastView = 'main';
+    try { lastView = sessionStorage.getItem(VIEW_KEY) || 'main'; } catch (e) { lastView = 'main'; }
+    if (lastView === 'bridge' && unlocked()) setView('bridge', true);
+    else {
+      $('village').classList.remove('at-bridge');
+      $('grid').classList.remove('at-bridge');
+    }
     renderAll();
     fitGrid();
     syncResidents();
@@ -1676,15 +2244,22 @@
       if (!lastSeen) { toast('🍄 쩡쩡빌리지에 오신 걸 환영해요!'); return; }
       var gap = Date.now() - lastSeen;
       if (gap < 60000) return;
-      var breads = 0, pots = 0;
+      var breads = 0, pots = 0, gems = 0;
       for (var i = 0; i < S.tiles.length; i++) {
         var t = S.tiles[i];
         if (t.t === 'bakery') breads += bakeReady(t);
         if (t.t === 'lab') pots += potionReady(t);
       }
+      for (var j = 0; j < S.bridge.tiles.length; j++) {
+        var bt = S.bridge.tiles[j];
+        if (bt.t === 'gem') gems += gemReady(bt);
+      }
+      var ore = mineReady();
       var msg = [];
       if (breads > 0) msg.push('빵 ' + breads + '개');
       if (pots > 0) msg.push('물약 ' + pots + '개');
+      if (ore > 0 && unlocked()) msg.push('광석 ' + ore + '개');
+      if (gems > 0) msg.push('세공 보석 ' + gems + '개');
       if (msg.length) toast('다녀오신 사이 ' + msg.join(' · ') + '가 준비됐어요');
     }, 500);
 
