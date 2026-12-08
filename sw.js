@@ -3,7 +3,10 @@
    - 전략: 같은 출처는 네트워크 우선(항상 최신), 실패할 때만 캐시
      → 창밖 실시간 날씨와 페이지 업데이트가 옛 캐시에 갇히지 않습니다.
    - 다른 출처(Open-Meteo 날씨 API, 폰트 CDN, 국내 뉴스 링크)는 건드리지 않고 그대로 통과 */
-const CACHE = 'jinvora-office-v3';
+const CACHE = 'jinvora-office-v4';
+/* 이 워커는 루트(오피스) 화면만 맡는다. /korea-news/, /profile/ 같은 하위 독립 프로젝트는
+   자체 갱신·캐시 규칙을 그대로 쓰도록 가로채지도, 캐시하지도 않고 브라우저에 넘긴다. */
+const BYPASS = /^\/(korea-news|profile)(\/|$)/;
 const CORE = [
   '/',
   '/manifest.webmanifest',
@@ -46,6 +49,7 @@ self.addEventListener('fetch', function (event) {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return; // 외부 API·CDN은 손대지 않음
+  if (BYPASS.test(url.pathname)) return; // 하위 프로젝트는 그대로 통과 (옛 캐시가 뉴스를 비우지 않도록)
 
   event.respondWith(
     fetch(req)
