@@ -165,7 +165,7 @@ button:focus-visible{outline:2.5px solid #7fbf5f;outline-offset:2px}
 .field{
   position:relative;flex:1 1 auto;min-height:0;
   display:flex;align-items:center;justify-content:center;
-  padding:2px 8px 6px;
+  padding:2px 8px 6px;overflow:hidden;
 }
 .grid-wrap{width:100%;max-width:470px;flex:none}
 .grid{

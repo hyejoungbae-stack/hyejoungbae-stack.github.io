@@ -910,7 +910,7 @@
     var availH = field.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
     // 7칸 + 사이 간격 6개가 들어가는 한 칸 크기
     var size = Math.floor(Math.min((availW - 6 * gap) / GRID_SIZE, (availH - 6 * gap) / GRID_SIZE, 470));
-    size = Math.max(22, size);
+    size = Math.max(12, size);
     var side = Math.round(size * GRID_SIZE + gap * (GRID_SIZE - 1));
     w.style.width = side + 'px';
     v.style.setProperty('--gridH', side + 'px');
