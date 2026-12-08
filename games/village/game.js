@@ -1068,7 +1068,7 @@
     if (!clearing) return;
     var txt;
     if (selected != null && T()[selected]) {
-      txt = '<b>' + labelFor(T()[selected]) + '</b> 선택 · 옮길 빈 터를 누르거나 비우기로 치우세요';
+      txt = '<b>' + labelFor(T()[selected]) + '</b> 선택 · 옮길 빈 터를 누르세요';
     } else {
       txt = '옮길 건물·밭을 누르고 빈 터를 누르면 옮겨져요 · ✕는 비우기(절반 환불)';
     }
