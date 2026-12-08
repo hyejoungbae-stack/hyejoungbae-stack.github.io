@@ -13,7 +13,8 @@
     quest: 'jv.quest',
     stats: 'jv.stats',
     pref: 'jv.pref',
-    seen: 'jv.seen'
+    seen: 'jv.seen',
+    tidytip: 'jv.tidytip'
   };
 
   var CROPS = {
@@ -779,6 +780,9 @@
     refreshMarks();
     fitGrid();
     if (clearing) {
+      try { localStorage.setItem(STORE.tidytip, 'done'); } catch (e) { /* ignore */ }
+      var tb = $('clearBtn');
+      if (tb) tb.classList.remove('tip');
       toast('🚜 정리 모드 · 옮길 건물이나 밭을 눌러 보세요');
       sfx('pop');
     } else {
@@ -1651,6 +1655,9 @@
     try { lastSeen = parseInt(localStorage.getItem(STORE.seen) || '0', 10) || 0; } catch (e) { lastSeen = 0; }
 
     bind();
+    try {
+      if (localStorage.getItem(STORE.tidytip) !== 'done') $('clearBtn').classList.add('tip');
+    } catch (e) { /* ignore */ }
     renderAll();
     fitGrid();
     syncResidents();
