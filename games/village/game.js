@@ -5,7 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ─────────── 상수 ─────────── */
-  var GRID_SIZE = 5, TILE_N = GRID_SIZE * GRID_SIZE;
+  var GRID_SIZE = 7, TILE_N = GRID_SIZE * GRID_SIZE;
+  var BRIDGE_COL = (GRID_SIZE - 1) / 2;
   var STORE = {
     tiles: 'jv.tiles',
     res: 'jv.res',
@@ -17,8 +18,11 @@
 
   var CROPS = {
     straw:   { name: '딸기',     emoji: '🍓', ms: 5000,  cost: 3,  gold: 8,  berry: 0, xp: 2 },
+    basil:   { name: '바질',     emoji: '🌿', ms: 8000,  cost: 4,  gold: 12, berry: 0, xp: 3 },
     blue:    { name: '블루베리', emoji: '🫐', ms: 12000, cost: 6,  gold: 18, berry: 1, xp: 4 },
+    corn:    { name: '옥수수',   emoji: '🌽', ms: 18000, cost: 9,  gold: 26, berry: 0, xp: 7 },
     pumpkin: { name: '호박',     emoji: '🎃', ms: 25000, cost: 12, gold: 34, berry: 0, xp: 9 },
+    tomato:  { name: '토마토',   emoji: '🍅', ms: 32000, cost: 15, gold: 43, berry: 1, xp: 11 },
     violet:  { name: '보라꽃',   emoji: '💜', ms: 40000, cost: 20, gold: 55, berry: 2, xp: 14 }
   };
 
@@ -72,14 +76,25 @@
   var migrated = false;
 
   function defaults() {
+    var tiles = [], i;
+    for (i = 0; i < TILE_N; i++) tiles.push({ t: 'grass' });
+    var put = function (r, c, tile) { tiles[r * GRID_SIZE + c] = tile; };
+
+    // 위쪽 중앙에 버섯 집 한 채, 양옆에 빈 밭 두 칸
+    put(0, 2, { t: 'plot' });
+    put(0, 3, { t: 'house', col: 0 });
+    put(0, 4, { t: 'plot' });
+    // 꽃밭과 나무 몇 그루
+    put(1, 1, { t: 'flower' });
+    put(1, 5, { t: 'tree' });
+    put(2, 3, { t: 'flower' });
+    // 맨 아랫줄은 시냇물, 가운데는 나무 다리
+    for (i = 0; i < GRID_SIZE; i++) {
+      put(GRID_SIZE - 1, i, { t: i === BRIDGE_COL ? 'bridge' : 'water' });
+    }
+
     return {
-      tiles: [
-        { t: 'grass' }, { t: 'plot' },  { t: 'house', col: 0 }, { t: 'plot' },  { t: 'grass' },
-        { t: 'grass' }, { t: 'grass' }, { t: 'flower' },         { t: 'grass' }, { t: 'tree' },
-        { t: 'grass' }, { t: 'grass' }, { t: 'grass' },          { t: 'grass' }, { t: 'grass' },
-        { t: 'grass' }, { t: 'grass' }, { t: 'grass' },          { t: 'grass' }, { t: 'grass' },
-        { t: 'water' }, { t: 'water' }, { t: 'bridge' },         { t: 'water' }, { t: 'water' }
-      ],
+      tiles: tiles,
       gold: 60, berry: 3, xp: 0, lv: 1, potions: 0,
       quest: { idx: 0, base: 0 },
       stats: { harvest: 0, bread: 0, planted: 0, bluePlanted: 0, built: 0, potionsMade: 0, cleared: 0 },
@@ -87,22 +102,24 @@
     };
   }
 
-  /* 4×4(16칸) 시절에 저장된 마을을 5×5(25칸)로 넓혀요.
-     왼쪽 위 4×4를 그대로 옮기고, 맨 오른쪽 칸은 빈 풀밭,
-     시냇물·나무 다리는 새 맨 아랫줄로 옮겨 마을 아래를 흐르게 해요. */
-  function expandTiles(old) {
+  /* 4×4(16칸)·5×5(25칸) 시절에 저장된 마을을 7×7(49칸)로 넓혀요.
+     왼쪽 위(행 0~3, 열 0~4)의 건물·작물·꽃밭·나무는 그대로 옮기고,
+     새로 열린 오른쪽 두 열과 아래쪽 두 줄은 빈 풀밭으로 둬요.
+     시냇물·나무 다리는 새 맨 아랫줄(행 6)로 옮겨 마을 아래를 흐르게 해요. */
+  function migrateTiles(old, oldSize) {
     var out = [], i, r, c, t;
     for (i = 0; i < TILE_N; i++) out.push({ t: 'grass' });
-    for (r = 0; r < 4; r++) {
-      for (c = 0; c < 4; c++) {
-        t = old[r * 4 + c];
+    var rows = Math.min(4, oldSize), cols = Math.min(5, oldSize);
+    for (r = 0; r < rows; r++) {
+      for (c = 0; c < cols; c++) {
+        t = old[r * oldSize + c];
         if (!t || typeof t.t !== 'string') t = { t: 'grass' };
         if (t.t === 'water' || t.t === 'bridge') t = { t: 'grass' };
         out[r * GRID_SIZE + c] = t;
       }
     }
     for (c = 0; c < GRID_SIZE; c++) {
-      out[20 + c] = { t: c === 2 ? 'bridge' : 'water' };
+      out[(GRID_SIZE - 1) * GRID_SIZE + c] = { t: c === BRIDGE_COL ? 'bridge' : 'water' };
     }
     return out;
   }
@@ -113,7 +130,10 @@
       var t = JSON.parse(localStorage.getItem(STORE.tiles) || 'null');
       if (Array.isArray(t)) {
         if (t.length === TILE_N) d.tiles = t;
-        else if (t.length === 16) { d.tiles = expandTiles(t); migrated = true; }
+        else if (t.length === 16 || t.length === 25) {
+          d.tiles = migrateTiles(t, Math.round(Math.sqrt(t.length)));
+          migrated = true;
+        }
       }
       var r = JSON.parse(localStorage.getItem(STORE.res) || 'null');
       if (r && typeof r === 'object') {
@@ -246,6 +266,82 @@
       '<circle cx="0" cy="0" r="3.4" fill="#ffe07a"/></g>';
   }
 
+  /* 옥수수 · 바질 · 토마토 */
+  function cornEar(x, y, s, rot, ripe) {
+    var kern = '';
+    for (var r = 0; r < 5; r++) {
+      for (var c = 0; c < 3; c++) {
+        var kx = -3.6 + c * 3.6 + (r % 2 ? 0.9 : -0.9);
+        var ky = -8 + r * 3.6;
+        kern += '<circle cx="' + kx.toFixed(1) + '" cy="' + ky.toFixed(1) + '" r="1.5" fill="' +
+          (ripe ? '#ffe27a' : '#f0dc9a') + '"/>';
+      }
+    }
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ') scale(' + s + ')">' +
+      '<path d="M0 -13c6.6 0 9.6 5.6 9.6 13.6 0 6.2-4 12.4-9.6 12.4s-9.6-6.2-9.6-12.4C-9.6-7.4-6.6-13 0-13z" fill="' +
+      (ripe ? '#f5c02f' : '#dbc76e') + '" stroke="' + (ripe ? '#d99f18' : '#c3ae59') + '" stroke-width="1.2"/>' +
+      kern +
+      '<path d="M-9.4 2C-15 1-18-4.6-16.4-9.6c4.2 1.4 7.4 4.8 8.6 9.2z" fill="#6fae4e"/>' +
+      '<path d="M9.4 2C15 1 18-4.6 16.4-9.6c-4.2 1.4-7.4 4.8-8.6 9.2z" fill="#5f9f45"/>' +
+      '</g>';
+  }
+
+  function cornPlant(full) {
+    var out = '<path d="M50 86V30" stroke="#5f9b4a" stroke-width="3.8" stroke-linecap="round"/>' +
+      '<path d="M50 76c-11-1-18-6-20-14 11 0 18 5 20 12z" fill="#7dc25f"/>' +
+      '<path d="M50 76c11-1 18-6 20-14-11 0-18 5-20 12z" fill="#63ae4c"/>' +
+      '<path d="M50 58c-9-1-15-5-17-12 9 1 15 5 17 10z" fill="#8ed46a"/>' +
+      '<path d="M50 58c9-1 15-5 17-12-9 1-15 5-17 10z" fill="#74bb56"/>' +
+      '<path d="M50 42c-7-1-11-4-13-9 7 1 11 4 13 7z" fill="#8ed46a"/>' +
+      '<path d="M50 30c-1-5 .4-9 2.4-11M50 30c1.6-4.4 4-7 7-8M50 30c-2-4.6-4.6-7.4-7.6-8" stroke="#e3c878" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
+    out += full
+      ? cornEar(41, 63, 1.05, -10, true) + cornEar(60, 46, .92, 12, true)
+      : cornEar(43, 66, .82, -8, false) + cornEar(59, 50, .7, 10, false);
+    return out;
+  }
+
+  function basilLeaf(x, y, s, rot, dark) {
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + s + ')">' +
+      '<path d="M0 0C-1-8 3-14 10-14 11-6 7 0 0 0z" fill="' + (dark ? '#4f9e40' : '#66b74d') + '"/>' +
+      '<path d="M1.2-1.6 8.4-11.6" stroke="#a6dc84" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>' +
+      '</g>';
+  }
+
+  function basilPlant(full) {
+    var s = full ? 1 : .8;
+    var out = '<path d="M50 86V52" stroke="#5f9b4a" stroke-width="3.2" stroke-linecap="round"/>' +
+      basilLeaf(50, 78, .95 * s, -18, true) + basilLeaf(50, 78, .95 * s, 198, false) +
+      basilLeaf(50, 64, 1.05 * s, -158, false) + basilLeaf(50, 64, 1.05 * s, 22, true) +
+      basilLeaf(50, 52, .92 * s, -122, true) + basilLeaf(50, 52, .92 * s, 58, false) +
+      '<ellipse cx="46" cy="43" rx="6.4" ry="4.4" fill="#74c25a" transform="rotate(-20 46 43)"/>' +
+      '<ellipse cx="55" cy="41" rx="5.6" ry="4" fill="#5fae4c" transform="rotate(18 55 41)"/>';
+    if (full) {
+      out += '<path d="M50 38v-9" stroke="#6aa84f" stroke-width="2" stroke-linecap="round"/>' +
+        '<g fill="#fffdf2"><circle cx="47" cy="27" r="2.4"/><circle cx="53.4" cy="26" r="2.1"/><circle cx="50" cy="31" r="2.6"/></g>';
+    }
+    return out;
+  }
+
+  function tomatoFruit(x, y, s, ripe) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<circle cx="0" cy="0" r="6.6" fill="' + (ripe ? '#e4574c' : '#e8a95f') + '"/>' +
+      '<path d="M-3.6-2.4a4.2 4.2 0 0 1 2.6-3" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>' +
+      '<path d="M0-7.2-4.6-4.8 0-2.4 4.6-4.8z" fill="#5faa4a"/>' +
+      '</g>';
+  }
+
+  function tomatoPlant(full) {
+    var out = '<path d="M50 86V48" stroke="#5f9b4a" stroke-width="3.8" stroke-linecap="round"/>' +
+      '<path d="M50 74c-10-1-16-6-18-13 10 0 16 5 18 11z" fill="#7dc25f"/>' +
+      '<path d="M50 74c10-1 16-6 18-13-10 0-16 5-18 11z" fill="#63ae4c"/>' +
+      '<path d="M50 58c-8-1-12-5-14-10 8 1 12 4 14 8z" fill="#8ed46a"/>' +
+      '<path d="M50 46c0-6 3-10 8-12" stroke="#5f9b4a" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    out += full
+      ? tomatoFruit(38, 63, 1.1, true) + tomatoFruit(61, 55, 1.0, true) + tomatoFruit(50, 40, .92, true)
+      : tomatoFruit(39, 67, .8, false) + tomatoFruit(61, 59, .7, false);
+    return out;
+  }
+
   function artCrop(kind, st) {
     var soil = soilBed();
     var base = '<ellipse cx="50" cy="84" rx="24" ry="6" fill="#a8763f" opacity=".4"/>';
@@ -261,7 +357,10 @@
 
     var big = '';
     if (st === 1) {
-      big = '<path d="M50 84V44" stroke="#5f9b4a" stroke-width="4" stroke-linecap="round"/>' +
+      if (kind === 'corn') { big = cornPlant(false); }
+      else if (kind === 'basil') { big = basilPlant(false); }
+      else if (kind === 'tomato') { big = tomatoPlant(false); }
+      else big = '<path d="M50 84V44" stroke="#5f9b4a" stroke-width="4" stroke-linecap="round"/>' +
         '<path d="M50 68c-11-1-16-6-16-12 9-1 15 3 16 9z" fill="#7dc25f"/>' +
         '<path d="M50 68c11-1 16-6 16-12-9-1-15 3-16 9z" fill="#63ae4c"/>' +
         '<path d="M50 54c-7 0-10-3-10-7 5-1 9 1 10 4z" fill="#8ed46a"/>' +
@@ -279,6 +378,12 @@
         big += blueberries(30, 56, 1.05) + blueberries(50, 44, .9) + blueberries(52, 66, .95);
       } else if (kind === 'pumpkin') {
         big += pumpkin(34, 66, 1.15) + pumpkin(58, 60, .95);
+      } else if (kind === 'corn') {
+        big += cornPlant(true);
+      } else if (kind === 'basil') {
+        big += basilPlant(true);
+      } else if (kind === 'tomato') {
+        big += tomatoPlant(true);
       } else {
         big += '<path d="M50 60c-2-8 1-12 6-14" stroke="#5f9b4a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
           violet(52, 44, 1.05) + violet(34, 60, .85) + violet(66, 62, .8);
@@ -680,7 +785,7 @@
       } else if (t.t === 'bakery') {
         var n = bakeReady(t);
         if (b) {
-          if (n > 0) { b.className = 'badge on gold'; b.textContent = '빵 ' + n + '개'; }
+          if (n > 0) { b.className = 'badge on gold'; b.textContent = '빵 ' + n; }
           else {
             var w = Math.ceil((BAKE_MS - (now - (t.at || now))) / 1000);
             b.className = 'badge on';
@@ -710,16 +815,18 @@
 
   /* ─────────── 주민 ─────────── */
   var resList = [];
-  /* 주민이 걸어 다니는 범위: 마을 전체(하늘·들판·5×5 격자)의 % 좌표 */
+  /* 주민이 걸어 다니는 범위: 7×7 마을 땅(격자) 안쪽의 % 좌표.
+     fitGrid()가 격자 위치에 맞춰 이 범위를 다시 계산해요. */
+  var walk = { x0: 4, x1: 92, y0: 40, y1: 94 };
   function freeSpot(self) {
-    for (var k = 0; k < 10; k++) {
-      var nx = 5 + Math.random() * 84;
-      var ny = 31 + Math.random() * 57;
+    for (var k = 0; k < 12; k++) {
+      var nx = walk.x0 + Math.random() * (walk.x1 - walk.x0);
+      var ny = walk.y0 + Math.random() * (walk.y1 - walk.y0);
       var ok = true;
       for (var j = 0; j < resList.length; j++) {
         var o = resList[j];
         if (o === self || !o) continue;
-        if (Math.abs(o.x - nx) < 14 && Math.abs(o.y - ny) < 12) { ok = false; break; }
+        if (Math.abs(o.x - nx) < 11 && Math.abs(o.y - ny) < 9) { ok = false; break; }
       }
       if (ok) return { x: nx, y: ny };
     }
@@ -734,7 +841,11 @@
       d.className = 'res';
       d.innerHTML = '<div class="inner">' + residentSVG(HAT[i % HAT.length]) + '</div>';
       layer.appendChild(d);
-      var r = { el: d, x: 10 + Math.random() * 76, y: 46 + Math.random() * 40 };
+      var r = {
+        el: d,
+        x: walk.x0 + Math.random() * (walk.x1 - walk.x0),
+        y: walk.y0 + Math.random() * (walk.y1 - walk.y0) * 0.8
+      };
       var spot = freeSpot(r);
       if (spot) { r.x = spot.x; r.y = spot.y; }
       place(r);
@@ -790,12 +901,28 @@
   function fitGrid() {
     var v = $('village'), w = $('gridWrap');
     if (!v || !w) return;
-    var availW = v.clientWidth - 16;
-    var availH = v.clientHeight - 22;
+    var availW = v.clientWidth - 14;
+    var availH = v.clientHeight - 18;
     var size = Math.min(availW, availH, 430);
-    w.style.width = Math.max(240, size) + 'px';
+    // 아주 낮은 화면에서도 7×7 격자가 마을 영역을 넘지 않게 해요.
+    if (size < 120) size = Math.min(Math.max(80, size), availW, availH);
+    w.style.width = Math.round(size) + 'px';
     var gh = w.getBoundingClientRect().height;
     v.style.setProperty('--gridH', Math.round(gh) + 'px');
+
+    // 주민이 걷는 범위를 7×7 격자(마을 땅) 안쪽으로 맞춰요. 시냇물 줄에는 들어가지 않아요.
+    var vr = v.getBoundingClientRect(), gr = w.getBoundingClientRect();
+    if (vr.height > 0 && vr.width > 0) {
+      var x0 = (gr.left - vr.left) / vr.width * 100;
+      var x1 = (gr.right - vr.left) / vr.width * 100;
+      var y0 = (gr.top - vr.top) / vr.height * 100;
+      var y1 = (gr.bottom - vr.top) / vr.height * 100;
+      var rowPct = (gr.height / GRID_SIZE) / vr.height * 100;
+      walk.x0 = Math.max(2, x0 + 1.5);
+      walk.x1 = Math.min(98, x1 - 1.5);
+      walk.y0 = Math.max(2, y0 + 1.5);
+      walk.y1 = Math.max(walk.y0 + 6, y1 - rowPct - 1.5);
+    }
   }
 
   /* ─────────── 시트 ─────────── */
@@ -808,6 +935,15 @@
   }
   function price(def) {
     return def.gold + '💰' + (def.berry ? ' ' + def.berry + '🫐' : '');
+  }
+  /* 2열 카드: 목록이 길어도 손가락으로 콕 누르기 편하게 */
+  function card(o) {
+    return '<button type="button" class="pick-card" data-act="' + (o.act || '') + '" data-i="' + (o.i == null ? '' : o.i) + '"' + (o.disabled ? ' disabled' : '') + '>' +
+      '<span class="pick-ico">' + o.ico + '</span>' +
+      '<span class="pick-name">' + o.title + '</span>' +
+      '<span class="pick-meta">' + (o.desc || '') + '</span>' +
+      '<span class="pick-go' + (o.hot ? ' hot' : '') + (o.tired ? ' tired' : '') + '">' + (o.go || '') + '</span>' +
+      '</button>';
   }
   function affordable(def) {
     return S.gold >= def.gold && S.berry >= (def.berry || 0);
@@ -831,6 +967,19 @@
     $('backdrop').hidden = true;
   }
 
+  /* 목록이 더 있다는 걸 알려 주는 안내: 끝까지 내리면 사라져요 */
+  function wirePickScroll() {
+    var s = document.querySelector('.pick-scroll');
+    var h = $('pickHint');
+    if (!s || !h) return;
+    var upd = function () {
+      var atEnd = s.scrollTop + s.clientHeight >= s.scrollHeight - 6;
+      h.classList.toggle('done', atEnd);
+    };
+    upd();
+    s.addEventListener('scroll', upd, { passive: true });
+  }
+
   function openBuildSheet(i) {
     var body;
     if (i == null) {
@@ -838,35 +987,43 @@
     } else {
       body = '';
     }
+    body += '<div class="pick-scroll"><div class="pick-grid">';
     for (var k = 0; k < BUILD_ORDER.length; k++) {
       var key = BUILD_ORDER[k], def = BUILDS[key];
       var ok = affordable(def);
-      body += row({
+      body += card({
         ico: def.emoji, title: def.name,
-        desc: def.note + ' · ' + price(def),
-        go: ok ? '짓기' : lackOf(def),
+        desc: def.note,
+        go: ok ? price(def) : lackOf(def),
         act: 'build:' + key, i: i,
         disabled: !ok, hot: ok
       });
     }
+    body += '</div></div>';
+    body += '<div class="pick-hint" id="pickHint">↕ 아래로 스크롤하면 더 있어요</div>';
     openSheet('🏗️', '무엇을 지을까요?', '마을을 조금씩 채워 보세요', body);
+    wirePickScroll();
   }
 
   function openPlantSheet(i) {
     var body = '<div class="note">다 자라면 <b>반짝이며 톡!</b> 눌러 수확해요. 심은 시각이 저장되어 앱을 껐다 켜도 그대로 자라요.</div>';
-    var order = ['straw', 'blue', 'pumpkin', 'violet'];
+    body += '<div class="pick-scroll"><div class="pick-grid">';
+    var order = ['straw', 'basil', 'blue', 'corn', 'pumpkin', 'tomato', 'violet'];
     for (var k = 0; k < order.length; k++) {
       var key = order[k], c = CROPS[key];
       var ok = S.gold >= c.cost;
-      body += row({
+      body += card({
         ico: c.emoji, title: c.name,
-        desc: (c.ms / 1000) + '초 · ' + c.cost + '💰 → ' + c.gold + '💰' + (c.berry ? ' ' + c.berry + '🫐' : '') + ' · +' + c.xp + 'xp',
+        desc: (c.ms / 1000) + '초 · ' + c.cost + '💰 → ' + c.gold + '💰' + (c.berry ? ' ' + c.berry + '🫐' : ''),
         go: ok ? '심기' : '골드 부족',
         act: 'plant:' + key, i: i,
         disabled: !ok, hot: ok
       });
     }
+    body += '</div></div>';
+    body += '<div class="pick-hint" id="pickHint">↕ 아래로 스크롤하면 더 있어요</div>';
     openSheet('🌱', '밭에 무엇을 심을까요?', '작물마다 자라는 시간이 달라요', body);
+    wirePickScroll();
   }
 
   function openGrowingSheet(i) {
@@ -1365,7 +1522,7 @@
   function boot() {
     S = load();
 
-    // 4×4 저장값을 5×5로 넓힌 경우: 새 마을을 바로 저장해 둬요.
+    // 4×4·5×5 저장값을 7×7로 넓힌 경우: 새 마을을 바로 저장해 둬요.
     var widened = migrated;
     if (widened) { save(); migrated = false; }
 
@@ -1374,9 +1531,9 @@
 
     bind();
     renderAll();
+    fitGrid();
     syncResidents();
     startLoops();
-    fitGrid();
     setTimeout(fitGrid, 60);
     addButterflies();
 
@@ -1386,7 +1543,7 @@
 
     // 다시 왔을 때: 그동안 익은 것 안내
     setTimeout(function () {
-      if (widened) { toast('🌱 마을이 넓어졌어요! 5×5 25칸이 됐어요'); return; }
+      if (widened) { toast('🌱 마을이 넓어졌어요! 7×7 49칸이 됐어요'); return; }
       if (!lastSeen) { toast('🍄 쩡쩡빌리지에 오신 걸 환영해요!'); return; }
       var gap = Date.now() - lastSeen;
       if (gap < 60000) return;
