@@ -22,6 +22,27 @@
           "text": "'AX 건조 공정표' 10단계 미션 → 팀별 AX 과제 1건 도출(시운전·진수식)"
         }
       ]
+    },
+    {
+      "id": "hanadul-shipping-ax",
+      "title": "하나둘해운 임직원 AX(AI 전환) 실무 과정",
+      "tag": "가상 기업 실습",
+      "duration": "2일 15시간 (실습 70%)",
+      "summary": "하나둘해운 임직원 40명(운항·영업·물류·지원 혼합)이 ChatGPT로 문서·데이터·맞춤형 GPT까지 실습하고 부서별 AX 과제를 도출하는 과정",
+      "highlights": [
+        {
+          "label": "기본기·문서",
+          "text": "보안·비식별 수칙, 5요소 프롬프트, 영문 메일·선적서류(S/R·B/L) 대조"
+        },
+        {
+          "label": "데이터·GPT",
+          "text": "운항 지연 데이터 분석, 딥리서치 출처 검증, 맞춤형 GPT 설계·제작"
+        },
+        {
+          "label": "조별 AX 과제",
+          "text": "As-Is/To-Be 업무 재설계 → 부서별 AX 프로젝트 발표·30일 실행 계획"
+        }
+      ]
     }
   ],
   "_howto": "courses 배열에 {id, tag, duration, title, summary, highlights:[{label,text}]} 를 넣으면 '강의콘텐츠 → AX 관련' 탭에 카드가 바로 표시됩니다. 모듈을 길게 보고 싶을 때만 moduleList:[{no,title,goal,practice,output}] 를 추가하면 접었다 펼치는 목록이 함께 나옵니다. courses가 비어 있으면 준비 중 안내 카드가 보입니다."
