@@ -1,0 +1,6 @@
+{
+  "updated": "2026-12-13",
+  "note": "AI 윤리 강의 콘텐츠가 곧 업데이트됩니다.",
+  "courses": [],
+  "_howto": "courses 배열에 {id, tag, duration, title, summary, highlights:[{label,text}]} 를 넣으면 '강의콘텐츠 → AI 윤리' 탭에 카드가 바로 표시됩니다(AX 탭과 같은 형식). moduleList:[{no,title,goal,practice,output}] 를 추가하면 접었다 펼치는 과정 구성이 함께 나옵니다. courses가 비어 있으면 note 문구가 준비 중 안내 카드로 보입니다."
+}

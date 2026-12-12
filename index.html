@@ -573,15 +573,15 @@
   .xbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
   .sheet__body{overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;display:grid;gap:16px}
 
-  /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련) ── */
+  /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련 ↔ AI 윤리) ── */
   .ctabs{
-    display:flex;gap:5px;padding:4px;border-radius:14px;
+    display:flex;gap:4px;padding:4px;border-radius:14px;
     background:#F1EBFB;border:1px solid var(--line);
   }
   .ctab{
-    flex:1 1 0;min-width:0;padding:9px 6px;border:0;border-radius:11px;background:none;cursor:pointer;
-    font-family:inherit;font-size:12.2px;font-weight:800;letter-spacing:-.03em;color:#6B5C8C;
-    display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    flex:1 1 0;min-width:0;padding:9px 4px;border:0;border-radius:11px;background:none;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.035em;color:#6B5C8C;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
     transition:background .16s ease,color .16s ease,box-shadow .16s ease;
   }
   .ctab[aria-selected="true"]{
@@ -590,7 +590,9 @@
   }
   .ctab:active{transform:scale(.985)}
   .ctab:focus-visible{outline:2px solid rgba(108,75,232,.45);outline-offset:2px}
-  @media (max-width:359px){.ctab{font-size:11.2px;padding:8px 4px;gap:4px}}
+  /* 세 탭이 작은 폰에서도 한 줄에 잘리지 않게 (390·360·320px 기준) */
+  @media (max-width:420px){.ctabs{gap:3px}.ctab{font-size:11.2px;padding:8px 3px;gap:3px;letter-spacing:-.045em}}
+  @media (max-width:359px){.ctab{font-size:10.6px;padding:8px 2px;gap:2.5px;letter-spacing:-.05em}}
 
   .cpanel{display:grid;gap:16px}
   .cpanel[hidden]{display:none}
@@ -606,6 +608,9 @@
   .axsoon__title{font-size:13.4px;font-weight:800;letter-spacing:-.025em;line-height:1.5;margin-top:10px;color:var(--ink)}
   .axsoon__desc{font-size:11.6px;color:var(--ink-soft);line-height:1.68;margin-top:7px;letter-spacing:-.01em}
   .axsoon__topics{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:13px}
+  /* AI 윤리 탭의 준비 중 카드는 진보라 톤(보라)으로 구분 */
+  .ethicssoon{border-color:rgba(108,75,232,.34);background:radial-gradient(125% 125% at 50% -10%, #F3EEFF 0%, #FCFBFF 55%, #F7F2FF 100%)}
+  .ethicssoon .axtopic{border-color:rgba(108,75,232,.26);color:#5B3FA8}
   .axtopic{
     font-size:10.7px;font-weight:700;letter-spacing:-.01em;padding:5px 10px;border-radius:999px;
     background:#fff;border:1px solid rgba(217,119,6,.26);color:#8A5A12;
@@ -1303,7 +1308,7 @@
       <span class="sheet__ico" style="--c:#D97706"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
       <div class="sheet__titles">
         <h2 id="contentTitle">강의콘텐츠</h2>
-        <p>강의안·에니어그램 아이디어 · 가상회사 AX 과정</p>
+        <p>강의안·에니어그램 아이디어 · AX 과정 · AI 윤리</p>
       </div>
       <button class="xbtn" data-close aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </header>
@@ -1311,6 +1316,7 @@
       <div class="ctabs" role="tablist" aria-label="강의콘텐츠 보기">
         <button class="ctab" type="button" role="tab" id="ctabIdeas" data-ctab="ideas" aria-controls="cpanelIdeas" aria-selected="true">📝 강의 아이디어</button>
         <button class="ctab" type="button" role="tab" id="ctabAx" data-ctab="ax" aria-controls="cpanelAx" aria-selected="false">🏢 AX 관련</button>
+        <button class="ctab" type="button" role="tab" id="ctabEthics" data-ctab="ethics" aria-controls="cpanelEthics" aria-selected="false">⚖️ AI 윤리</button>
       </div>
 
       <div class="cpanel" id="cpanelIdeas" role="tabpanel" aria-labelledby="ctabIdeas">
@@ -1328,6 +1334,11 @@
       <div class="cpanel" id="cpanelAx" role="tabpanel" aria-labelledby="ctabAx" hidden>
         <div class="axlist" id="axList"></div>
         <p class="axnote" id="axUpdated"></p>
+      </div>
+
+      <div class="cpanel" id="cpanelEthics" role="tabpanel" aria-labelledby="ctabEthics" hidden>
+        <div class="axlist" id="ethicsList"></div>
+        <p class="axnote" id="ethicsUpdated"></p>
       </div>
     </div>
   </div>
@@ -1666,14 +1677,16 @@
   var AX = null, axLoaded = false, axError = false, ctab = "ideas";
 
   function setContentTab(name){
-    ctab = (name === "ax") ? "ax" : "ideas";
+    ctab = (name === "ax" || name === "ethics") ? name : "ideas";
     $$(".ctab").forEach(function(b){
       b.setAttribute("aria-selected", b.getAttribute("data-ctab") === ctab ? "true" : "false");
     });
-    var pi = $("#cpanelIdeas"), pa = $("#cpanelAx");
+    var pi = $("#cpanelIdeas"), pa = $("#cpanelAx"), pe = $("#cpanelEthics");
     if(pi) pi.hidden = (ctab !== "ideas");
     if(pa) pa.hidden = (ctab !== "ax");
+    if(pe) pe.hidden = (ctab !== "ethics");
     if(ctab === "ax"){ renderAx(); loadAx(); }
+    if(ctab === "ethics"){ renderEthics(); loadEthics(); }
   }
 
   /* 과정 카드: 제목·배지·한 줄 요약·핵심 구성 3줄까지만 (모바일 스크롤 부담 없이) */
@@ -1765,6 +1778,66 @@
     }).catch(function(){
       AX = null; axError = true; axLoaded = false;
       renderAx();
+    });
+  }
+
+  /* ── AI 윤리 탭 (data/ethics-courses.json · AX 탭과 같은 카드 구조) ── */
+  var ETHICS_URL = "data/ethics-courses.json?v=20261213a";
+  var ETHICS_DEFAULT = {
+    updated: "",
+    note: "AI 윤리 강의 콘텐츠가 곧 업데이트됩니다.",
+    courses: []
+  };
+  var ETH = null, ethLoaded = false, ethError = false;
+
+  function renderEthics(){
+    var box = $("#ethicsList");
+    if(!box) return;
+    var upd = $("#ethicsUpdated");
+    if(!ETH){
+      box.innerHTML = ethError
+        ? '<div class="axsoon">' +
+            '<div class="axsoon__ico" aria-hidden="true">📡</div>' +
+            '<h3 class="axsoon__title">강의 목록을 불러오지 못했습니다</h3>' +
+            '<p class="axsoon__desc">잠시 뒤 다시 열어 주세요.</p>' +
+            '<button class="axretry" type="button" data-act="eth-retry">다시 불러오기</button>' +
+          '</div>'
+        : '<div class="axsoon"><div class="axsoon__ico" aria-hidden="true">⚖️</div>' +
+            '<h3 class="axsoon__title">강의 목록을 불러오는 중입니다…</h3></div>';
+      if(upd) upd.textContent = "";
+      return;
+    }
+    var data = ETH, courses = Array.isArray(data.courses) ? data.courses : [];
+    if(courses.length){
+      box.innerHTML = courses.map(courseCard).join('');
+    } else {
+      box.innerHTML = '<div class="axsoon ethicssoon">' +
+        '<div class="axsoon__ico" aria-hidden="true">⚖️</div>' +
+        '<h3 class="axsoon__title">' + esc(data.note || ETHICS_DEFAULT.note) + '</h3>' +
+        '<p class="axsoon__desc">AI를 쓰는 사람과 조직이 지켜야 할 윤리를<br>강의 현장에 바로 쓸 수 있게 정리해 둡니다.</p>' +
+        '<div class="axsoon__topics">' +
+          '<span class="axtopic">⚖️ AI 윤리 원칙</span>' +
+          '<span class="axtopic">🔍 저작권·환각</span>' +
+          '<span class="axtopic">🛡️ 개인정보·보안</span>' +
+          '<span class="axtopic">🎓 교육 현장 활용</span>' +
+        '</div></div>';
+    }
+    if(upd) upd.textContent = (data.updated && courses.length) ? "업데이트 " + data.updated : "";
+  }
+
+  function loadEthics(){
+    if(ethLoaded) return;
+    ethLoaded = true;
+    fetch(ETHICS_URL, { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      ETH = (j && typeof j === "object" && !Array.isArray(j)) ? j : ETHICS_DEFAULT;
+      ethError = false;
+      renderEthics();
+    }).catch(function(){
+      ETH = null; ethError = true; ethLoaded = false;
+      renderEthics();
     });
   }
 
@@ -2442,6 +2515,8 @@
       save("research", D.research); renderResearch(); toast("노트를 지웠습니다");
     } else if(act === "ax-retry"){
       axError = false; axLoaded = false; AX = null; renderAx(); loadAx();
+    } else if(act === "eth-retry"){
+      ethError = false; ethLoaded = false; ETH = null; renderEthics(); loadEthics();
     } else if(act === "ax-expand"){
       var open = btn.getAttribute("aria-pressed") !== "true";
       btn.setAttribute("aria-pressed", open ? "true" : "false");
@@ -2756,13 +2831,14 @@
     var sheet = (q.sheet || "").toLowerCase();
     var tab = (q.tab || "").toLowerCase();
     if(!sheet){
-      if(hash === "ax" || hash === "content-ax" || hash === "content" || hash === "content-ideas") sheet = "content";
+      if(hash === "ax" || hash === "content-ax" || hash === "ethics" || hash === "content-ethics" || hash === "content" || hash === "content-ideas") sheet = "content";
       else if(/^[a-z-]+$/.test(hash) && document.querySelector('[data-sheet="' + hash + '"]')) sheet = hash;
     }
     if(!tab && (hash === "ax" || hash === "content-ax")) tab = "ax";
+    if(!tab && (hash === "ethics" || hash === "content-ethics")) tab = "ethics";
     if(!tab && (hash === "content" || hash === "content-ideas" || hash === "ideas")) tab = "ideas";
     if(!sheet || !document.querySelector('[data-sheet="' + sheet + '"]')) return;
-    if(sheet === "content" && (tab === "ax" || tab === "ideas")) setContentTab(tab);
+    if(sheet === "content" && (tab === "ax" || tab === "ethics" || tab === "ideas")) setContentTab(tab);
     setTimeout(function(){ openSheet(sheet); }, 60);
   })();
 
