@@ -1,6 +1,6 @@
-/* 진보라 오피스 서비스 워커 (캐시 v15)
+/* 진보라 오피스 서비스 워커 (캐시 v16)
    - 설치형 앱(PWA) 요건: fetch 리스너를 가진 서비스 워커
-   - 원칙: 화면(HTML)과 미니게임(/games/), 하위 프로젝트(/korea-news/, /profile/)는
+   - 원칙: 화면(HTML)과 미니게임(/games/), 하위 프로젝트(/korea-news/, /profile/), 데이터(/data/)는
      fetch(req, {cache:'no-store'})로 네트워크에서 항상 최신을 받는다.
      → GitHub Pages의 cache-control: max-age=600(10분) HTTP 캐시에 옛 화면이 갇히지 않습니다.
      → 네트워크가 실패했을 때만 캐시로 폴백합니다.
@@ -8,9 +8,9 @@
    - 다른 출처(Open-Meteo 날씨 API, 폰트 CDN, 뉴스 링크)는 건드리지 않고 그대로 통과
    - 앱 업그레이드: 페이지에서 {type:'SKIP_WAITING'} 또는 {type:'FORCE_UPDATE'} 메시지를 보내면
      기다리던 새 워커가 바로 활성화되고(필요하면 캐시도 비움) 앱이 스스로 새로고침됩니다. */
-const CACHE = 'jinvora-office-v15';
-/* 항상 네트워크에서 최신을 받아야 하는 경로 (미니게임·하위 프로젝트) */
-const FRESH = /^\/(games|korea-news|profile)(\/|$)/;
+const CACHE = 'jinvora-office-v16';
+/* 항상 네트워크에서 최신을 받아야 하는 경로 (미니게임·하위 프로젝트·데이터) */
+const FRESH = /^\/(games|korea-news|profile|data)(\/|$)/;
 const CORE = [
   '/',
   '/manifest.webmanifest',

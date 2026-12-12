@@ -1,0 +1,6 @@
+{
+  "updated": "2026-12-13",
+  "note": "가상회사 관련 AX 강의 콘텐츠가 곧 업데이트됩니다.",
+  "courses": [],
+  "_howto": "courses 배열에 {title, summary, tag, duration, level, link, eyebrow} 항목을 넣으면 오피스 '강의콘텐츠 → AX 관련' 탭에 카드로 바로 표시됩니다. courses가 비어 있으면 안내 카드가 보입니다."
+}

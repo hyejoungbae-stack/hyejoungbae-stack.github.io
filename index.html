@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>배혜정 님의 오피스 · 진보라</title>
-<meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 오늘 뉴스, 메모·일정, 콘텐츠, AI 리서치, 날씨, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
+<meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 오늘 뉴스, 메모·일정, 강의콘텐츠, AI 리서치, 날씨, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
 <meta name="author" content="배혜정">
 <meta name="theme-color" content="#F8F3E9">
 <link rel="canonical" href="https://hyejoungbae-stack.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="배혜정 님의 오피스">
 <meta property="og:title" content="배혜정 님의 오피스 · 진보라가 지키는 일곱 개의 방">
-<meta property="og:description" content="강사 프로필, 오늘 뉴스, 메모·일정, 콘텐츠, AI 리서치, 날씨, 비서실 그리고 미니게임 4종 — 한 화면에 모은 나의 오피스.">
+<meta property="og:description" content="강사 프로필, 오늘 뉴스, 메모·일정, 강의콘텐츠, AI 리서치, 날씨, 비서실 그리고 미니게임 4종 — 한 화면에 모은 나의 오피스.">
 <meta property="og:url" content="https://hyejoungbae-stack.github.io/">
-<meta property="og:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261208b">
+<meta property="og:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261213">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="동글동글한 보라색 하트 모양 비서 진보라가 앉아 있는 3D 오피스 방 — 날씨·강사 프로필·오늘 뉴스·콘텐츠·메모·일정·AI 리서치·비서실 일곱 개의 방과 늘 지키고 있다는 상태 배지">
+<meta property="og:image:alt" content="동글동글한 보라색 하트 모양 비서 진보라가 앉아 있는 3D 오피스 방 — 날씨·강사 프로필·오늘 뉴스·강의콘텐츠·메모·일정·AI 리서치·비서실 일곱 개의 방과 늘 지키고 있다는 상태 배지">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="배혜정 님의 오피스">
 <meta name="twitter:description" content="진보라가 지키는 일곱 개의 방">
-<meta name="twitter:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261208b">
+<meta name="twitter:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261213">
 <link rel="manifest" href="/manifest.webmanifest?v=20261208">
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=20261208">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261208">
@@ -572,6 +572,62 @@
   .xbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
   .sheet__body{overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;display:grid;gap:16px}
 
+  /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련) ── */
+  .ctabs{
+    display:flex;gap:5px;padding:4px;border-radius:14px;
+    background:#F1EBFB;border:1px solid var(--line);
+  }
+  .ctab{
+    flex:1 1 0;min-width:0;padding:9px 6px;border:0;border-radius:11px;background:none;cursor:pointer;
+    font-family:inherit;font-size:12.2px;font-weight:800;letter-spacing:-.03em;color:#6B5C8C;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+  }
+  .ctab[aria-selected="true"]{
+    background:#fff;color:var(--purple-deep);
+    box-shadow:0 7px 16px -12px rgba(76,47,184,.95), inset 0 1px 0 #fff;
+  }
+  .ctab:active{transform:scale(.985)}
+  .ctab:focus-visible{outline:2px solid rgba(108,75,232,.45);outline-offset:2px}
+  @media (max-width:359px){.ctab{font-size:11.2px;padding:8px 4px;gap:4px}}
+
+  .cpanel{display:grid;gap:16px}
+  .cpanel[hidden]{display:none}
+  .axlist{display:grid;gap:9px}
+  /* 아직 콘텐츠가 없을 때의 안내 카드 */
+  .axsoon{
+    border-radius:18px;padding:22px 16px 19px;text-align:center;
+    background:radial-gradient(125% 125% at 50% -10%, #FFF4E2 0%, #FFFCF7 55%, #F6F1FF 100%);
+    border:1px dashed rgba(217,119,6,.38);
+    box-shadow:0 10px 26px -26px rgba(122,74,10,.9);
+  }
+  .axsoon__ico{font-size:26px;line-height:1}
+  .axsoon__title{font-size:13.4px;font-weight:800;letter-spacing:-.025em;line-height:1.5;margin-top:10px;color:var(--ink)}
+  .axsoon__desc{font-size:11.6px;color:var(--ink-soft);line-height:1.68;margin-top:7px;letter-spacing:-.01em}
+  .axsoon__topics{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:13px}
+  .axtopic{
+    font-size:10.7px;font-weight:700;letter-spacing:-.01em;padding:5px 10px;border-radius:999px;
+    background:#fff;border:1px solid rgba(217,119,6,.26);color:#8A5A12;
+    box-shadow:0 4px 10px -10px rgba(122,74,10,.9);
+  }
+  /* 콘텐츠가 올라온 뒤의 카드 */
+  .axcard{
+    display:grid;gap:7px;padding:14px 14px 13px;border-radius:15px;
+    background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px -20px rgba(40,20,90,.95);
+  }
+  .axcard__eyebrow{font-size:9.6px;font-weight:800;letter-spacing:.07em;color:#B45309}
+  .axcard__title{font-size:13.2px;font-weight:800;letter-spacing:-.02em;line-height:1.45;word-break:break-word;color:var(--ink)}
+  .axcard__desc{font-size:11.7px;color:var(--ink-soft);line-height:1.65;letter-spacing:-.01em;word-break:break-word;white-space:pre-wrap}
+  .axcard__meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:1px}
+  .axtag{font-size:10px;font-weight:700;letter-spacing:-.01em;border-radius:999px;padding:3px 8px;background:#FDF1E3;color:#9A5B14}
+  .axlink{
+    font-size:11.4px;font-weight:700;color:var(--purple-deep);text-decoration:none;margin-top:1px;
+    display:inline-block;word-break:break-all;
+  }
+  .axlink:hover{text-decoration:underline}
+  .axnote{font-size:10.4px;color:var(--muted);text-align:center;line-height:1.6;letter-spacing:-.01em}
+  .axnote:empty{display:none}
+
   .block{display:grid;gap:9px}
   .block__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .block__head h3{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.01em;display:flex;align-items:center;gap:6px}
@@ -887,7 +943,7 @@
 
           <button class="hs" data-room="content" style="--x:16%;--y:77%;--c:#D97706">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
-            <span class="hs__pill">콘텐츠</span>
+            <span class="hs__pill">강의콘텐츠</span>
             <span class="sr-only">— 화면 아래, 강의 콘텐츠 노트 열기</span>
           </button>
 
@@ -938,7 +994,7 @@
             </button>
             <button class="sc" data-room="content" style="--c:#D97706">
               <span class="sc__ico"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
-              <span class="sc__txt">콘텐츠<span class="sc__sub">강의·에니어그램</span></span>
+              <span class="sc__txt">강의콘텐츠<span class="sc__sub">강의·에니어그램</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
             <button class="sc" data-room="research" style="--c:#2563EB">
@@ -1197,27 +1253,39 @@
   </div>
 </section>
 
-<!-- ══ 콘텐츠 ═════════════════════════════════ -->
+<!-- ══ 강의콘텐츠 ═════════════════════════════ -->
 <section class="sheet" data-sheet="content" aria-hidden="true">
   <div class="sheet__backdrop" data-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="contentTitle">
     <header class="sheet__head">
       <span class="sheet__ico" style="--c:#D97706"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
       <div class="sheet__titles">
-        <h2 id="contentTitle">콘텐츠</h2>
+        <h2 id="contentTitle">강의콘텐츠</h2>
         <p>강의안 · 에니어그램 · 9개의 별 원정대 아이디어</p>
       </div>
       <button class="xbtn" data-close aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </header>
     <div class="sheet__body">
-      <form class="addbar" data-form="content" autocomplete="off" novalidate>
-        <input name="title" type="text" maxlength="120" placeholder="콘텐츠 아이디어 제목" aria-label="콘텐츠 제목">
-        <input name="note" type="text" maxlength="300" placeholder="메모(선택)" aria-label="콘텐츠 메모">
-        <button class="btn-add" type="submit">추가</button>
-      </form>
-      <div class="block">
-        <div class="block__head"><h3>아이디어 <span class="count" id="contentCount">0</span></h3></div>
-        <ul class="list" id="contentList"></ul>
+      <div class="ctabs" role="tablist" aria-label="강의콘텐츠 보기">
+        <button class="ctab" type="button" role="tab" id="ctabIdeas" data-ctab="ideas" aria-controls="cpanelIdeas" aria-selected="true">📝 강의 아이디어</button>
+        <button class="ctab" type="button" role="tab" id="ctabAx" data-ctab="ax" aria-controls="cpanelAx" aria-selected="false">🏢 AX 관련</button>
+      </div>
+
+      <div class="cpanel" id="cpanelIdeas" role="tabpanel" aria-labelledby="ctabIdeas">
+        <form class="addbar" data-form="content" autocomplete="off" novalidate>
+          <input name="title" type="text" maxlength="120" placeholder="강의 아이디어 제목" aria-label="강의 콘텐츠 제목">
+          <input name="note" type="text" maxlength="300" placeholder="메모(선택)" aria-label="강의 콘텐츠 메모">
+          <button class="btn-add" type="submit">추가</button>
+        </form>
+        <div class="block">
+          <div class="block__head"><h3>아이디어 <span class="count" id="contentCount">0</span></h3></div>
+          <ul class="list" id="contentList"></ul>
+        </div>
+      </div>
+
+      <div class="cpanel" id="cpanelAx" role="tabpanel" aria-labelledby="ctabAx" hidden>
+        <div class="axlist" id="axList"></div>
+        <p class="axnote" id="axUpdated"></p>
       </div>
     </div>
   </div>
@@ -1546,7 +1614,75 @@
     }).join("");
   }
 
-  /* ── research ────────────────────────────── */
+  /* ── 강의콘텐츠 탭 + AX 관련(정적 JSON) ────── */
+  var AX_URL = "data/ax-courses.json?v=20261213";
+  var AX_DEFAULT = {
+    updated: "",
+    note: "가상회사 관련 AX 강의 콘텐츠가 곧 업데이트됩니다.",
+    courses: []
+  };
+  var AX = null, axLoaded = false, ctab = "ideas";
+
+  function setContentTab(name){
+    ctab = (name === "ax") ? "ax" : "ideas";
+    $$(".ctab").forEach(function(b){
+      b.setAttribute("aria-selected", b.getAttribute("data-ctab") === ctab ? "true" : "false");
+    });
+    var pi = $("#cpanelIdeas"), pa = $("#cpanelAx");
+    if(pi) pi.hidden = (ctab !== "ideas");
+    if(pa) pa.hidden = (ctab !== "ax");
+    if(ctab === "ax"){ renderAx(); loadAx(); }
+  }
+
+  function renderAx(){
+    var box = $("#axList");
+    if(!box) return;
+    var data = AX || AX_DEFAULT;
+    var courses = Array.isArray(data.courses) ? data.courses : [];
+    if(courses.length){
+      box.innerHTML = courses.map(function(c){
+        var tags = [c.tag, c.duration, c.level].filter(function(t){ return t; });
+        return '<article class="axcard">' +
+          '<div class="axcard__eyebrow">' + esc(c.eyebrow || "가상회사 AX") + '</div>' +
+          '<h3 class="axcard__title">' + esc(c.title || "제목 없는 강의") + '</h3>' +
+          (c.summary ? '<p class="axcard__desc">' + esc(c.summary) + '</p>' : '') +
+          (tags.length ? '<div class="axcard__meta">' + tags.map(function(t){ return '<span class="axtag">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+          (c.link && /^https?:\/\//i.test(c.link) ? '<a class="axlink" href="' + esc(c.link) + '" target="_blank" rel="noopener" data-extlink>자료 보기 ›</a>' : '') +
+          '</article>';
+      }).join('');
+    } else {
+      box.innerHTML = '<div class="axsoon">' +
+        '<div class="axsoon__ico" aria-hidden="true">🏢</div>' +
+        '<h3 class="axsoon__title">' + esc(data.note || AX_DEFAULT.note) + '</h3>' +
+        '<p class="axsoon__desc">가상회사를 무대로 한 AX 강의를 이 자리에 모읍니다.<br>준비 중인 주제를 먼저 보여 드릴게요.</p>' +
+        '<div class="axsoon__topics">' +
+          '<span class="axtopic">🏭 가상회사 실습</span>' +
+          '<span class="axtopic">🔁 AX 워크플로우</span>' +
+          '<span class="axtopic">🤖 업무 자동화</span>' +
+          '<span class="axtopic">📊 데이터·문서 정리</span>' +
+        '</div></div>';
+    }
+    var upd = $("#axUpdated");
+    if(upd) upd.textContent = (data.updated && courses.length) ? "업데이트 " + data.updated : "";
+  }
+
+  /* data/ax-courses.json 이 있으면 읽고, 없거나 실패하면 내장 기본값(안내 카드)로 */
+  function loadAx(){
+    if(axLoaded) return;
+    axLoaded = true;
+    fetch(AX_URL, { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      AX = (j && typeof j === "object" && !Array.isArray(j)) ? j : AX_DEFAULT;
+      renderAx();
+    }).catch(function(){
+      AX = AX_DEFAULT;
+      renderAx();
+    });
+  }
+
+  /* ── research ── */
   function renderResearch(){
     var list = $("#researchList"), n = D.research.length;
     $("#researchCount").textContent = n;
@@ -1584,12 +1720,14 @@
     var el = document.querySelector('[data-sheet="' + name + '"]');
     if(!el) return;
     if(name === "weather") loadWeather();
+    if(name === "content") setContentTab(ctab);
     lastFocus = document.activeElement;
     el.setAttribute("open","");
     el.setAttribute("aria-hidden","false");
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function(){ el.classList.add("is-in"); });
-    var focusTarget = el.querySelector(".addbar input") || el.querySelector(".xbtn");
+    var focusTarget = el.querySelector(".xbtn"), inputs = el.querySelectorAll(".addbar input");
+    for(var i=0;i<inputs.length;i++){ if(inputs[i].offsetParent !== null){ focusTarget = inputs[i]; break; } }
     setTimeout(function(){ if(focusTarget && name !== "weather") try{ focusTarget.focus({preventScroll:true}); }catch(e){} }, 220);
   }
   function closeSheet(el){
@@ -2161,6 +2299,9 @@
     var trigger = t.closest("[data-room]");
     if(trigger){ e.preventDefault(); go(trigger.getAttribute("data-room")); return; }
 
+    var tabBtn = t.closest("[data-ctab]");
+    if(tabBtn){ setContentTab(tabBtn.getAttribute("data-ctab")); return; }
+
     var sd = t.closest("[data-setdate]");
     if(sd){ applyQuickDate(sd); return; }
 
@@ -2245,7 +2386,7 @@
         D.content.unshift({ id: uid(), title: ct, note: cn, done: false, tag: tag, at: Date.now() });
         save("content", D.content); renderContent();
         form.reset(); form.querySelector('input[name="title"]').focus();
-        toast("콘텐츠 아이디어를 저장했습니다");
+        toast("강의 아이디어를 저장했습니다");
       } else if(kind === "research"){
         var rt = (fd.get("title") || "").toString().trim();
         var ru = (fd.get("url") || "").toString().trim();
