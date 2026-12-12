@@ -575,13 +575,13 @@
 
   /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련 ↔ AI 윤리) ── */
   .ctabs{
-    display:flex;gap:4px;padding:4px;border-radius:14px;
+    display:flex;gap:5px;padding:4px;border-radius:14px;
     background:#F1EBFB;border:1px solid var(--line);
   }
   .ctab{
-    flex:1 1 0;min-width:0;padding:9px 4px;border:0;border-radius:11px;background:none;cursor:pointer;
-    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.035em;color:#6B5C8C;
-    display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;
+    flex:1 1 0;min-width:0;padding:9px 6px;border:0;border-radius:11px;background:none;cursor:pointer;
+    font-family:inherit;font-size:12.2px;font-weight:800;letter-spacing:-.03em;color:#6B5C8C;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
     transition:background .16s ease,color .16s ease,box-shadow .16s ease;
   }
   .ctab[aria-selected="true"]{
@@ -590,9 +590,8 @@
   }
   .ctab:active{transform:scale(.985)}
   .ctab:focus-visible{outline:2px solid rgba(108,75,232,.45);outline-offset:2px}
-  /* 세 탭이 작은 폰에서도 한 줄에 잘리지 않게 (390·360·320px 기준) */
-  @media (max-width:420px){.ctabs{gap:3px}.ctab{font-size:11.2px;padding:8px 3px;gap:3px;letter-spacing:-.045em}}
-  @media (max-width:359px){.ctab{font-size:10.6px;padding:8px 2px;gap:2.5px;letter-spacing:-.05em}}
+  /* 세 번째 탭이 생겨도 360px 폰까지 한 줄에 들어간다(12.2px에서 라벨 폭 87px < 칸 103px). 320px급만 살짝 줄임 */
+  @media (max-width:359px){.ctabs{gap:4px}.ctab{font-size:11.2px;padding:8px 4px;gap:4px;letter-spacing:-.04em}}
 
   .cpanel{display:grid;gap:16px}
   .cpanel[hidden]{display:none}
