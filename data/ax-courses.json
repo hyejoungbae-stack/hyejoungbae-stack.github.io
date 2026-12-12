@@ -1,6 +1,28 @@
 {
   "updated": "2026-12-13",
   "note": "가상회사 관련 AX 강의 콘텐츠가 곧 업데이트됩니다.",
-  "courses": [],
-  "_howto": "courses 배열에 {title, summary, tag, duration, level, link, eyebrow} 항목을 넣으면 오피스 '강의콘텐츠 → AX 관련' 탭에 카드로 바로 표시됩니다. courses가 비어 있으면 안내 카드가 보입니다."
+  "courses": [
+    {
+      "id": "hanadul-shipyard-ax",
+      "title": "하나둘조선협력사 현장 AX 실무 과정",
+      "tag": "가상 기업 실습",
+      "duration": "2일 15시간 (실습 70%)",
+      "summary": "조선 협력사(가상 기업) 현장 직원 30명이 생성형 AI로 작업일보·안전 TBM·다국어 소통을 직접 실습하는 현장 맞춤형 과정",
+      "highlights": [
+        {
+          "label": "기본기·소통",
+          "text": "프롬프트(역상요형), 작업일보·이슈 보고, 외국인 동료 다국어 안전 카드"
+        },
+        {
+          "label": "현장 실무",
+          "text": "안전 TBM·위험성평가 검토, 현장 사진·엑셀 집계·작업표준서 Q&A"
+        },
+        {
+          "label": "팀 프로젝트",
+          "text": "'AX 건조 공정표' 10단계 미션 → 팀별 AX 과제 1건 도출(시운전·진수식)"
+        }
+      ]
+    }
+  ],
+  "_howto": "courses 배열에 {id, tag, duration, title, summary, highlights:[{label,text}]} 를 넣으면 '강의콘텐츠 → AX 관련' 탭에 카드가 바로 표시됩니다. 모듈을 길게 보고 싶을 때만 moduleList:[{no,title,goal,practice,output}] 를 추가하면 접었다 펼치는 목록이 함께 나옵니다. courses가 비어 있으면 준비 중 안내 카드가 보입니다."
 }

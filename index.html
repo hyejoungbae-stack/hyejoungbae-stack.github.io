@@ -555,6 +555,7 @@
     .sheet{align-items:center;padding:24px}
     .sheet__panel{border-radius:26px}
   }
+  .sheet__panel:focus{outline:none}
   .sheet__head{
     display:flex;align-items:center;gap:11px;
     padding:16px 16px 12px;border-bottom:1px solid var(--line);
@@ -627,6 +628,47 @@
   .axlink:hover{text-decoration:underline}
   .axnote{font-size:10.4px;color:var(--muted);text-align:center;line-height:1.6;letter-spacing:-.01em}
   .axnote:empty{display:none}
+  .axcard__sub{font-size:11.6px;font-weight:700;color:#8A5A12;line-height:1.55;letter-spacing:-.015em}
+  .axcard__line{font-size:11.2px;color:var(--ink-soft);line-height:1.6}
+  .axcard__line b{color:var(--ink);font-weight:800;margin-right:2px}
+  .axcard__notice{font-size:10.5px;color:var(--muted);line-height:1.6;letter-spacing:-.01em;margin-top:2px}
+  /* 핵심 구성 3줄 */
+  .axhilite{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:7px}
+  .axhilite li{
+    display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:11px;
+    background:#FBF7FF;border:1px solid rgba(108,75,232,.12);
+    font-size:11.5px;line-height:1.6;color:var(--ink-soft);letter-spacing:-.01em;
+  }
+  .axhilite li b{flex:0 0 auto;color:var(--purple-deep);font-weight:800;letter-spacing:-.02em}
+  .axhilite li span{min-width:0;word-break:break-word}
+  .axretry{
+    margin-top:11px;padding:9px 16px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(108,75,232,.32);background:#fff;color:var(--purple-deep);
+    font-family:inherit;font-size:11.6px;font-weight:800;letter-spacing:-.02em;
+  }
+  /* 모듈 아코디언 (JSON에 moduleList가 있을 때만) */
+  .axmods{display:grid;gap:6px;margin-top:6px}
+  .axmods__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .axmods__head h4{font-size:11.6px;font-weight:800;color:var(--ink);letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+  .axmods__head .count{font-size:10px;font-weight:700;color:var(--purple-deep);background:var(--purple-soft);border-radius:999px;padding:1px 7px}
+  .axmods__all{
+    padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);background:#fff;
+    color:var(--ink-soft);font-family:inherit;font-size:10.4px;font-weight:700;cursor:pointer;
+  }
+  .axmod{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden}
+  .axmod summary{
+    display:flex;align-items:center;gap:8px;padding:10px 11px;cursor:pointer;list-style:none;
+    font-size:11.8px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
+  }
+  .axmod summary::-webkit-details-marker{display:none}
+  .axmod__no{flex:0 0 auto;font-size:10px;font-weight:800;color:#9A5B14;background:#FDF1E3;border-radius:6px;padding:2px 5px}
+  .axmod__t{min-width:0;flex:1;word-break:break-word}
+  .axmod__chev{width:14px;height:14px;flex:0 0 auto;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease}
+  .axmod[open] .axmod__chev{transform:rotate(180deg)}
+  .axmod__body{padding:0 11px 11px;display:grid;gap:5px}
+  .axmod__goal{font-size:11.2px;color:var(--ink-soft);line-height:1.62;letter-spacing:-.01em}
+  .axmod__row{font-size:11px;color:var(--muted);line-height:1.6}
+  .axmod__row b{color:var(--ink-soft);font-weight:800;margin-right:5px}
 
   .block{display:grid;gap:9px}
   .block__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1615,13 +1657,13 @@
   }
 
   /* ── 강의콘텐츠 탭 + AX 관련(정적 JSON) ────── */
-  var AX_URL = "data/ax-courses.json?v=20261213";
+  var AX_URL = "data/ax-courses.json?v=20261213b";
   var AX_DEFAULT = {
     updated: "",
     note: "가상회사 관련 AX 강의 콘텐츠가 곧 업데이트됩니다.",
     courses: []
   };
-  var AX = null, axLoaded = false, ctab = "ideas";
+  var AX = null, axLoaded = false, axError = false, ctab = "ideas";
 
   function setContentTab(name){
     ctab = (name === "ax") ? "ax" : "ideas";
@@ -1634,22 +1676,66 @@
     if(ctab === "ax"){ renderAx(); loadAx(); }
   }
 
+  /* 과정 카드: 제목·배지·한 줄 요약·핵심 구성 3줄까지만 (모바일 스크롤 부담 없이) */
+  function courseCard(c){
+    var tags = [c.tag, c.duration, c.level, c.modules ? c.modules + "개 모듈" : ""].filter(function(t){ return t; });
+    var hi = Array.isArray(c.highlights) ? c.highlights : [];
+    var mods = Array.isArray(c.moduleList) ? c.moduleList : [];
+    return '<article class="axcard">' +
+      (c.eyebrow ? '<div class="axcard__eyebrow">' + esc(c.eyebrow) + '</div>' : '') +
+      '<h3 class="axcard__title">' + esc(c.title || "제목 없는 강의") + '</h3>' +
+      (c.subtitle ? '<p class="axcard__sub">' + esc(c.subtitle) + '</p>' : '') +
+      (tags.length ? '<div class="axcard__meta">' + tags.map(function(t){ return '<span class="axtag">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+      (c.summary ? '<p class="axcard__desc">' + esc(c.summary) + '</p>' : '') +
+      (hi.length ? '<ul class="axhilite">' + hi.map(function(h){
+        return '<li><b>' + esc(h.label) + '</b><span>' + esc(h.text) + '</span></li>';
+      }).join('') + '</ul>' : '') +
+      (c.audience ? '<p class="axcard__line"><b>대상</b> ' + esc(c.audience) + '</p>' : '') +
+      (mods.length ? moduleBlock(mods) : '') +
+      (c.notice ? '<p class="axcard__notice">' + esc(c.notice) + '</p>' : '') +
+      (c.link && /^https?:\/\//i.test(c.link) ? '<a class="axlink" href="' + esc(c.link) + '" target="_blank" rel="noopener" data-extlink>자료 보기 ›</a>' : '') +
+      '</article>';
+  }
+
+  /* JSON에 moduleList가 들어오면 접었다 펼 수 있는 목록으로 (지금 데이터에는 없음) */
+  function moduleBlock(mods){
+    return '<div class="axmods">' +
+      '<div class="axmods__head"><h4>과정 구성 <span class="count">' + mods.length + '</span></h4>' +
+        '<button class="axmods__all" type="button" data-act="ax-expand" aria-pressed="false">모두 펼치기</button></div>' +
+      mods.map(function(m){
+        return '<details class="axmod">' +
+          '<summary><span class="axmod__no">' + esc(m.no || "") + '</span>' +
+            '<span class="axmod__t">' + esc(m.title || "") + '</span>' +
+            '<svg class="axmod__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>' +
+          '<div class="axmod__body">' +
+            (m.goal ? '<p class="axmod__goal">' + esc(m.goal) + '</p>' : '') +
+            (m.practice ? '<p class="axmod__row"><b>실습</b>' + esc(m.practice) + '</p>' : '') +
+            (m.output ? '<p class="axmod__row"><b>산출물</b>' + esc(m.output) + '</p>' : '') +
+          '</div></details>';
+      }).join('') +
+      '</div>';
+  }
+
   function renderAx(){
     var box = $("#axList");
     if(!box) return;
-    var data = AX || AX_DEFAULT;
-    var courses = Array.isArray(data.courses) ? data.courses : [];
+    var upd = $("#axUpdated");
+    if(!AX){
+      box.innerHTML = axError
+        ? '<div class="axsoon">' +
+            '<div class="axsoon__ico" aria-hidden="true">📡</div>' +
+            '<h3 class="axsoon__title">강의 목록을 불러오지 못했습니다</h3>' +
+            '<p class="axsoon__desc">잠시 뒤 다시 열어 주세요.</p>' +
+            '<button class="axretry" type="button" data-act="ax-retry">다시 불러오기</button>' +
+          '</div>'
+        : '<div class="axsoon"><div class="axsoon__ico" aria-hidden="true">🏢</div>' +
+            '<h3 class="axsoon__title">강의 목록을 불러오는 중입니다…</h3></div>';
+      if(upd) upd.textContent = "";
+      return;
+    }
+    var data = AX, courses = Array.isArray(data.courses) ? data.courses : [];
     if(courses.length){
-      box.innerHTML = courses.map(function(c){
-        var tags = [c.tag, c.duration, c.level].filter(function(t){ return t; });
-        return '<article class="axcard">' +
-          '<div class="axcard__eyebrow">' + esc(c.eyebrow || "가상회사 AX") + '</div>' +
-          '<h3 class="axcard__title">' + esc(c.title || "제목 없는 강의") + '</h3>' +
-          (c.summary ? '<p class="axcard__desc">' + esc(c.summary) + '</p>' : '') +
-          (tags.length ? '<div class="axcard__meta">' + tags.map(function(t){ return '<span class="axtag">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
-          (c.link && /^https?:\/\//i.test(c.link) ? '<a class="axlink" href="' + esc(c.link) + '" target="_blank" rel="noopener" data-extlink>자료 보기 ›</a>' : '') +
-          '</article>';
-      }).join('');
+      box.innerHTML = courses.map(courseCard).join('');
     } else {
       box.innerHTML = '<div class="axsoon">' +
         '<div class="axsoon__ico" aria-hidden="true">🏢</div>' +
@@ -1662,11 +1748,10 @@
           '<span class="axtopic">📊 데이터·문서 정리</span>' +
         '</div></div>';
     }
-    var upd = $("#axUpdated");
     if(upd) upd.textContent = (data.updated && courses.length) ? "업데이트 " + data.updated : "";
   }
 
-  /* data/ax-courses.json 이 있으면 읽고, 없거나 실패하면 내장 기본값(안내 카드)로 */
+  /* data/ax-courses.json 을 읽어 카드로. 실패하면 '다시 불러오기' 안내 */
   function loadAx(){
     if(axLoaded) return;
     axLoaded = true;
@@ -1675,9 +1760,10 @@
       return r.json();
     }).then(function(j){
       AX = (j && typeof j === "object" && !Array.isArray(j)) ? j : AX_DEFAULT;
+      axError = false;
       renderAx();
     }).catch(function(){
-      AX = AX_DEFAULT;
+      AX = null; axError = true; axLoaded = false;
       renderAx();
     });
   }
@@ -1726,8 +1812,12 @@
     el.setAttribute("aria-hidden","false");
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function(){ el.classList.add("is-in"); });
-    var focusTarget = el.querySelector(".xbtn"), inputs = el.querySelectorAll(".addbar input");
+    var focusTarget = null, inputs = el.querySelectorAll(".addbar input");
     for(var i=0;i<inputs.length;i++){ if(inputs[i].offsetParent !== null){ focusTarget = inputs[i]; break; } }
+    if(!focusTarget){
+      focusTarget = el.querySelector(".sheet__panel");
+      if(focusTarget && !focusTarget.hasAttribute("tabindex")) focusTarget.setAttribute("tabindex","-1");
+    }
     setTimeout(function(){ if(focusTarget && name !== "weather") try{ focusTarget.focus({preventScroll:true}); }catch(e){} }, 220);
   }
   function closeSheet(el){
@@ -2350,6 +2440,13 @@
     } else if(act === "del-research"){
       D.research = D.research.filter(function(x){ return x.id !== id; });
       save("research", D.research); renderResearch(); toast("노트를 지웠습니다");
+    } else if(act === "ax-retry"){
+      axError = false; axLoaded = false; AX = null; renderAx(); loadAx();
+    } else if(act === "ax-expand"){
+      var open = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", open ? "true" : "false");
+      btn.textContent = open ? "모두 접기" : "모두 펼치기";
+      $$(".axmod", btn.closest(".axmods") || document).forEach(function(d){ d.open = open; });
     }
   }
 
@@ -2644,6 +2741,31 @@
   /* ── init ────────────────────────────────── */
   tick();
   renderAll();
+
+  /* 직통 링크: ?sheet=content&tab=ax 또는 #ax 로 들어오면 그 시트·탭을 바로 연다 */
+  (function openFromURL(){
+    var q = {};
+    (location.search || "").replace(/^\?/, "").split("&").forEach(function(kv){
+      if(!kv) return;
+      var i = kv.indexOf("=");
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+      var v = decodeURIComponent(i < 0 ? "" : kv.slice(i + 1));
+      q[k] = v;
+    });
+    var hash = (location.hash || "").replace(/^#/, "").toLowerCase();
+    var sheet = (q.sheet || "").toLowerCase();
+    var tab = (q.tab || "").toLowerCase();
+    if(!sheet){
+      if(hash === "ax" || hash === "content-ax" || hash === "content" || hash === "content-ideas") sheet = "content";
+      else if(/^[a-z-]+$/.test(hash) && document.querySelector('[data-sheet="' + hash + '"]')) sheet = hash;
+    }
+    if(!tab && (hash === "ax" || hash === "content-ax")) tab = "ax";
+    if(!tab && (hash === "content" || hash === "content-ideas" || hash === "ideas")) tab = "ideas";
+    if(!sheet || !document.querySelector('[data-sheet="' + sheet + '"]')) return;
+    if(sheet === "content" && (tab === "ax" || tab === "ideas")) setContentTab(tab);
+    setTimeout(function(){ openSheet(sheet); }, 60);
+  })();
+
   if(Sky) Sky.init();
   skyLoad();
   // 1분마다 시각→하늘 시간대(새벽·낮·노을·밤) 갱신
