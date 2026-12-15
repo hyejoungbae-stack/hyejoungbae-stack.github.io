@@ -2432,14 +2432,19 @@
   var KOREA_NEWS = "https://hyejoungbae-stack.github.io/korea-news/";
   var PROFILE = "profile/";
 
+  /* 새 탭 열기: 3번째 인자에 "noopener"를 넘기면 브라우저가 null을 돌려줘
+     '팝업이 막혔다'로 오판 → location.href 폴백까지 같이 실행되어 현재 탭도 이동했다.
+     창 핸들을 먼저 받고 opener만 직접 끊어, 새 탭과 현재 탭이 동시에 이동하지 않게 한다. */
   function openProfile(){
-    var w = window.open(PROFILE, "_blank", "noopener");
-    if(!w){ location.href = PROFILE; return; }
+    var w = window.open(PROFILE, "_blank");
+    if(w){ try{ w.opener = null; }catch(e){} }
+    else { location.href = PROFILE; return; }
     toast("새 탭에서 강사 프로필을 열었습니다 · 이 탭으로 돌아오면 오피스가 그대로 있어요");
   }
   function openNews(){
-    var w = window.open(KOREA_NEWS, "_blank", "noopener");
-    if(!w){ location.href = KOREA_NEWS; return; }
+    var w = window.open(KOREA_NEWS, "_blank");
+    if(w){ try{ w.opener = null; }catch(e){} }
+    else { location.href = KOREA_NEWS; return; }
     toast("새 탭에서 오늘 뉴스를 열었습니다 · 돌아오면 이 오피스로");
   }
 
