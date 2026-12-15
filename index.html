@@ -723,7 +723,7 @@
     font-size:10px;font-weight:700;letter-spacing:-.01em;border-radius:999px;padding:2px 7px;
     background:#F2EEFB;color:#5B47A8;
   }
-  .chip--date{background:#EAF4EA;color:#3B6E45}
+  .chip--date{background:#F1EBFB;color:#5B3FA8}
   .chip--over{background:#FDECEC;color:#B03A3A}
   .chip--tag{background:#F1EBFB;color:#5B3FA8}
   .item__time{font-size:10px;color:var(--muted);margin-top:5px}
@@ -753,23 +753,23 @@
   /* weather */
   .wgrid{display:grid;gap:10px}
   @media (min-width:520px){.wgrid{grid-template-columns:1fr 1fr}}
-  .wcard{border-radius:16px;padding:13px 14px;background:linear-gradient(150deg,#EFF6FF,#F7FBFF);border:1px solid rgba(14,116,164,.14)}
+  .wcard{border-radius:16px;padding:13px 14px;background:linear-gradient(150deg,#F1EBFB,#FAF7F2);border:1px solid rgba(108,75,232,.14)}
   .wcard__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .wcard__city{font-size:12.5px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
-  .wcard__base{font-size:9px;font-weight:800;letter-spacing:0;color:#0C7C99;background:rgba(8,145,178,.13);border-radius:999px;padding:2px 6px}
-  .wcard__ico{width:34px;height:34px;color:#0891B2}
+  .wcard__base{font-size:9px;font-weight:800;letter-spacing:0;color:#4A2FB0;background:rgba(108,75,232,.12);border-radius:999px;padding:2px 6px}
+  .wcard__ico{width:34px;height:34px;color:#6C4BE8}
   .wcard__ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .wcard__temp{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
   .wcard__temp span{font-size:15px;font-weight:700;color:var(--ink-soft);margin-left:2px}
   .wcard__cond{font-size:11.5px;color:var(--ink-soft);font-weight:600;margin-top:1px}
   .wcard__row{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-  .wstat{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px;background:rgba(255,255,255,.9);color:#3A6C82;border:1px solid rgba(8,145,178,.18)}
+  .wstat{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px;background:rgba(255,255,255,.9);color:#5B3FA8;border:1px solid rgba(108,75,232,.18)}
   .wweek{margin-top:4px;border-radius:16px;border:1px solid var(--line);background:#fff;overflow:hidden}
   .wweek__head{padding:9px 13px;font-size:11px;font-weight:800;color:var(--ink-soft);border-bottom:1px solid var(--line);background:#FCFAFF}
   .wday{display:flex;align-items:center;gap:10px;padding:8px 13px;border-bottom:1px solid rgba(74,47,176,.07);font-size:12px}
   .wday:last-child{border-bottom:0}
   .wday__name{width:46px;font-weight:700;color:var(--ink)}
-  .wday__ico{width:22px;height:22px;color:#0891B2;flex:0 0 auto}
+  .wday__ico{width:22px;height:22px;color:#6C4BE8;flex:0 0 auto}
   .wday__ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .wday__cond{flex:1;min-width:0;color:var(--ink-soft);font-size:11.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .wday__tmp{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:11.8px;white-space:nowrap}
@@ -786,7 +786,7 @@
   .btn-ghost:hover{background:#F6F2FF}
 
   /* secretary */
-  .sehero{display:flex;gap:13px;align-items:center;padding:15px;border-radius:18px;background:linear-gradient(140deg,#F2EDFF,#EAF5E9);border:1px solid rgba(108,75,232,.15)}
+  .sehero{display:flex;gap:13px;align-items:center;padding:15px;border-radius:18px;background:linear-gradient(140deg,#F1EBFB,#FAF7F2);border:1px solid rgba(108,75,232,.15)}
   .sehero__mark{
     flex:0 0 auto;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;
     background:linear-gradient(150deg,#8C6BF7,#5533D6);
@@ -983,16 +983,16 @@
             <span class="sr-only">— 화면 아래, AI 리서치 노트 열기</span>
           </button>
 
-          <button class="hs" data-room="news" style="--x:16%;--y:77%;--c:#E11D48">
+          <button class="hs" data-room="news" style="--x:90%;--y:29%;--c:#E11D48">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-news"/></svg></span>
             <span class="hs__pill">오늘 뉴스</span>
-            <span class="sr-only">— 화면 아래 왼쪽, 오늘 뉴스 열기</span>
+            <span class="sr-only">— 책장 오른쪽, 오늘 뉴스 열기</span>
           </button>
 
-          <button class="hs" data-room="content" style="--x:90%;--y:29%;--c:#D97706">
+          <button class="hs" data-room="content" style="--x:16%;--y:77%;--c:#D97706">
             <span class="hs__disc"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
             <span class="hs__pill">강의콘텐츠</span>
-            <span class="sr-only">— 책장 오른쪽, 강의 콘텐츠 노트 열기</span>
+            <span class="sr-only">— 화면 아래, 강의 콘텐츠 노트 열기</span>
           </button>
 
           <button class="hs" data-room="memo" style="--x:38.5%;--y:77%;--c:#0F766E">
@@ -1040,9 +1040,9 @@
               <span class="sc__txt">비서실<span class="sc__sub">진보라의 방</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
-            <button class="sc" data-room="news" style="--c:#E11D48">
-              <span class="sc__ico"><svg aria-hidden="true"><use href="#i-news"/></svg></span>
-              <span class="sc__txt">오늘 뉴스<span class="sc__sub">실시간 헤드라인</span></span>
+            <button class="sc" data-room="content" style="--c:#D97706">
+              <span class="sc__ico"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
+              <span class="sc__txt">강의콘텐츠<span class="sc__sub">강의·에니어그램</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
             <button class="sc" data-room="research" style="--c:#2563EB">
@@ -1060,9 +1060,9 @@
               <span class="sc__txt">날씨<span class="sc__sub">안양시청 기준</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
-            <button class="sc" data-room="content" style="--c:#D97706">
-              <span class="sc__ico"><svg aria-hidden="true"><use href="#i-content"/></svg></span>
-              <span class="sc__txt">강의콘텐츠<span class="sc__sub">강의·에니어그램</span></span>
+            <button class="sc" data-room="news" style="--c:#E11D48">
+              <span class="sc__ico"><svg aria-hidden="true"><use href="#i-news"/></svg></span>
+              <span class="sc__txt">오늘 뉴스<span class="sc__sub">실시간 헤드라인</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
             <a class="sc" href="#mini-games" style="--c:#7C3AED">
@@ -1264,7 +1264,7 @@
   <div class="sheet__backdrop" data-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
     <header class="sheet__head">
-      <span class="sheet__ico" style="--c:#0F766E"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
+      <span class="sheet__ico" style="--c:#6C4BE8"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
       <div class="sheet__titles">
         <h2 id="memoTitle">메모·일정</h2>
         <p>이 브라우저에만 저장됩니다</p>
@@ -1350,7 +1350,7 @@
   <div class="sheet__backdrop" data-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="researchTitle">
     <header class="sheet__head">
-      <span class="sheet__ico" style="--c:#2563EB"><svg aria-hidden="true"><use href="#i-research"/></svg></span>
+      <span class="sheet__ico" style="--c:#6C4BE8"><svg aria-hidden="true"><use href="#i-research"/></svg></span>
       <div class="sheet__titles">
         <h2 id="researchTitle">AI 리서치</h2>
         <p>AI 트렌드 · 에이전트 · 강의 참고 링크</p>
@@ -1377,7 +1377,7 @@
   <div class="sheet__backdrop" data-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="weatherTitle">
     <header class="sheet__head">
-      <span class="sheet__ico" style="--c:#0891B2"><svg aria-hidden="true"><use href="#i-weather"/></svg></span>
+      <span class="sheet__ico" style="--c:#6C4BE8"><svg aria-hidden="true"><use href="#i-weather"/></svg></span>
       <div class="sheet__titles">
         <h2 id="weatherTitle">날씨</h2>
         <p>안양시청 기준 실시간 · 서울 · 주간 예보 (Open-Meteo)</p>
@@ -1395,7 +1395,7 @@
   <div class="sheet__backdrop" data-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="secTitle">
     <header class="sheet__head">
-      <span class="sheet__ico" style="--c:#7C3AED"><svg aria-hidden="true"><use href="#i-secretary"/></svg></span>
+      <span class="sheet__ico" style="--c:#6C4BE8"><svg aria-hidden="true"><use href="#i-secretary"/></svg></span>
       <div class="sheet__titles">
         <h2 id="secTitle">비서실</h2>
         <p>진보라가 지키는 오피스의 안내 데스크</p>
@@ -1426,13 +1426,13 @@
           <a class="qlink" href="profile/" target="_blank" rel="noopener" data-extlink="profile" style="--c:#6C4BE8">
             <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-profile"/></svg></span>강사 프로필
           </a>
-          <a class="qlink" href="https://hyejoungbae-stack.github.io/korea-news/" target="_blank" rel="noopener" data-extlink="news" style="--c:#E11D48">
+          <a class="qlink" href="https://hyejoungbae-stack.github.io/korea-news/" target="_blank" rel="noopener" data-extlink="news" style="--c:#6C4BE8">
             <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-news"/></svg></span>오늘 뉴스
           </a>
-          <button class="qlink" data-room="memo" style="--c:#0F766E">
+          <button class="qlink" data-room="memo" style="--c:#6C4BE8">
             <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>메모·일정
           </button>
-          <button class="qlink" data-room="weather" style="--c:#0891B2">
+          <button class="qlink" data-room="weather" style="--c:#6C4BE8">
             <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-weather"/></svg></span>날씨
           </button>
         </div>
