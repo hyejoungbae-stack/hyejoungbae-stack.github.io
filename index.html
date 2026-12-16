@@ -575,6 +575,63 @@
   .xbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
   .sheet__body{overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;display:grid;gap:16px}
 
+  /* ── 진보라 소개 영상 모달 ────────────────── */
+  .bpm{
+    position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;
+    padding:16px;
+  }
+  .bpm[hidden]{display:none}
+  .bpm__backdrop{
+    position:absolute;inset:0;background:rgba(38,26,66,.42);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    opacity:0;transition:opacity .22s ease;
+  }
+  .bpm.is-open .bpm__backdrop{opacity:1}
+  .bpm__card{
+    position:relative;z-index:1;width:min(86vw,340px);max-height:94vh;
+    display:flex;flex-direction:column;overflow:hidden;
+    background:#FAF7F2;border:1px solid #E8E1F5;border-radius:18px;
+    box-shadow:0 30px 70px -30px rgba(43,26,90,.5), 0 2px 10px rgba(43,26,90,.08);
+    transform:translateY(14px) scale(.985);opacity:0;
+    transition:transform .24s cubic-bezier(.2,.9,.3,1),opacity .24s ease;
+  }
+  .bpm.is-open .bpm__card{transform:none;opacity:1}
+  .bpm__card:focus{outline:none}
+  .bpm__head{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 11px 11px 16px;border-bottom:1px solid #E8E1F5;
+    background:#FAF7F2;
+  }
+  .bpm__title{
+    flex:1;min-width:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:#6C4BE8;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .bpm__x{
+    flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+    border:1px solid #E8E1F5;background:#fff;color:#6C4BE8;cursor:pointer;
+    font-family:inherit;font-size:19px;font-weight:700;line-height:1;
+    display:grid;place-items:center;padding:0 0 2px;
+    transition:background .15s ease,transform .15s ease;
+  }
+  .bpm__x:hover{background:#F1EBFB}
+  .bpm__x:active{transform:scale(.94)}
+  .bpm__x:focus-visible{outline:2px solid rgba(108,75,232,.5);outline-offset:2px}
+  .bpm__body{padding:12px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .bpm__body video{
+    width:100%;height:auto;max-height:74vh;object-fit:contain;
+    border-radius:12px;background:#141020;display:block;margin:0 auto;
+  }
+  .bpm__note{
+    margin:9px 2px 1px;font-size:11.5px;font-weight:600;line-height:1.45;
+    color:#6B5C8C;text-align:center;letter-spacing:-.01em;
+  }
+  .bpm__note[hidden]{display:none}
+  @media (max-width:359px){
+    .bpm{padding:10px}
+    .bpm__title{font-size:12.5px}
+    .bpm__body{padding:9px}
+  }
+
   /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련 ↔ AI 윤리) ── */
   .ctabs{
     display:flex;gap:5px;padding:4px;border-radius:14px;
@@ -1016,7 +1073,7 @@
             <span class="bora__heart"></span>
           </div>
 
-          <button class="bora__tap" type="button" id="boraTap" aria-label="진보라에게 인사하기"><span class="sr-only">진보라에게 인사하기</span></button>
+          <button class="bora__tap" type="button" id="boraTap" aria-label="진보라 소개 영상 보기"><span class="sr-only">진보라 소개 영상 보기</span></button>
 
           <span class="bora__say" id="boraSay"><span id="boraSayTxt">📰 오늘의 AI 뉴스 챙기는 중</span></span>
 
@@ -1462,6 +1519,21 @@
 </div>
 
 <audio id="officeBgm" src="bgm.mp3" loop preload="metadata"></audio>
+
+<!-- 진보라 소개 영상 모달 (책상 앞 진보라를 누르면 열림) -->
+<div class="bpm" id="boraPromoModal" hidden aria-hidden="true">
+  <div class="bpm__backdrop" data-promo-close></div>
+  <div class="bpm__card" role="dialog" aria-modal="true" aria-labelledby="boraPromoTitle">
+    <header class="bpm__head">
+      <span class="bpm__title" id="boraPromoTitle">💜 안녕! 피클 비서 진보라예요</span>
+      <button class="bpm__x" id="boraPromoClose" type="button" aria-label="영상 닫기" title="닫기">×</button>
+    </header>
+    <div class="bpm__body">
+      <video id="boraPromoVideo" src="jinvora-promo.mp4" width="720" height="1280" controls playsinline preload="none" aria-label="진보라 소개 영상"></video>
+      <p class="bpm__note" id="boraPromoNote" role="status" hidden>음소거로 재생 중이에요 — 아래 스피커 버튼으로 소리를 켤 수 있어요</p>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -3153,8 +3225,104 @@
     if (document.hidden) stop(); else start();
   });
 
+  /* ── 진보라 소개 영상 모달 ─────────────────── */
+  var promo = document.getElementById('boraPromoModal');
+  var promoCard = promo ? promo.querySelector('.bpm__card') : null;
+  var promoVideo = document.getElementById('boraPromoVideo');
+  var promoCloseBtn = document.getElementById('boraPromoClose');
+  var promoNote = document.getElementById('boraPromoNote');
+  var bgmEl = document.getElementById('officeBgm');
+  var bgmWasOn = false;
+  var NOTE_MUTED = '음소거로 재생 중이에요 — 아래 스피커 버튼으로 소리를 켤 수 있어요';
+  var NOTE_TAP = '재생 버튼(▶)을 누르면 영상이 시작돼요';
+
+  function noteShow(msg) {
+    if (!promoNote) return;
+    if (msg) { promoNote.textContent = msg; promoNote.hidden = false; }
+    else { promoNote.hidden = true; }
+  }
+
+  function promoOpen() {
+    if (!promo) return;
+    bgmWasOn = false;
+    if (bgmEl && !bgmEl.paused) {
+      bgmWasOn = true;
+      try { bgmEl.pause(); } catch (e) {}
+    }
+    promo.hidden = false;
+    promo.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    window.requestAnimationFrame(function () { promo.classList.add('is-open'); });
+    if (promoCloseBtn) { try { promoCloseBtn.focus({ preventScroll: true }); } catch (e) {} }
+
+    if (!promoVideo) return;
+    noteShow(null);
+    try { promoVideo.currentTime = 0; } catch (e) {}
+    promoVideo.muted = false;
+    var p = null;
+    try { p = promoVideo.play(); } catch (e) { p = null; }
+    if (p && p.catch) {
+      p.catch(function () {
+        /* 브라우저가 소리 있는 자동재생을 막으면 음소거로 한 번 더 시도한다 */
+        promoVideo.muted = true;
+        var p2 = null;
+        try { p2 = promoVideo.play(); } catch (e) { p2 = null; }
+        if (p2 && p2.catch) {
+          p2.then(function () { noteShow(NOTE_MUTED); })
+            .catch(function () { noteShow(NOTE_TAP); });
+        } else {
+          noteShow(NOTE_MUTED);
+        }
+      });
+    }
+  }
+
+  function promoClose() {
+    if (!promo || promo.hidden) return;
+    promo.classList.remove('is-open');
+    if (promoVideo) { try { promoVideo.pause(); } catch (e) {} }
+    promo.setAttribute('aria-hidden', 'true');
+    window.setTimeout(function () {
+      if (!promo.classList.contains('is-open')) promo.hidden = true;
+    }, 220);
+    if (!document.querySelector('.sheet[open]')) document.body.style.overflow = '';
+    if (bgmWasOn && bgmEl) {
+      bgmWasOn = false;
+      try {
+        var pr = bgmEl.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  if (promo) {
+    if (promoCloseBtn) promoCloseBtn.addEventListener('click', promoClose);
+    promo.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute('data-promo-close') !== null) promoClose();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (promo.hidden) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); promoClose(); }
+    });
+    if (promoVideo) {
+      /* 사용자가 컨트롤에서 직접 소리를 켜면 안내 문구를 내린다 */
+      promoVideo.addEventListener('volumechange', function () {
+        if (!promoVideo.muted && promoVideo.volume > 0 && promoNote && !promoNote.hidden
+          && promoNote.textContent === NOTE_MUTED) noteShow(null);
+      });
+      /* 재생이 끝나면 모달을 자동으로 닫아 오피스 홈화면으로 돌아간다 */
+      promoVideo.addEventListener('ended', function () {
+        noteShow(null);
+        promoClose();
+        try { promoVideo.currentTime = 0; } catch (e) {}
+      });
+    }
+  }
+
   if (tap) {
     tap.addEventListener('click', function () {
+      promoOpen();
       stop();
       if (helloT) window.clearTimeout(helloT);
       say.classList.add('is-hello');
