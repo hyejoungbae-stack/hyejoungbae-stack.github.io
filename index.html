@@ -6,20 +6,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://api.open-meteo.com https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>배혜정 님의 오피스 · 진보라</title>
-<meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 오늘 뉴스, 메모·일정, 강의콘텐츠, AI 리서치, 날씨, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
+<meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 오늘 뉴스, 쩡쩡쌤 AI용어 코너, 강의콘텐츠, AI 리서치, 날씨, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
 <meta name="author" content="배혜정">
 <meta name="theme-color" content="#F8F3E9">
 <link rel="canonical" href="https://hyejoungbae-stack.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="배혜정 님의 오피스">
 <meta property="og:title" content="배혜정 님의 오피스 · 진보라가 지키는 일곱 개의 방">
-<meta property="og:description" content="강사 프로필, 오늘 뉴스, 메모·일정, 강의콘텐츠, AI 리서치, 날씨, 비서실 그리고 미니게임 4종 — 한 화면에 모은 나의 오피스.">
+<meta property="og:description" content="강사 프로필, 오늘 뉴스, 쩡쩡쌤 AI용어 코너, 강의콘텐츠, AI 리서치, 날씨, 비서실 그리고 미니게임 4종 — 한 화면에 모은 나의 오피스.">
 <meta property="og:url" content="https://hyejoungbae-stack.github.io/">
 <meta property="og:image" content="https://hyejoungbae-stack.github.io/og-image.png?v=20261213">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="동글동글한 보라색 하트 모양 비서 진보라가 앉아 있는 3D 오피스 방 — 날씨·강사 프로필·오늘 뉴스·강의콘텐츠·메모·일정·AI 리서치·비서실 일곱 개의 방과 늘 지키고 있다는 상태 배지">
+<meta property="og:image:alt" content="동글동글한 보라색 하트 모양 비서 진보라가 앉아 있는 3D 오피스 방 — 날씨·강사 프로필·오늘 뉴스·강의콘텐츠·쩡쩡쌤 AI용어 코너·AI 리서치·비서실 일곱 개의 방과 늘 지키고 있다는 상태 배지">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="배혜정 님의 오피스">
@@ -787,15 +787,36 @@
   .btn-add:hover{filter:brightness(1.05)}
   .btn-add:active{transform:scale(.97)}
 
-  .daterow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:-3px}
-  .daterow__label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;margin-right:1px}
-  .dchip{
-    font-size:10.8px;font-weight:700;letter-spacing:-.01em;padding:5px 10px;border-radius:999px;
-    border:1px solid var(--line-2);background:#fff;color:var(--ink-soft);cursor:pointer;
-    transition:background .14s,border-color .14s,color .14s;
+  /* ── 쩡쩡쌤 AI용어 코너 ─────────────────── */
+  .aiterms{display:grid;gap:16px}
+  .aiterms__today{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow-card)}
+  .aiterms__img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:#2B1160;display:block}
+  .aiterms__eyebrow{font-size:11px;font-weight:800;color:var(--purple);letter-spacing:.02em}
+  .aiterms__date{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+  .aiterms__list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+  .aiterms__item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:9px;align-items:start}
+  .aiterms__num{width:28px;height:28px;border-radius:50%;background:linear-gradient(150deg,#8C6BF7,#5B39DC);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+  .aiterms__name{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .aiterms__summary{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:2px}
+  .aiterms__actions{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+  .aiterms__btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:999px;background:var(--purple-soft);color:var(--purple-deep);font-size:12.5px;font-weight:800;text-decoration:none}
+  .aiterms__btn:hover{background:#E2D7FF}
+  .aiterms__weekhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .aiterms__weekhead h3{font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .aiterms__weekhead span{font-size:11px;font-weight:600;color:var(--muted)}
+  .aiterms__week{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:7px}
+  .aiterms__day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-size:12.5px;line-height:1.45}
+  .aiterms__day b{color:var(--purple-deep);font-size:12px;white-space:nowrap}
+  .aiterms__loading,.aiterms__error{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.6}
+  .aiterms__retry{margin-top:10px;padding:9px 15px;border:0;border-radius:999px;background:var(--purple);color:#fff;font-weight:800;cursor:pointer}
+  @media (max-width:520px){
+    .aiterms__today{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px}
+    .aiterms__name{font-size:14px}
+    .aiterms__summary{font-size:11.5px}
+    .aiterms__actions{grid-column:1/-1;margin-top:2px}
+    .aiterms__btn{flex:1}
+    .aiterms__day{grid-template-columns:50px minmax(0,1fr);font-size:12px}
   }
-  .dchip:hover{background:#F7F4FF}
-  .dchip[aria-pressed="true"]{background:var(--purple-soft);border-color:rgba(108,75,232,.45);color:var(--purple-deep)}
   .list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
   .item{
     display:flex;gap:10px;align-items:flex-start;
@@ -988,7 +1009,7 @@
   <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.5"/><path d="M4.8 20c.9-4 3.9-6.1 7.2-6.1s6.3 2.1 7.2 6.1"/></symbol>
   <symbol id="i-news" viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><path d="M6.8 9h7.4M6.8 12.2h7.4M6.8 15.4h4.4"/><path d="M17.2 9h.9M17.2 12.2h.9"/></symbol>
   <symbol id="i-game" viewBox="0 0 24 24"><rect x="2.4" y="7.2" width="19.2" height="9.6" rx="4.8"/><path d="M7.6 10.4v3.2M6 12h3.2"/><circle cx="15.8" cy="11" r=".95"/><circle cx="18" cy="13.3" r=".95"/></symbol>
-  <symbol id="i-memo" viewBox="0 0 24 24"><rect x="4.6" y="3.6" width="14.8" height="16.8" rx="2.6"/><path d="M8.2 8.6h7.6M8.2 12.2h7.6M8.2 15.8h4.4"/></symbol>
+  <symbol id="i-ai-terms" viewBox="0 0 24 24"><path d="M12 3.4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.1l5.4-.8z"/></symbol>
   <symbol id="i-content" viewBox="0 0 24 24"><path d="M11 3.6l1.7 4.5 4.5 1.7-4.5 1.7L11 16l-1.7-4.5L4.8 9.8l4.5-1.7z"/><path d="M17.6 14.4l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></symbol>
   <symbol id="i-research" viewBox="0 0 24 24"><path d="M5 4.4h8.6a2.4 2.4 0 0 1 2.4 2.4v13.2H7.4A2.4 2.4 0 0 1 5 17.6z"/><path d="M5 17.6a2.4 2.4 0 0 1 2.4-2.4H16"/><path d="M8.6 8.4h4.2M8.6 11.6h4.2"/></symbol>
   <symbol id="i-weather" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></symbol>
@@ -1085,10 +1106,10 @@
             <span class="sr-only">— 화면 아래, 강의 콘텐츠 노트 열기</span>
           </button>
 
-          <button class="hs" data-room="memo" style="--x:38.5%;--y:77%;--c:#0F766E">
-            <span class="hs__disc"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
-            <span class="hs__pill">메모·일정</span>
-            <span class="sr-only">— 화면 아래, 메모와 할 일 열기</span>
+          <button class="hs" data-room="ai-terms" style="--x:38.5%;--y:77%;--c:#6C4BE8">
+            <span class="hs__disc"><svg aria-hidden="true"><use href="#i-ai-terms"/></svg></span>
+            <span class="hs__pill">AI용어 코너</span>
+            <span class="sr-only">— 화면 아래, 쩡쩡쌤 AI용어 코너 열기</span>
           </button>
 
           <button class="hs" data-room="secretary" style="--x:83.5%;--y:77%;--c:#7C3AED">
@@ -1125,9 +1146,9 @@
               <span class="sc__txt">강의콘텐츠<span class="sc__sub">강의·에니어그램</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
-            <button class="sc" data-room="memo" style="--c:#0F766E">
-              <span class="sc__ico"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
-              <span class="sc__txt">메모·일정<span class="sc__sub">메모와 할 일</span></span>
+            <button class="sc" data-room="ai-terms" style="--c:#6C4BE8">
+              <span class="sc__ico"><svg aria-hidden="true"><use href="#i-ai-terms"/></svg></span>
+              <span class="sc__txt">AI용어 코너<span class="sc__sub">평일 용어 3개</span></span>
               <span class="sc__arrow" aria-hidden="true">›</span>
             </button>
             <button class="sc" data-room="secretary" style="--c:#7C3AED">
@@ -1161,7 +1182,7 @@
               <span class="sc__arrow" aria-hidden="true">›</span>
             </a>
           </div>
-          <p class="notice">파일 하나로 어디서든 열리는 오피스 · 메모와 할 일은 이 브라우저(기기)에만 저장됩니다</p>
+          <p class="notice">파일 하나로 어디서든 열리는 오피스 · 쩡쩡쌤 AI용어 코너는 평일마다 새 용어로 업데이트됩니다</p>
           <a class="reqrow" href="#lecture-inquiry">
             <span class="reqrow__ico"><svg aria-hidden="true"><use href="#i-mail"/></svg></span>
             <span class="reqrow__txt">강의 의뢰하기<span>문답 7개 · 메일로 바로 보내기</span></span>
@@ -1177,7 +1198,7 @@
           </div>
           <div>
             <h3>진보라 · 비서</h3>
-            <p>메모·일정 정리부터 날씨 확인까지, 필요할 때 불러 주세요. <button class="btn-ghost" data-room="secretary" style="margin-top:7px">비서실 열기</button> <a class="btn-ghost" href="#lecture-inquiry" style="margin-top:7px;text-decoration:none;display:inline-block">강의 의뢰하기</a></p>
+            <p>오늘의 AI용어부터 날씨 확인까지, 필요할 때 불러 주세요. <button class="btn-ghost" data-room="secretary" style="margin-top:7px">비서실 열기</button> <a class="btn-ghost" href="#lecture-inquiry" style="margin-top:7px;text-decoration:none;display:inline-block">강의 의뢰하기</a></p>
           </div>
         </div>
         <div class="panel panel--info">
@@ -1350,43 +1371,21 @@
   </footer>
 </div>
 
-<!-- ══ 메모·일정 ══════════════════════════════ -->
-<section class="sheet" data-sheet="memo" aria-hidden="true">
+<!-- ══ 쩡쩡쌤 AI용어 코너 ════════════════════ -->
+<section class="sheet" data-sheet="ai-terms" aria-hidden="true">
   <div class="sheet__backdrop" data-close></div>
-  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="memoTitle">
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="aiTermsTitle">
     <header class="sheet__head">
-      <span class="sheet__ico" style="--c:#6C4BE8"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>
+      <span class="sheet__ico" style="--c:#6C4BE8"><svg aria-hidden="true"><use href="#i-ai-terms"/></svg></span>
       <div class="sheet__titles">
-        <h2 id="memoTitle">메모·일정</h2>
-        <p>이 브라우저에만 저장됩니다</p>
+        <h2 id="aiTermsTitle">쩡쩡쌤 AI용어 코너</h2>
+        <p>평일마다 AI 용어 3개, 쉽게 알아봐요</p>
       </div>
       <button class="xbtn" data-close aria-label="닫기"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </header>
     <div class="sheet__body">
-      <div class="block">
-        <div class="block__head"><h3>메모 <span class="count" id="memoCount">0</span></h3></div>
-        <form class="addbar" data-form="memo" autocomplete="off" novalidate>
-          <input name="text" type="text" maxlength="200" placeholder="짧은 메모를 남겨 보세요" aria-label="메모 내용">
-          <button class="btn-add" type="submit">추가</button>
-        </form>
-        <ul class="list" id="memoList"></ul>
-      </div>
-      <div class="block">
-        <div class="block__head"><h3>할 일 <span class="count" id="todoCount">0</span></h3></div>
-        <form class="addbar" data-form="todo" autocomplete="off" novalidate>
-          <input name="text" type="text" maxlength="200" placeholder="할 일을 적어 주세요" aria-label="할 일 내용">
-          <input name="date" type="date" aria-label="할 일 날짜">
-          <button class="btn-add" type="submit">추가</button>
-        </form>
-        <div class="daterow" role="group" aria-label="날짜 빠른 선택">
-          <span class="daterow__label">날짜</span>
-          <button type="button" class="dchip" data-setdate="0">오늘</button>
-          <button type="button" class="dchip" data-setdate="1">내일</button>
-          <button type="button" class="dchip" data-setdate="3">3일 뒤</button>
-          <button type="button" class="dchip" data-setdate="7">다음 주</button>
-          <button type="button" class="dchip" data-setdate="clear">날짜 없이</button>
-        </div>
-        <ul class="list" id="todoList"></ul>
+      <div class="aiterms" id="aiTermsBody">
+        <div class="aiterms__loading">오늘의 AI 용어를 불러오는 중입니다…</div>
       </div>
     </div>
   </div>
@@ -1502,14 +1501,14 @@
         </div>
         <div class="sehero__txt">
           <h3>진보라 · 배혜정 님의 비서</h3>
-          <p>오늘 일정과 메모를 챙기고, 필요한 방으로 안내합니다. 말 걸어 주시면 바로 움직일게요.</p>
+          <p>오늘의 AI용어를 챙기고, 필요한 방으로 안내합니다. 말 걸어 주시면 바로 움직일게요.</p>
         </div>
       </div>
       <dl class="kv">
         <dt>오늘</dt><dd id="secToday">—</dd>
         <dt>지금 시각</dt><dd id="secNow">—</dd>
-        <dt>오늘 할 일</dt><dd id="secTodo">—</dd>
-        <dt>메모</dt><dd id="secMemo">—</dd>
+        <dt>오늘 AI용어</dt><dd id="secAiTerms">—</dd>
+        <dt>이번 주 모아보기</dt><dd id="secAiWeek">—</dd>
       </dl>
       <div class="block">
         <div class="block__head"><h3>주요 바로가기</h3></div>
@@ -1520,8 +1519,8 @@
           <a class="qlink" href="https://hyejoungbae-stack.github.io/korea-news/" target="_blank" rel="noopener" data-extlink="news" style="--c:#6C4BE8">
             <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-news"/></svg></span>오늘 뉴스
           </a>
-          <button class="qlink" data-room="memo" style="--c:#6C4BE8">
-            <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-memo"/></svg></span>메모·일정
+          <button class="qlink" data-room="ai-terms" style="--c:#6C4BE8">
+            <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-ai-terms"/></svg></span>AI용어 코너
           </button>
           <button class="qlink" data-room="weather" style="--c:#6C4BE8">
             <span class="qlink__ico"><svg aria-hidden="true"><use href="#i-weather"/></svg></span>날씨
@@ -1531,8 +1530,8 @@
       <div class="block">
         <div class="block__head"><h3>사용 팁</h3></div>
         <ul class="tips">
-          <li><span class="num">1</span><span>메모·할 일·콘텐츠·리서치 노트는 이 브라우저(기기)에만 저장됩니다. 브라우저 기록을 지우면 함께 사라지니, 중요한 내용은 따로 남겨 주세요.</span></li>
-          <li><span class="num">2</span><span>할 일에 날짜를 넣으면 가까운 순서로 정렬되고, 지난 날짜는 붉게 표시됩니다.</span></li>
+          <li><span class="num">1</span><span>쩡쩡쌤 AI용어 코너는 평일마다 새 용어 3개로 업데이트되고, 이번 주 모아보기에서 지난 용어도 돌아볼 수 있습니다.</span></li>
+          <li><span class="num">2</span><span>콘텐츠·리서치 노트는 이 브라우저(기기)에만 저장됩니다. 브라우저 기록을 지우면 함께 사라지니, 중요한 내용은 따로 남겨 주세요.</span></li>
           <li><span class="num">3</span><span>강사 프로필은 새 탭에서 열립니다. 오피스로 돌아오려면 이 탭으로만 돌아오시면 됩니다.</span></li>
           <li><span class="num">4</span><span>날씨는 인터넷이 연결될 때만 불러옵니다. 연결이 없으면 안내 문구가 나옵니다.</span></li>
         </ul>
@@ -1701,8 +1700,6 @@
 
   /* ── data + defaults ─────────────────────── */
   var D = {
-    memo:     load("memo", []),
-    todo:     load("todo", []),
     content:  load("content", null),
     research: load("research", null)
   };
@@ -1727,53 +1724,110 @@
     save("research", D.research);
   }
 
-  /* ── memo & todo ─────────────────────────── */
-  function renderMemo(){
-    var list = $("#memoList"), n = D.memo.length;
-    $("#memoCount").textContent = n;
-    if(!n){
-      list.innerHTML = '<li class="empty">아직 메모가 없습니다.<br>수업 아이디어, 전화 메모 무엇이든 짧게 적어 두세요.</li>';
-      return;
-    }
-    list.innerHTML = D.memo.map(function(m){
-      return '<li class="item" data-id="' + m.id + '">' +
-        '<div class="item__main">' +
-          '<div class="item__title">' + esc(m.text) + '</div>' +
-          '<div class="item__time">' + timeAgo(m.at || Date.now()) + '</div>' +
-        '</div>' +
-        '<button class="del" data-act="del-memo" data-id="' + m.id + '" aria-label="메모 삭제"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>' +
-      '</li>';
-    }).join("");
+  /* ── 쩡쩡쌤 AI용어 코너 (data/ai-terms.json) ── */
+  var AI_TERMS_URL = "data/ai-terms.json?v=20261218";
+  var AI_TERMS_DEFAULT = {
+    updated: "2026-12-18",
+    today: {
+      date: "2026-12-18", label: "12월 18일 금요일",
+      image: "data/ai-terms/2026-12-18.png.b64",
+      imageAlt: "쩡쩡쌤 AI용어 코너 2026년 12월 18일 인포그래픽. 방어형 보안 AI, 실시간 통역 AI, 양자내성암호",
+      instagram: "https://www.instagram.com/p/DhETX3JjuHK/",
+      threads: "https://www.threads.com/@baehyejeong675/post/DhETeYOjmfO",
+      terms: [
+        { name: "방어형 보안 AI", summary: "해킹 공격을 찾아 막는 AI" },
+        { name: "실시간 통역 AI", summary: "말하는 즉시 바꿔 들려주는 AI" },
+        { name: "양자내성암호", summary: "양자컴퓨터에도 버티는 새 암호" }
+      ]
+    },
+    week: [
+      { label: "월 12/14", terms: ["온디바이스 AI", "월드 모델", "벤치마크"] },
+      { label: "화 12/15", terms: ["컨텍스트 윈도우", "레이어 편집", "화자 분리"] },
+      { label: "수 12/16", terms: ["컴퓨터 사용 AI", "오픈 가중치", "AI 워터마크"] },
+      { label: "목 12/17", terms: ["결정 모델", "AI 안전장치", "수요예측 AI"] }
+    ]
+  };
+  var AI_TERMS = null, aiTermsLoaded = false, aiTermsError = false;
+
+  function aiTermsData(){
+    return (AI_TERMS && AI_TERMS.today) ? AI_TERMS : AI_TERMS_DEFAULT;
   }
-  function renderTodo(){
-    var list = $("#todoList");
-    var items = D.todo.slice().sort(function(a,b){
-      if(a.done !== b.done) return a.done ? 1 : -1;
-      if(a.date && b.date) return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
-      if(a.date) return -1;
-      if(b.date) return 1;
-      return (b.at||0) - (a.at||0);
-    });
-    var open = D.todo.filter(function(t){ return !t.done; }).length;
-    $("#todoCount").textContent = open + (D.todo.length ? "/" + D.todo.length : "");
-    if(!items.length){
-      list.innerHTML = '<li class="empty">할 일이 없습니다.<br>날짜를 넣어 두면 가까운 순서로 정렬됩니다.</li>';
-      return;
+  function safeHttps(url){
+    return /^https:\/\//i.test(url || "") ? url : "";
+  }
+  function renderAiTerms(){
+    var box = $("#aiTermsBody");
+    var data = aiTermsData(), today = data.today || {};
+    var terms = Array.isArray(today.terms) ? today.terms : [];
+    var week = Array.isArray(data.week) ? data.week : [];
+    if(box){
+      if(aiTermsError && !AI_TERMS){
+        box.innerHTML = '<div class="aiterms__error">AI 용어를 불러오지 못했습니다.<br>잠시 뒤 다시 열어 주세요.' +
+          '<br><button class="aiterms__retry" type="button" data-act="ai-terms-retry">다시 불러오기</button></div>';
+      } else {
+        var ig = safeHttps(today.instagram), th = safeHttps(today.threads);
+        box.innerHTML =
+          '<article class="aiterms__today">' +
+            '<img class="aiterms__img" id="aiTermsImg" alt="' + esc(today.imageAlt || "쩡쩡쌤 AI용어 코너 인포그래픽") + '">' +
+            '<div>' +
+              '<p class="aiterms__eyebrow">오늘의 용어 3개</p>' +
+              '<p class="aiterms__date">' + esc(today.label || today.date || "") + '</p>' +
+              '<ol class="aiterms__list">' + terms.map(function(t, i){
+                return '<li class="aiterms__item"><span class="aiterms__num">' + (i + 1) + '</span>' +
+                  '<span><span class="aiterms__name">' + esc(t.name || "") + '</span>' +
+                  (t.summary ? '<span class="aiterms__summary" style="display:block">' + esc(t.summary) + '</span>' : '') +
+                  '</span></li>';
+              }).join("") + '</ol>' +
+            '</div>' +
+            '<div class="aiterms__actions">' +
+              (ig ? '<a class="aiterms__btn" href="' + esc(ig) + '" target="_blank" rel="noopener noreferrer" data-extlink="ai-terms">인스타그램에서 보기</a>' : '') +
+              (th ? '<a class="aiterms__btn" href="' + esc(th) + '" target="_blank" rel="noopener noreferrer" data-extlink="ai-terms">쓰레드에서 보기</a>' : '') +
+            '</div>' +
+          '</article>' +
+          '<section aria-labelledby="aiTermsWeekTitle">' +
+            '<div class="aiterms__weekhead"><h3 id="aiTermsWeekTitle">이번 주 모아보기</h3><span>일요일 복습 퀴즈까지</span></div>' +
+            '<ul class="aiterms__week">' + week.map(function(d){
+              var names = Array.isArray(d.terms) ? d.terms.join(" · ") : "";
+              return '<li class="aiterms__day"><b>' + esc(d.label || d.date || "") + '</b><span>' + esc(names) + '</span></li>';
+            }).join("") + '</ul>' +
+          '</section>';
+        loadAiTermsImage(today.image);
+      }
     }
-    list.innerHTML = items.map(function(t){
-      var over = t.date && !t.done && t.date < todayISO();
-      return '<li class="item' + (t.done ? " is-done" : "") + '" data-id="' + t.id + '">' +
-        '<button class="ck" role="checkbox" aria-checked="' + (t.done ? "true" : "false") + '" data-act="toggle-todo" data-id="' + t.id + '" aria-label="완료 표시"><svg aria-hidden="true"><use href="#i-check"/></svg></button>' +
-        '<div class="item__main">' +
-          '<div class="item__title">' + esc(t.text) + '</div>' +
-          (t.date ? '<div class="item__meta"><span class="chip ' + (over ? "chip--over" : "chip--date") + '">' + humanDate(t.date) + '</span></div>' : '') +
-        '</div>' +
-        '<button class="del" data-act="del-todo" data-id="' + t.id + '" aria-label="할 일 삭제"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>' +
-      '</li>';
-    }).join("");
+    renderSecSummary();
+  }
+  function loadAiTermsImage(src){
+    var img = $("#aiTermsImg");
+    if(!img || !src) return;
+    if(/\.b64($|\?)/i.test(src)){
+      fetch(src, { cache: "no-store" }).then(function(r){
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      }).then(function(b64){
+        var el = $("#aiTermsImg");
+        if(el) el.src = "data:image/png;base64," + b64.replace(/\s+/g, "");
+      }).catch(function(){});
+    } else {
+      img.src = src;
+    }
+  }
+  function loadAiTerms(){
+    if(aiTermsLoaded) { renderAiTerms(); return; }
+    aiTermsLoaded = true;
+    fetch(AI_TERMS_URL, { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      AI_TERMS = (j && typeof j === "object" && j.today) ? j : AI_TERMS_DEFAULT;
+      aiTermsError = false;
+      renderAiTerms();
+    }).catch(function(){
+      AI_TERMS = null; aiTermsError = true; aiTermsLoaded = false;
+      renderAiTerms();
+    });
   }
 
-  /* ── content ─────────────────────────────── */
+  /* ── content ─ */
   function renderContent(){
     var list = $("#contentList"), n = D.content.length;
     $("#contentCount").textContent = n;
@@ -1989,15 +2043,17 @@
     }).join("");
   }
 
-  function renderAll(){ renderMemo(); renderTodo(); renderContent(); renderResearch(); renderSecSummary(); }
+  function renderAll(){ renderAiTerms(); renderContent(); renderResearch(); renderSecSummary(); }
 
   function renderSecSummary(){
-    var openToday = D.todo.filter(function(t){ return !t.done && t.date === todayISO(); }).length;
-    var openAll = D.todo.filter(function(t){ return !t.done; }).length;
-    var st = $("#secTodo");
-    if(st) st.textContent = openAll ? (openToday ? "오늘 " + openToday + "개 · 남은 일 " + openAll + "개" : "남은 일 " + openAll + "개") : "없음";
-    var sm = $("#secMemo");
-    if(sm) sm.textContent = D.memo.length ? D.memo.length + "개" : "없음";
+    var data = aiTermsData(), today = data.today || {};
+    var terms = Array.isArray(today.terms) ? today.terms : [];
+    var week = Array.isArray(data.week) ? data.week : [];
+    var weekCount = week.reduce(function(n, d){ return n + (Array.isArray(d.terms) ? d.terms.length : 0); }, 0);
+    var st = $("#secAiTerms");
+    if(st) st.textContent = terms.length ? terms.map(function(t){ return t.name; }).join(" · ") : "—";
+    var sw = $("#secAiWeek");
+    if(sw) sw.textContent = week.length ? week[0].label + " ~ " + week[week.length - 1].label + " · " + weekCount + "개" : "—";
   }
 
   /* ── sheets ──────────────────────────────── */
@@ -2006,6 +2062,7 @@
     var el = document.querySelector('[data-sheet="' + name + '"]');
     if(!el) return;
     if(name === "weather") loadWeather();
+    if(name === "ai-terms") loadAiTerms();
     if(name === "content") setContentTab(ctab);
     lastFocus = document.activeElement;
     el.setAttribute("open","");
@@ -2580,7 +2637,7 @@
       case "news": openNews(); break;
       case "weather": closeAll(); openSheet("weather"); break;
       case "secretary": closeAll(); openSheet("secretary"); break;
-      case "memo": closeAll(); openSheet("memo"); break;
+      case "ai-terms": closeAll(); openSheet("ai-terms"); break;
       case "content": closeAll(); openSheet("content"); break;
       case "research": closeAll(); openSheet("research"); break;
     }
@@ -2597,8 +2654,6 @@
     var tabBtn = t.closest("[data-ctab]");
     if(tabBtn){ setContentTab(tabBtn.getAttribute("data-ctab")); return; }
 
-    var sd = t.closest("[data-setdate]");
-    if(sd){ applyQuickDate(sd); return; }
 
     var ext = t.closest("[data-extlink]");
     if(ext && ext.tagName === "A"){ toast("새 탭에서 열렸습니다 · 돌아오면 오피스가 그대로 있어요"); return; }
@@ -2607,35 +2662,10 @@
     if(act) handleAct(act);
   });
 
-  function isoFromOffset(days){
-    var d = new Date();
-    d.setDate(d.getDate() + days);
-    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
-  }
-  function applyQuickDate(chip){
-    var block = chip.closest(".block");
-    var input = block ? block.querySelector('input[name="date"]') : null;
-    if(!input) return;
-    var v = chip.getAttribute("data-setdate");
-    input.value = (v === "clear") ? "" : isoFromOffset(parseInt(v, 10) || 0);
-    $$(".dchip", block).forEach(function(c){
-      c.setAttribute("aria-pressed", c === chip && v !== "clear" ? "true" : "false");
-    });
-    var text = block.querySelector('input[name="text"]');
-    if(text && !text.value) text.focus();
-  }
-
   function handleAct(btn){
     var act = btn.getAttribute("data-act"), id = btn.getAttribute("data-id");
-    if(act === "del-memo"){
-      D.memo = D.memo.filter(function(m){ return m.id !== id; });
-      save("memo", D.memo); renderMemo(); toast("메모를 지웠습니다");
-    } else if(act === "del-todo"){
-      D.todo = D.todo.filter(function(x){ return x.id !== id; });
-      save("todo", D.todo); renderTodo(); renderSecSummary(); toast("할 일을 지웠습니다");
-    } else if(act === "toggle-todo"){
-      D.todo = D.todo.map(function(x){ return x.id === id ? Object.assign({}, x, { done: !x.done }) : x; });
-      save("todo", D.todo); renderTodo(); renderSecSummary();
+    if(act === "ai-terms-retry"){
+      aiTermsError = false; aiTermsLoaded = false; AI_TERMS = null; renderAiTerms(); loadAiTerms();
     } else if(act === "del-content"){
       D.content = D.content.filter(function(x){ return x.id !== id; });
       save("content", D.content); renderContent(); toast("아이디어를 지웠습니다");
@@ -2664,25 +2694,7 @@
       var kind = form.getAttribute("data-form");
       var fd = new FormData(form);
 
-      if(kind === "memo"){
-        var text = (fd.get("text") || "").toString().trim();
-        if(!text){ toast("메모 내용을 적어 주세요"); return; }
-        D.memo.unshift({ id: uid(), text: text, at: Date.now() });
-        save("memo", D.memo); renderMemo(); renderSecSummary();
-        form.reset(); form.querySelector('input[name="text"]').focus();
-        toast("메모를 저장했습니다");
-      } else if(kind === "todo"){
-        var tt = (fd.get("text") || "").toString().trim();
-        if(!tt){ toast("할 일을 적어 주세요"); return; }
-        var dtEl = form.querySelector('input[name="date"]');
-        var dt = (dtEl && dtEl.validity && dtEl.validity.valid) ? (fd.get("date") || "").toString() : "";
-        D.todo.push({ id: uid(), text: tt, date: dt || "", done: false, at: Date.now() });
-        save("todo", D.todo); renderTodo(); renderSecSummary();
-        form.reset();
-        $$(".dchip", form.parentNode).forEach(function(c){ c.setAttribute("aria-pressed","false"); });
-        form.querySelector('input[name="text"]').focus();
-        toast(dt ? humanDate(dt) + " 할 일로 저장했습니다" : "할 일을 저장했습니다");
-      } else if(kind === "content"){
+      if(kind === "content"){
         var ct = (fd.get("title") || "").toString().trim();
         if(!ct){ toast("제목을 적어 주세요"); return; }
         var cn = (fd.get("note") || "").toString().trim();
@@ -2705,13 +2717,6 @@
     });
   });
 
-  document.addEventListener("input", function(e){
-    var el = e.target;
-    if(el && el.matches && el.matches('input[name="date"]')){
-      var block = el.closest(".block");
-      if(block) $$(".dchip", block).forEach(function(c){ c.setAttribute("aria-pressed","false"); });
-    }
-  });
 
   /* ── keyboard ────────────────────────────── */
   document.addEventListener("keydown", function(e){
@@ -3270,7 +3275,7 @@
 
   var TASKS = [
     { msg: '📰 오늘의 AI 뉴스 챙기는 중',   short: '뉴스 챙기는 중' },
-    { msg: '📅 일정·메일 꼼꼼히 살피는 중',  short: '일정·메일 살피는 중' },
+    { msg: '⭐ 오늘의 AI용어 챙기는 중',  short: 'AI용어 챙기는 중' },
     { msg: '💻 오피스 깔끔하게 정돈하는 중', short: '오피스 정돈 중' },
     { msg: '🌱 쩡쩡빌리지·시티 돌보는 중',  short: '마을 돌보는 중' },
     { msg: '✉️ 강의 문의 기다리는 중',     short: '강의 문의 기다리는 중' },

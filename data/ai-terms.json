@@ -1,0 +1,63 @@
+{
+  "updated": "2026-12-18",
+  "today": {
+    "date": "2026-12-18",
+    "label": "12월 18일 금요일",
+    "image": "data/ai-terms/2026-12-18.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 18일 인포그래픽. 방어형 보안 AI, 실시간 통역 AI, 양자내성암호",
+    "instagram": "https://www.instagram.com/p/DhETX3JjuHK/",
+    "threads": "https://www.threads.com/@baehyejeong675/post/DhETeYOjmfO",
+    "terms": [
+      {
+        "name": "방어형 보안 AI",
+        "summary": "해킹 공격을 찾아 막는 AI"
+      },
+      {
+        "name": "실시간 통역 AI",
+        "summary": "말하는 즉시 바꿔 들려주는 AI"
+      },
+      {
+        "name": "양자내성암호",
+        "summary": "양자컴퓨터에도 버티는 새 암호"
+      }
+    ]
+  },
+  "week": [
+    {
+      "date": "2026-12-14",
+      "label": "월 12/14",
+      "terms": [
+        "온디바이스 AI",
+        "월드 모델",
+        "벤치마크"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "label": "화 12/15",
+      "terms": [
+        "컨텍스트 윈도우",
+        "레이어 편집",
+        "화자 분리"
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "label": "수 12/16",
+      "terms": [
+        "컴퓨터 사용 AI",
+        "오픈 가중치",
+        "AI 워터마크"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "label": "목 12/17",
+      "terms": [
+        "결정 모델",
+        "AI 안전장치",
+        "수요예측 AI"
+      ]
+    }
+  ]
+}
