@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://api.open-meteo.com https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>배혜정 님의 오피스 · 진보라</title>
 <meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 오늘 뉴스, 메모·일정, 강의콘텐츠, AI 리서치, 날씨, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
@@ -1186,6 +1186,7 @@
             <dt>오늘</dt><dd id="kvToday">—</dd>
             <dt>지금</dt><dd id="kvNow">—</dd>
             <dt>날씨</dt><dd id="kvWeather">확인하려면 눌러 주세요</dd>
+            <dt>누적 방문</dt><dd id="kvVisits">—</dd>
           </dl>
         </div>
     </div>
@@ -2985,8 +2986,39 @@
     setTimeout(function(){ openSheet(sheet); }, 60);
   })();
 
+  /* ── 누적 방문 수 (abacus.jasoncameron.dev) ──────────────────
+     같은 탭(세션)에서는 /get/ 으로 조회만 하고, 새 탭·새 방문에서만 /hit/ 으로 +1 합니다.
+     실패·오프라인·값이 이상하면 '—' 그대로 둡니다. */
+  var VISITS_API = "https://abacus.jasoncameron.dev";
+  var VISITS_NS = "hyejoungbae-office", VISITS_COUNTER = "visits";
+  var VISITS_SESSION = "jinvora_office_visited";
+
+  function visitsPaint(v){
+    var el = $("#kvVisits");
+    if(!el) return;
+    if(typeof v === "number" && isFinite(v) && v >= 0 && Math.floor(v) === v){
+      el.textContent = v.toLocaleString("ko-KR") + "회";
+    }
+  }
+
+  function visitsLoad(){
+    if(!$("#kvVisits")) return;
+    var seen = null;
+    try{ seen = sessionStorage.getItem(VISITS_SESSION); }catch(e){ seen = null; }
+    var mode = seen ? "get" : "hit";
+    fetchJSON(VISITS_API + "/" + mode + "/" + VISITS_NS + "/" + VISITS_COUNTER, 8000)
+      .then(function(j){
+        var v = (j && typeof j.value === "number" && j.value >= 0) ? j.value : null;
+        if(v === null) return;
+        visitsPaint(v);
+        if(mode === "hit"){ try{ sessionStorage.setItem(VISITS_SESSION, "1"); }catch(e){} }
+      })
+      .catch(function(){});
+  }
+
   if(Sky) Sky.init();
   skyLoad();
+  visitsLoad();
   // 1분마다 시각→하늘 시간대(새벽·낮·노을·밤) 갱신
   setInterval(function(){ skyPaint(skyLast.temp, skyLast.code, skyLast.isDay); }, 60000);
   // 날씨는 비서실/사이드 안내용으로 한 번 조용히 미리 받아 둡니다(실패해도 무시).
