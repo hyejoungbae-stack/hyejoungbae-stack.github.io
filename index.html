@@ -650,7 +650,7 @@
     object-fit:contain;background:#141020;
   }
   .xmas__snd{
-    display:block;margin:9px auto 0;padding:8px 15px;border-radius:999px;
+    display:block;margin:0;padding:8px 15px;border-radius:999px;
     border:1px solid #E1D6F7;background:#fff;color:#6C4BE8;
     font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
     transition:background .15s ease,transform .15s ease;
@@ -658,6 +658,12 @@
   .xmas__snd:hover{background:#F1EBFB}
   .xmas__snd:active{transform:scale(.96)}
   .xmas__snd[hidden]{display:none}
+  /* 안내문·소리 버튼 자리: 소리를 켜도 카드 높이가 바뀌지 않게 높이를 미리 잡아 둔다 */
+  .xmas__foot{
+    min-height:78px;margin-top:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  }
+  .xmas .xmas__foot .bpm__note{margin:0}
 
   /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련 ↔ AI 윤리) ── */
   .ctabs{
@@ -1574,8 +1580,10 @@
       <div class="xmas__stage">
         <video id="holidayPopupVideo" src="christmas-popup.mp4" width="720" height="1280" controls playsinline preload="none" aria-label="크리스마스 인사 영상"></video>
       </div>
-      <p class="bpm__note" id="holidayPopupNote" role="status" hidden>소리가 꺼진 채 재생 중이에요 — ‘🔊 소리 켜기’를 누르면 들려요</p>
-      <button class="xmas__snd" id="holidayPopupSound" type="button" hidden>🔊 소리 켜기</button>
+      <div class="xmas__foot">
+        <p class="bpm__note" id="holidayPopupNote" role="status" hidden>소리가 꺼진 채 재생 중이에요 — ‘🔊 소리 켜기’를 누르면 들려요</p>
+        <button class="xmas__snd" id="holidayPopupSound" type="button" hidden>🔊 소리 켜기</button>
+      </div>
     </div>
   </div>
 </div>
