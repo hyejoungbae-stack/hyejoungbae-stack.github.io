@@ -632,6 +632,33 @@
     .bpm__body{padding:9px}
   }
 
+  /* ── 🎄 크리스마스 기간 한정 팝업 ──────────── */
+  .xmas{z-index:95}
+  .xmas .bpm__card{width:min(92vw,360px);max-height:92vh}
+  .xmas .bpm__head{background:linear-gradient(180deg,#FBF6FF,#FAF7F2)}
+  .xmas .bpm__title{color:#7A3FBF}
+  .xmas .bpm__body{padding:10px 10px 12px}
+  /* 세로형(9:16) 영상: 회전 메타데이터와 상관없이 잘리지 않게 비율 상자 안에 담는다
+     높이 예산 = 92vh(카드 최대 높이) − 머리말·여백·안내문·소리 버튼(약 168px) */
+  .xmas__stage{
+    width:min(100%, calc(min(74vh, 92vh - 168px) * 9 / 16));max-width:100%;
+    aspect-ratio:9 / 16;margin:0 auto;overflow:hidden;
+    border-radius:12px;background:#141020;
+  }
+  .xmas__stage video{
+    display:block;width:100%;height:100%;max-height:74vh;
+    object-fit:contain;background:#141020;
+  }
+  .xmas__snd{
+    display:block;margin:9px auto 0;padding:8px 15px;border-radius:999px;
+    border:1px solid #E1D6F7;background:#fff;color:#6C4BE8;
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+    transition:background .15s ease,transform .15s ease;
+  }
+  .xmas__snd:hover{background:#F1EBFB}
+  .xmas__snd:active{transform:scale(.96)}
+  .xmas__snd[hidden]{display:none}
+
   /* ── 강의콘텐츠 탭 (강의 아이디어 ↔ AX 관련 ↔ AI 윤리) ── */
   .ctabs{
     display:flex;gap:5px;padding:4px;border-radius:14px;
@@ -1531,6 +1558,24 @@
     <div class="bpm__body">
       <video id="boraPromoVideo" src="jinvora-promo.mp4" width="720" height="1280" controls playsinline preload="none" aria-label="진보라 소개 영상"></video>
       <p class="bpm__note" id="boraPromoNote" role="status" hidden>음소거로 재생 중이에요 — 아래 스피커 버튼으로 소리를 켤 수 있어요</p>
+    </div>
+  </div>
+</div>
+
+<!-- 🎄 크리스마스 기간 한정 팝업 (2026-12-25 23:59:59 KST까지 오피스 첫 화면 진입 시 자동으로 열림) -->
+<div class="bpm xmas" id="holidayPopupModal" hidden aria-hidden="true">
+  <div class="bpm__backdrop" data-holiday-close></div>
+  <div class="bpm__card" role="dialog" aria-modal="true" aria-labelledby="holidayPopupTitle">
+    <header class="bpm__head">
+      <span class="bpm__title" id="holidayPopupTitle">🎄 메리 크리스마스!</span>
+      <button class="bpm__x" id="holidayPopupClose" type="button" aria-label="영상 닫기" title="닫기">×</button>
+    </header>
+    <div class="bpm__body">
+      <div class="xmas__stage">
+        <video id="holidayPopupVideo" src="christmas-popup.mp4" width="720" height="1280" controls playsinline preload="none" aria-label="크리스마스 인사 영상"></video>
+      </div>
+      <p class="bpm__note" id="holidayPopupNote" role="status" hidden>소리가 꺼진 채 재생 중이에요 — ‘🔊 소리 켜기’를 누르면 들려요</p>
+      <button class="xmas__snd" id="holidayPopupSound" type="button" hidden>🔊 소리 켜기</button>
     </div>
   </div>
 </div>
@@ -3334,6 +3379,153 @@
         swap(function () { paintTask(idx); start(); });
       }, 3800);
     });
+  }
+})();
+</script>
+<script>
+/* 🎄 크리스마스 기간 한정 팝업 — 2026-12-25 23:59:59(KST)까지만 오피스 첫 화면에서 자동으로 연다 */
+(function () {
+  "use strict";
+  /* 마지막 노출 시각 — 2026-12-26 00:00:00 KST부터는 자동으로 열지 않는다 */
+  var SHOW_UNTIL = Date.parse('2026-12-25T23:59:59+09:00');
+
+  var modal = document.getElementById('holidayPopupModal');
+  if (!modal) return;
+  var card = modal.querySelector('.bpm__card');
+  var video = document.getElementById('holidayPopupVideo');
+  var closeBtn = document.getElementById('holidayPopupClose');
+  var note = document.getElementById('holidayPopupNote');
+  var sndBtn = document.getElementById('holidayPopupSound');
+  var bgmEl = document.getElementById('officeBgm');
+  var bgmWasOn = false;
+  var NOTE_MUTED = '소리가 꺼진 채 재생 중이에요 — ‘🔊 소리 켜기’를 누르면 들려요';
+  var NOTE_TAP = '재생 버튼(▶)을 누르면 영상이 시작돼요';
+
+  function noteShow(msg) {
+    if (!note) return;
+    if (msg) { note.textContent = msg; note.hidden = false; }
+    else { note.hidden = true; }
+  }
+
+  function sndShow(on) {
+    if (sndBtn) sndBtn.hidden = !on;
+  }
+
+  function holidayOpen() {
+    if (!modal || !modal.hidden) return;
+    bgmWasOn = false;
+    if (bgmEl && !bgmEl.paused) {
+      bgmWasOn = true;
+      try { bgmEl.pause(); } catch (e) {}
+    }
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    window.requestAnimationFrame(function () { modal.classList.add('is-open'); });
+    if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }
+
+    if (!video) return;
+    noteShow(null);
+    sndShow(false);
+    try { video.currentTime = 0; } catch (e) {}
+    video.muted = false;
+    var p = null;
+    try { p = video.play(); } catch (e) { p = null; }
+    if (p && p.catch) {
+      p.catch(function () {
+        /* 브라우저가 소리 있는 자동재생을 막으면 음소거로 한 번 더 시도한다 */
+        video.muted = true;
+        var p2 = null;
+        try { p2 = video.play(); } catch (e) { p2 = null; }
+        if (p2 && p2.catch) {
+          p2.then(function () { noteShow(NOTE_MUTED); sndShow(true); })
+            .catch(function () { noteShow(NOTE_TAP); sndShow(false); });
+        } else {
+          noteShow(NOTE_MUTED);
+          sndShow(true);
+        }
+      });
+    }
+  }
+
+  function holidayClose() {
+    if (!modal || modal.hidden) return;
+    modal.classList.remove('is-open');
+    if (video) {
+      try { video.pause(); } catch (e) {}
+      try { video.currentTime = 0; } catch (e) {}
+    }
+    noteShow(null);
+    sndShow(false);
+    modal.setAttribute('aria-hidden', 'true');
+    window.setTimeout(function () {
+      if (modal.classList.contains('is-open')) return;
+      modal.hidden = true;
+      /* 다른 모달(진보라 소개 영상)이나 시트가 열려 있으면 화면 잠금은 그쪽이 맡는다 */
+      var otherBpm = Array.prototype.some.call(document.querySelectorAll('.bpm'), function (el) {
+        return el !== modal && !el.hidden;
+      });
+      if (!otherBpm && !document.querySelector('.sheet[open]')) document.body.style.overflow = '';
+    }, 220);
+    if (bgmWasOn && bgmEl) {
+      bgmWasOn = false;
+      try {
+        var pr = bgmEl.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  /* 자동으로 열어도 되는지: 기간 안이면서 직통 링크(#ax·#ethics·#mini-games·#lecture-inquiry·?sheet=)가 아닐 때 */
+  function autoOpenAllowed() {
+    if (Date.now() > SHOW_UNTIL) return false;
+    if (location.hash.replace(/^#/, '') !== '') return false;
+    if (/[?&]sheet=/.test(location.search)) return false;
+    return true;
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', holidayClose);
+  modal.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-holiday-close') !== null) holidayClose();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.stopPropagation(); holidayClose(); }
+  });
+  if (video) {
+    /* 사용자가 컨트롤에서 직접 소리를 켜면 안내 문구를 내린다 */
+    video.addEventListener('volumechange', function () {
+      if (!video.muted && video.volume > 0 && note && !note.hidden && note.textContent === NOTE_MUTED) {
+        noteShow(null); sndShow(false);
+      }
+    });
+    /* 재생이 끝나면 모달이 저절로 닫히고 오피스 홈화면으로 돌아온다 */
+    video.addEventListener('ended', function () { holidayClose(); });
+  }
+  /* 영상 로드 실패 시에도 모달은 열린 채로 두고 닫을 수 있게 한다 */
+  if (card) card.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  /* ‘🔊 소리 켜기’ — 브라우저가 소리 있는 자동재생을 막은 경우 한 번의 터치로 소리를 낸다 */
+  if (sndBtn) {
+    sndBtn.addEventListener('click', function () {
+      if (!video) return;
+      video.muted = false;
+      if (video.volume === 0) video.volume = 1;
+      var pr = null;
+      try { pr = video.play(); } catch (e) { pr = null; }
+      if (pr && pr.catch) pr.catch(function () {});
+      noteShow(null);
+      sndShow(false);
+    });
+  }
+
+  if (autoOpenAllowed()) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', holidayOpen, { once: true });
+    } else {
+      window.setTimeout(holidayOpen, 0);
+    }
   }
 })();
 </script>
