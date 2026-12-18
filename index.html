@@ -1553,7 +1553,7 @@
           <li><span class="num">1</span><span>쩡쩡쌤 AI용어 코너는 평일마다 새 용어 3개로 업데이트되고, 이번 주 모아보기에서 지난 용어도 돌아볼 수 있습니다.</span></li>
           <li><span class="num">2</span><span>콘텐츠·리서치 노트는 이 브라우저(기기)에만 저장됩니다. 브라우저 기록을 지우면 함께 사라지니, 중요한 내용은 따로 남겨 주세요.</span></li>
           <li><span class="num">3</span><span>강사 프로필은 새 탭에서 열립니다. 오피스로 돌아오려면 이 탭으로만 돌아오시면 됩니다.</span></li>
-          <li><span class="num">4</span><span>링크드인 인사이트에는 링크드인에 올린 글이 최신순으로 쌓입니다. 원문은 각 글의 ‘링크드인에서 보기’로 열 수 있습니다.</span></li>
+          <li><span class="num">4</span><span>링크드인 인사이트에는 링크드인에 올린 글이 최신순으로 쌓입니다.</span></li>
         </ul>
       </div>
     </div>
@@ -2077,7 +2077,7 @@
   }
 
   /* ── 링크드인 인사이트 (data/linkedin-posts.json · 최신 글이 배열 맨 앞) ── */
-  var LINKEDIN_URL = "data/linkedin-posts.json?v=20261218";
+  var LINKEDIN_URL = "data/linkedin-posts.json?v=20261218b";
   var LKD = null, lkdLoaded = false, lkdError = false;
   function lkdHref(u){ return (typeof u === "string" && /^https:\/\//i.test(u)) ? u : ""; }
   function lkdDate(d){
@@ -2107,7 +2107,7 @@
     box.innerHTML = posts.map(function(p){
       var q = p.quoted && typeof p.quoted === "object" ? p.quoted : null;
       var tags = Array.isArray(p.tags) ? p.tags : [];
-      var url = lkdHref(p.url), qurl = q ? lkdHref(q.url) : "";
+      var qurl = q ? lkdHref(q.url) : "";
       return '<article class="lkd__post">' +
         '<div class="lkd__date">' + lkdDate(p.date) + '</div>' +
         (p.title ? '<h3 class="lkd__title">' + esc(p.title) + '</h3>' : '') +
@@ -2117,7 +2117,6 @@
               (qurl ? '<a class="lkd__qlink" href="' + esc(qurl) + '" target="_blank" rel="noopener noreferrer">원문 보기</a>' : '') +
             '</div>' : '') +
         (tags.length ? '<div class="lkd__tags">' + tags.map(function(t){ return '<span class="lkd__tag">' + esc(t) + '</span>'; }).join("") + '</div>' : '') +
-        (url ? '<a class="lkd__btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">링크드인에서 보기</a>' : '') +
       '</article>';
     }).join("");
   }
