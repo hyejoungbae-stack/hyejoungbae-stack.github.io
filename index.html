@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://api.open-meteo.com https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.open-meteo.com https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>배혜정 님의 오피스 · 진보라</title>
 <meta name="description" content="배혜정 님의 3D 오피스 — 강사 프로필, 오늘 뉴스, 쩡쩡쌤 AI용어 코너, 강의콘텐츠, AI 리서치, 오늘생각, 비서실과 미니게임 4종(쩡쩡시티·쩡쩡빌리지·테트리스·보글보글)을 한 화면에서.">
@@ -1868,7 +1868,9 @@
     if(bgm && !bgm.paused) bgm.pause();
     function play(){
       player.classList.add("is-ready");
+      player.onplaying = function(){ if(status) status.textContent = ""; };
       var p = player.play();
+      if(p && p.then) p.then(function(){ if(status) status.textContent = ""; });
       if(p && p.catch) p.catch(function(){ if(status) status.textContent = "재생 버튼을 한 번 더 눌러 주세요."; });
     }
     if(aiTermsAudioUrl && aiTermsAudioSrc === src){
