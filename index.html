@@ -864,9 +864,20 @@
   /* 링크드인 인사이트 */
   .lkd{display:grid;gap:12px}
   .lkd__empty{padding:18px 12px;border-radius:14px;text-align:center;font-size:12px;color:var(--muted);background:#FBF9FF;border:1px dashed var(--line-2);line-height:1.6}
-  .lkd__post{display:grid;gap:8px;padding:15px 15px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-card)}
-  .lkd__date{font-size:11px;font-weight:700;color:#0A66C2;letter-spacing:-.01em}
-  .lkd__title{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.4;word-break:break-word;margin:0}
+  .lkd{gap:8px}
+  .lkd__count{font-size:11px;font-weight:700;color:var(--muted);padding:0 2px}
+  .lkd__post{border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-card);overflow:hidden}
+  .lkd__row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+  .lkd__row::-webkit-details-marker{display:none}
+  .lkd__row:hover{background:#F6F9FD}
+  .lkd__row:focus-visible{outline:2px solid #0A66C2;outline-offset:-2px;border-radius:14px}
+  .lkd__date{font-size:11px;font-weight:700;color:#0A66C2;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .lkd__title{font-size:13.6px;font-weight:800;letter-spacing:-.02em;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lkd__post[open] .lkd__title{white-space:normal;word-break:break-word}
+  .lkd__chev{font-size:16px;color:var(--muted);transition:transform .2s}
+  .lkd__post[open] .lkd__chev{transform:rotate(90deg)}
+  .lkd__detail{display:grid;gap:8px;padding:2px 15px 14px;border-top:1px solid var(--line)}
+  .lkd__full{font-size:11px;font-weight:600;color:var(--muted);padding-top:10px}
   .lkd__body{font-size:12.6px;color:var(--ink-soft);line-height:1.7;letter-spacing:-.01em;white-space:pre-wrap;word-break:break-word}
   .lkd__quote{border-left:3px solid #0A66C2;background:#F3F7FC;border-radius:0 12px 12px 0;padding:9px 12px;display:grid;gap:4px}
   .lkd__qhead{font-size:10.8px;font-weight:800;color:#0A4E94}
@@ -2086,6 +2097,10 @@
     var dt = new Date(+m[1], +m[2]-1, +m[3]);
     return +m[1] + "년 " + (+m[2]) + "월 " + (+m[3]) + "일 " + WEEK[dt.getDay()] + "요일";
   }
+  function lkdShort(d){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+    return m ? m[1] + "." + m[2] + "." + m[3] : esc(d || "");
+  }
   function renderLinkedin(){
     var box = $("#linkedinBody");
     var kv = $("#kvLinkedin");
@@ -2097,27 +2112,37 @@
       return;
     }
     if(!LKD){ return; }
-    var posts = Array.isArray(LKD.posts) ? LKD.posts : [];
+    var posts = (Array.isArray(LKD.posts) ? LKD.posts : []).map(function(p, i){ return { p:p, i:i }; });
+    /* 날짜(YYYY-MM-DD) 기준 최신 글이 맨 위. 같은 날짜면 파일에서 앞에 있는 글이 위 */
+    posts.sort(function(a, b){
+      var da = String(a.p && a.p.date || ""), db = String(b.p && b.p.date || "");
+      if(da !== db) return da < db ? 1 : -1;
+      return a.i - b.i;
+    });
+    posts = posts.map(function(x){ return x.p; });
     if(kv) kv.textContent = posts.length ? (posts[0].title || "최근 글") : "첫 글을 준비하고 있어요";
     if(!box) return;
     if(!posts.length){
       box.innerHTML = '<div class="lkd__empty">첫 글을 준비하고 있어요. 링크드인에 올린 글이 이곳에 차곡차곡 쌓입니다.</div>';
       return;
     }
-    box.innerHTML = posts.map(function(p){
+    box.innerHTML = '<div class="lkd__count">전체 ' + posts.length + '편 · 최신 글이 맨 위</div>' + posts.map(function(p, idx){
       var q = p.quoted && typeof p.quoted === "object" ? p.quoted : null;
       var tags = Array.isArray(p.tags) ? p.tags : [];
       var qurl = q ? lkdHref(q.url) : "";
-      return '<article class="lkd__post">' +
-        '<div class="lkd__date">' + lkdDate(p.date) + '</div>' +
-        (p.title ? '<h3 class="lkd__title">' + esc(p.title) + '</h3>' : '') +
+      return '<details class="lkd__post"' + (idx === 0 ? ' open' : '') + '>' +
+        '<summary class="lkd__row"><span class="lkd__date">' + lkdShort(p.date) + '</span>' +
+          '<span class="lkd__title">' + esc(p.title || "제목 없는 글") + '</span>' +
+          '<span class="lkd__chev" aria-hidden="true">›</span></summary>' +
+        '<div class="lkd__detail">' +
+        '<div class="lkd__full">' + lkdDate(p.date) + '</div>' +
         (p.body ? '<div class="lkd__body">' + esc(p.body) + '</div>' : '') +
         (q ? '<div class="lkd__quote"><div class="lkd__qhead">인용한 글' + (q.author ? ' · ' + esc(q.author) : '') + '</div>' +
               (q.summary ? '<div class="lkd__qsum">' + esc(q.summary) + '</div>' : '') +
               (qurl ? '<a class="lkd__qlink" href="' + esc(qurl) + '" target="_blank" rel="noopener noreferrer">원문 보기</a>' : '') +
             '</div>' : '') +
         (tags.length ? '<div class="lkd__tags">' + tags.map(function(t){ return '<span class="lkd__tag">' + esc(t) + '</span>'; }).join("") + '</div>' : '') +
-      '</article>';
+      '</div></details>';
     }).join("");
   }
   function loadLinkedin(){
