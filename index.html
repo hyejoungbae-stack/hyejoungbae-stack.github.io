@@ -809,6 +809,15 @@
   .aiterms__day b{color:var(--purple-deep);font-size:12px;white-space:nowrap}
   .aiterms__loading,.aiterms__error{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.6}
   .aiterms__retry{margin-top:10px;padding:9px 15px;border:0;border-radius:999px;background:var(--purple);color:#fff;font-weight:800;cursor:pointer}
+  .aiterms__audio{background:linear-gradient(150deg,#F3EEFF,#fff);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow-card)}
+  .aiterms__audio h3{font-size:15px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .aiterms__audiodesc{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin:5px 0 0}
+  .aiterms__play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:12px;padding:13px 16px;border:0;border-radius:999px;background:linear-gradient(150deg,#8C6BF7,#5B39DC);color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 20px -12px rgba(76,47,184,.9)}
+  .aiterms__play:active{transform:scale(.98)}
+  .aiterms__play[disabled]{opacity:.65;cursor:wait}
+  .aiterms__player{display:none;width:100%;margin-top:12px}
+  .aiterms__player.is-ready{display:block}
+  .aiterms__audiostatus{font-size:12px;color:var(--muted);margin-top:8px;min-height:16px}
   @media (max-width:520px){
     .aiterms__today{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px}
     .aiterms__name{font-size:14px}
@@ -1756,7 +1765,7 @@
   }
 
   /* ── 쩡쩡쌤 AI용어 코너 (data/ai-terms.json) ── */
-  var AI_TERMS_URL = "data/ai-terms.json?v=20261218";
+  var AI_TERMS_URL = "data/ai-terms.json?v=20261219";
   var AI_TERMS_DEFAULT = {
     updated: "2026-12-18",
     today: {
@@ -1771,6 +1780,12 @@
         { name: "양자내성암호", summary: "양자컴퓨터에도 버티는 새 암호" }
       ]
     },
+    audio: {
+      date: "2026-12-19", label: "12월 19일 토요일",
+      title: "토요일 귀로 복습: 이번 주 AI용어 15개",
+      description: "12월 14~18일 용어 15개를 질문-답으로 복습해요 · 약 3분",
+      src: "data/ai-terms/2026-12-19-audio.mp3.b64", mime: "audio/mpeg"
+    },
     week: [
       { label: "월 12/14", terms: ["온디바이스 AI", "월드 모델", "벤치마크"] },
       { label: "화 12/15", terms: ["컨텍스트 윈도우", "레이어 편집", "화자 분리"] },
@@ -1779,6 +1794,7 @@
     ]
   };
   var AI_TERMS = null, aiTermsLoaded = false, aiTermsError = false;
+  var aiTermsAudioUrl = "", aiTermsAudioSrc = "";
 
   function aiTermsData(){
     return (AI_TERMS && AI_TERMS.today) ? AI_TERMS : AI_TERMS_DEFAULT;
@@ -1797,6 +1813,16 @@
           '<br><button class="aiterms__retry" type="button" data-act="ai-terms-retry">다시 불러오기</button></div>';
       } else {
         var ig = safeHttps(today.instagram), th = safeHttps(today.threads);
+        var audio = (data.audio && typeof data.audio === "object") ? data.audio : {};
+        var audioSrc = safeAudioSrc(audio.src);
+        var audioHtml = audioSrc ?
+          '<section class="aiterms__audio" aria-labelledby="aiTermsAudioTitle">' +
+            '<h3 id="aiTermsAudioTitle">🎧 ' + esc(audio.title || "토요일 귀로 복습") + '</h3>' +
+            (audio.description ? '<p class="aiterms__audiodesc">' + esc(audio.description) + '</p>' : '') +
+            '<button class="aiterms__play" type="button" data-act="ai-terms-audio" data-src="' + esc(audioSrc) + '" data-mime="' + esc(audio.mime || "audio/mpeg") + '">▶ 귀로 복습 듣기</button>' +
+            '<audio class="aiterms__player" id="aiTermsAudio" controls preload="none"></audio>' +
+            '<p class="aiterms__audiostatus" id="aiTermsAudioStatus" aria-live="polite"></p>' +
+          '</section>' : '';
         box.innerHTML =
           '<article class="aiterms__today">' +
             '<img class="aiterms__img" id="aiTermsImg" alt="' + esc(today.imageAlt || "쩡쩡쌤 AI용어 코너 인포그래픽") + '">' +
@@ -1814,7 +1840,7 @@
               (ig ? '<a class="aiterms__btn" href="' + esc(ig) + '" target="_blank" rel="noopener noreferrer" data-extlink="ai-terms">인스타그램에서 보기</a>' : '') +
               (th ? '<a class="aiterms__btn" href="' + esc(th) + '" target="_blank" rel="noopener noreferrer" data-extlink="ai-terms">쓰레드에서 보기</a>' : '') +
             '</div>' +
-          '</article>' +
+          '</article>' + audioHtml +
           '<section aria-labelledby="aiTermsWeekTitle">' +
             '<div class="aiterms__weekhead"><h3 id="aiTermsWeekTitle">이번 주 모아보기</h3><span>일요일 복습 퀴즈까지</span></div>' +
             '<ul class="aiterms__week">' + week.map(function(d){
@@ -1826,6 +1852,59 @@
       }
     }
     renderSecSummary();
+  }
+  function safeAudioSrc(src){
+    src = (src || "").toString();
+    if(/^data\/ai-terms\/[A-Za-z0-9._-]+$/.test(src)) return src;
+    return safeHttps(src);
+  }
+  function loadAiTermsAudio(btn){
+    var src = btn.getAttribute("data-src") || "";
+    var mime = btn.getAttribute("data-mime") || "audio/mpeg";
+    var player = $("#aiTermsAudio");
+    var status = $("#aiTermsAudioStatus");
+    if(!src || !player) return;
+    var bgm = $("#officeBgm");
+    if(bgm && !bgm.paused) bgm.pause();
+    function play(){
+      player.classList.add("is-ready");
+      var p = player.play();
+      if(p && p.catch) p.catch(function(){ if(status) status.textContent = "재생 버튼을 한 번 더 눌러 주세요."; });
+    }
+    if(aiTermsAudioUrl && aiTermsAudioSrc === src){
+      if(!player.src) player.src = aiTermsAudioUrl;
+      play();
+      return;
+    }
+    if(!/\.b64($|\?)/i.test(src)){
+      aiTermsAudioUrl = src; aiTermsAudioSrc = src;
+      player.src = src;
+      play();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "오디오 불러오는 중…";
+    if(status) status.textContent = "잠시만 기다려 주세요.";
+    fetch(src, { cache: "no-store" }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function(b64){
+      var bin = atob(b64.replace(/\s+/g, ""));
+      var bytes = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if(aiTermsAudioUrl && aiTermsAudioUrl.indexOf("blob:") === 0) URL.revokeObjectURL(aiTermsAudioUrl);
+      aiTermsAudioUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      aiTermsAudioSrc = src;
+      player.src = aiTermsAudioUrl;
+      btn.disabled = false;
+      btn.textContent = "▶ 귀로 복습 듣기";
+      if(status) status.textContent = "";
+      play();
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "▶ 귀로 복습 듣기";
+      if(status) status.textContent = "오디오를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+    });
   }
   function loadAiTermsImage(src){
     var img = $("#aiTermsImg");
@@ -2665,7 +2744,9 @@
 
   function handleAct(btn){
     var act = btn.getAttribute("data-act"), id = btn.getAttribute("data-id");
-    if(act === "ai-terms-retry"){
+    if(act === "ai-terms-audio"){
+      loadAiTermsAudio(btn);
+    } else if(act === "ai-terms-retry"){
       aiTermsError = false; aiTermsLoaded = false; AI_TERMS = null; renderAiTerms(); loadAiTerms();
     } else if(act === "del-content"){
       D.content = D.content.filter(function(x){ return x.id !== id; });
