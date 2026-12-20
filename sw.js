@@ -10,7 +10,7 @@
      설치 시 내려받는 용량을 늘리지 않고, 재생할 때마다 네트워크에서 받는다.
    - 앱 업그레이드: 페이지에서 {type:'SKIP_WAITING'} 또는 {type:'FORCE_UPDATE'} 메시지를 보내면
      기다리던 새 워커가 바로 활성화되고(필요하면 캐시도 비움) 앱이 스스로 새로고침됩니다. */
-const CACHE = 'jinvora-office-v45';
+const CACHE = 'jinvora-office-v46';
 /* 항상 네트워크에서 최신을 받아야 하는 경로 (미니게임·하위 프로젝트·데이터) */
 const FRESH = /^\/(games|korea-news|profile|data)(\/|$)/;
 const CORE = [
