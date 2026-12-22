@@ -1,24 +1,24 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "today": {
-    "date": "2026-12-22",
-    "label": "12월 22일 화요일",
-    "image": "data/ai-terms/2026-12-22.png.b64",
-    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 22일 인포그래픽. 풀듀플렉스, 모델 라우터, 휴먼 인 더 루프",
-    "instagram": "https://www.instagram.com/p/DhOmi0BDOKw/",
-    "threads": "https://www.threads.com/@baehyejeong675/post/DhPE1RWCcjN",
+    "date": "2026-12-23",
+    "label": "12월 23일 수요일",
+    "image": "data/ai-terms/2026-12-23.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 23일 인포그래픽. 공간 추론, 하네스, 임베딩",
+    "instagram": "https://www.instagram.com/p/DhRLWdbCesL/",
+    "threads": "https://www.threads.com/@baehyejeong675/post/DhRLb1liQd1",
     "terms": [
       {
-        "name": "풀듀플렉스",
-        "summary": "말하면서 동시에 듣고 반응하는 대화 방식"
+        "name": "공간 추론",
+        "summary": "사진·화면에서 위치와 거리, 입체 모양을 이해하는 능력"
       },
       {
-        "name": "모델 라우터",
-        "summary": "일에 맞는 AI 모델을 자동으로 골라주는 길잡이"
+        "name": "하네스",
+        "summary": "AI가 도구를 안전하게 쓰고 일을 마치게 돕는 실행 틀"
       },
       {
-        "name": "휴먼 인 더 루프",
-        "summary": "중요한 일은 사람이 확인하고 승인하는 절차"
+        "name": "임베딩",
+        "summary": "글·사진의 뜻을 숫자 지도로 바꿔 비슷함을 찾는 방법"
       }
     ]
   },
@@ -38,6 +38,15 @@
         "사전학습",
         "형식 검증",
         "토큰"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "label": "화 12/22",
+      "terms": [
+        "풀듀플렉스",
+        "모델 라우터",
+        "휴먼 인 더 루프"
       ]
     }
   ]
