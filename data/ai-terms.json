@@ -1,1 +1,62 @@
-{"audio":{"date":"2026-12-19","description":"쩡쩡쌤과 솜송이가 대화하며 12월 14~18일 용어 15개를 복습해요 · 약 3분","label":"12월 19일 토요일","mime":"audio/mpeg","src":"data/ai-terms/2026-12-19-audio.mp3.b64","title":"쩡쩡쌤 AI용어 팟캐스트: 이번 주 용어 15개 복습"},"today":{"date":"2026-12-24","image":"data/ai-terms/2026-12-24.png.b64","imageAlt":"쩡쩡쌤 AI용어 코너 2026년 12월 24일 인포그래픽. 레드티밍, 에이전트 스킬, 경량 모델","instagram":"https://www.instagram.com/p/DhTwK0gjCFx/","label":"12월 24일 목요일","terms":[{"name":"레드티밍","summary":"AI의 약점을 일부러 공격해 찾아내는 안전 점검"},{"name":"에이전트 스킬","summary":"AI가 특정 일을 하도록 붙이는 기능 꾸러미"},{"name":"경량 모델","summary":"작고 빨라 비용이 적게 드는 AI 모델"}],"threads":"https://www.threads.com/@baehyejeong675/post/DhT41sok79n"},"updated":"2026-12-24","week":[{"date":"2026-12-21","label":"월 12/21","terms":["사전학습","형식 검증","토큰"]},{"date":"2026-12-22","label":"화 12/22","terms":["풀듀플렉스","모델 라우터","휴먼 인 더 루프"]},{"date":"2026-12-23","label":"수 12/23","terms":["공간 추론","하네스","임베딩"]}]}
+{
+  "audio": {
+    "date": "2026-12-26",
+    "description": "쩡쩡쌤과 솜송이가 대화하며 12월 21~24일 용어 12개를 복습해요 (12월 25일 크리스마스 휴재) · 약 3분",
+    "label": "12월 26일 토요일",
+    "mime": "audio/mpeg",
+    "src": "data/ai-terms/2026-12-26-audio.mp3.b64",
+    "title": "쩡쩡쌤 AI용어 팟캐스트: 이번 주 용어 12개 복습"
+  },
+  "today": {
+    "date": "2026-12-24",
+    "image": "data/ai-terms/2026-12-24.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 24일 인포그래픽. 레드티밍, 에이전트 스킬, 경량 모델",
+    "instagram": "https://www.instagram.com/p/DhTwK0gjCFx/",
+    "label": "12월 24일 목요일",
+    "terms": [
+      {
+        "name": "레드티밍",
+        "summary": "AI의 약점을 일부러 공격해 찾아내는 안전 점검"
+      },
+      {
+        "name": "에이전트 스킬",
+        "summary": "AI가 특정 일을 하도록 붙이는 기능 꾸러미"
+      },
+      {
+        "name": "경량 모델",
+        "summary": "작고 빨라 비용이 적게 드는 AI 모델"
+      }
+    ],
+    "threads": "https://www.threads.com/@baehyejeong675/post/DhT41sok79n"
+  },
+  "updated": "2026-12-24",
+  "week": [
+    {
+      "date": "2026-12-21",
+      "label": "월 12/21",
+      "terms": [
+        "사전학습",
+        "형식 검증",
+        "토큰"
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "label": "화 12/22",
+      "terms": [
+        "풀듀플렉스",
+        "모델 라우터",
+        "휴먼 인 더 루프"
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "label": "수 12/23",
+      "terms": [
+        "공간 추론",
+        "하네스",
+        "임베딩"
+      ]
+    }
+  ]
+}
