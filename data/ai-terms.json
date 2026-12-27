@@ -8,55 +8,27 @@
     "title": "쩡쩡쌤 AI용어 팟캐스트: 이번 주 용어 12개 복습"
   },
   "today": {
-    "date": "2026-12-24",
-    "image": "data/ai-terms/2026-12-24.png.b64",
-    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 24일 인포그래픽. 레드티밍, 에이전트 스킬, 경량 모델",
-    "instagram": "https://www.instagram.com/p/DhTwK0gjCFx/",
-    "label": "12월 24일 목요일",
+    "date": "2026-12-28",
+    "image": "data/ai-terms/2026-12-28.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 28일 인포그래픽. 서브에이전트, 지속 실행 모드, 요소별 편집",
+    "instagram": "https://www.instagram.com/p/DheDRVeDra8/",
+    "label": "12월 28일 월요일",
     "terms": [
       {
-        "name": "레드티밍",
-        "summary": "AI의 약점을 일부러 공격해 찾아내는 안전 점검"
+        "name": "서브에이전트",
+        "summary": "큰 일을 나눠 맡아 동시에 일하는 보조 AI"
       },
       {
-        "name": "에이전트 스킬",
-        "summary": "AI가 특정 일을 하도록 붙이는 기능 꾸러미"
+        "name": "지속 실행 모드",
+        "summary": "AI가 긴 작업을 끊기지 않고 이어서 하는 방식"
       },
       {
-        "name": "경량 모델",
-        "summary": "작고 빨라 비용이 적게 드는 AI 모델"
+        "name": "요소별 편집",
+        "summary": "장면의 조명·카메라 등을 따로 고치는 편집 방식"
       }
     ],
-    "threads": "https://www.threads.com/@baehyejeong675/post/DhT41sok79n"
+    "threads": "https://www.threads.com/@baehyejeong675/post/DheEFI5jpAt"
   },
-  "updated": "2026-12-24",
-  "week": [
-    {
-      "date": "2026-12-21",
-      "label": "월 12/21",
-      "terms": [
-        "사전학습",
-        "형식 검증",
-        "토큰"
-      ]
-    },
-    {
-      "date": "2026-12-22",
-      "label": "화 12/22",
-      "terms": [
-        "풀듀플렉스",
-        "모델 라우터",
-        "휴먼 인 더 루프"
-      ]
-    },
-    {
-      "date": "2026-12-23",
-      "label": "수 12/23",
-      "terms": [
-        "공간 추론",
-        "하네스",
-        "임베딩"
-      ]
-    }
-  ]
+  "updated": "2026-12-28",
+  "week": []
 }
