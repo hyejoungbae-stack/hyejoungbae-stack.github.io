@@ -1629,17 +1629,17 @@
   </div>
 </div>
 
-<!-- 🎄 크리스마스 기간 한정 팝업 (2026-12-25 23:59:59 KST까지 오피스 첫 화면 진입 시 자동으로 열림) -->
+<!-- 送舊迎新 기간 한정 팝업 (2026-12-31 23:59:59 KST까지 오피스 첫 화면 진입 시 자동으로 열림) -->
 <div class="bpm xmas" id="holidayPopupModal" hidden aria-hidden="true">
   <div class="bpm__backdrop" data-holiday-close></div>
   <div class="bpm__card" role="dialog" aria-modal="true" aria-labelledby="holidayPopupTitle">
     <header class="bpm__head">
-      <span class="bpm__title" id="holidayPopupTitle">🎄 메리 크리스마스!</span>
+      <span class="bpm__title" id="holidayPopupTitle">送舊迎新 송구영신</span>
       <button class="bpm__x" id="holidayPopupClose" type="button" aria-label="영상 닫기" title="닫기">×</button>
     </header>
     <div class="bpm__body">
       <div class="xmas__stage">
-        <video id="holidayPopupVideo" src="christmas-popup.mp4" width="720" height="1280" controls playsinline preload="none" aria-label="크리스마스 인사 영상"></video>
+        <video id="holidayPopupVideo" width="720" height="1280" controls playsinline preload="none" aria-label="송구영신 인사 영상"></video>
       </div>
       <div class="xmas__foot">
         <p class="bpm__note" id="holidayPopupNote" role="status" hidden>소리가 꺼진 채 재생 중이에요 — ‘🔊 소리 켜기’를 누르면 들려요</p>
@@ -3521,11 +3521,11 @@
 })();
 </script>
 <script>
-/* 🎄 크리스마스 기간 한정 팝업 — 2026-12-25 23:59:59(KST)까지만 오피스 첫 화면에서 자동으로 연다 */
+/* 送舊迎新 기간 한정 팝업 — 2026-12-31 23:59:59(KST)까지만 오피스 첫 화면에서 자동으로 연다 */
 (function () {
   "use strict";
-  /* 마지막 노출 시각 — 2026-12-26 00:00:00 KST부터는 자동으로 열지 않는다 */
-  var SHOW_UNTIL = Date.parse('2026-12-25T23:59:59+09:00');
+  /* 마지막 노출 시각 — 2027-01-01 00:00:00 KST부터는 자동으로 열지 않는다 */
+  var SHOW_UNTIL = Date.parse('2026-12-31T23:59:59+09:00');
 
   var modal = document.getElementById('holidayPopupModal');
   if (!modal) return;
@@ -3563,6 +3563,11 @@
     if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }
 
     if (!video) return;
+    loadVideo().then(function () { if (!modal.hidden) startPlay(); });
+    return;
+  }
+
+  function startPlay() {
     noteShow(null);
     sndShow(false);
     try { video.currentTime = 0; } catch (e) {}
@@ -3658,7 +3663,28 @@
     });
   }
 
+
+  /* 영상은 base64 텍스트 파일로 포함되어 있어 Blob URL로 디코딩해 재생한다 (CSP media-src blob: 허용) */
+  var videoReady = null;
+  function loadVideo() {
+    if (!video) return Promise.resolve(false);
+    if (video.src) return Promise.resolve(true);
+    if (videoReady) return videoReady;
+    videoReady = fetch('songguyeongsin-popup.mp4.b64').then(function (r) {
+      if (!r.ok) throw new Error('video fetch failed');
+      return r.text();
+    }).then(function (b64) {
+      var bin = atob(b64.replace(/\s/g, ''));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      video.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+      return true;
+    }).catch(function () { noteShow(NOTE_TAP); return false; });
+    return videoReady;
+  }
+
   if (autoOpenAllowed()) {
+    loadVideo();
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', holidayOpen, { once: true });
     } else {
