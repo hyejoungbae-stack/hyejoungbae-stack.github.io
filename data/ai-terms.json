@@ -8,27 +8,37 @@
     "title": "쩡쩡쌤 AI용어 팟캐스트: 이번 주 용어 12개 복습"
   },
   "today": {
-    "date": "2026-12-28",
-    "image": "data/ai-terms/2026-12-28.png.b64",
-    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 28일 인포그래픽. 서브에이전트, 지속 실행 모드, 요소별 편집",
-    "instagram": "https://www.instagram.com/p/DheDRVeDra8/",
-    "label": "12월 28일 월요일",
+    "date": "2026-12-29",
+    "image": "data/ai-terms/2026-12-29.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 29일 인포그래픽. 디바이스 핑거프린팅, 샌드박스, 관리형 에이전트",
+    "instagram": "https://www.instagram.com/p/DhgoGtJAn4C/",
+    "label": "12월 29일 화요일",
     "terms": [
       {
-        "name": "서브에이전트",
-        "summary": "큰 일을 나눠 맡아 동시에 일하는 보조 AI"
+        "name": "디바이스 핑거프린팅",
+        "summary": "기기의 여러 특징을 모아 어느 기기인지 알아보는 방법"
       },
       {
-        "name": "지속 실행 모드",
-        "summary": "AI가 긴 작업을 끊기지 않고 이어서 하는 방식"
+        "name": "샌드박스",
+        "summary": "AI가 안전하게 시험하도록 따로 막아 둔 격리 공간"
       },
       {
-        "name": "요소별 편집",
-        "summary": "장면의 조명·카메라 등을 따로 고치는 편집 방식"
+        "name": "관리형 에이전트",
+        "summary": "업체가 대신 운영·관리해 주는 AI 일꾼 서비스"
       }
     ],
-    "threads": "https://www.threads.com/@baehyejeong675/post/DheEFI5jpAt"
+    "threads": "https://www.threads.com/@baehyejeong675/post/DhgoNmlAnF5"
   },
-  "updated": "2026-12-28",
-  "week": []
+  "updated": "2026-12-29",
+  "week": [
+    {
+      "date": "2026-12-28",
+      "label": "월 12/28",
+      "terms": [
+        "서브에이전트",
+        "지속 실행 모드",
+        "요소별 편집"
+      ]
+    }
+  ]
 }
