@@ -8,28 +8,28 @@
     "title": "쩡쩡쌤 AI용어 팟캐스트: 이번 주 용어 12개 복습"
   },
   "today": {
-    "date": "2026-12-29",
-    "image": "data/ai-terms/2026-12-29.png.b64",
-    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 29일 인포그래픽. 디바이스 핑거프린팅, 샌드박스, 관리형 에이전트",
-    "instagram": "https://www.instagram.com/p/DhgoGtJAn4C/",
-    "label": "12월 29일 화요일",
+    "date": "2026-12-30",
+    "image": "data/ai-terms/2026-12-30.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 30일 인포그래픽. 추측 디코딩, 동형암호, 추론",
+    "instagram": "https://www.instagram.com/p/DhjM12QE19b/",
+    "label": "12월 30일 수요일",
     "terms": [
       {
-        "name": "디바이스 핑거프린팅",
-        "summary": "기기의 여러 특징을 모아 어느 기기인지 알아보는 방법"
+        "name": "추측 디코딩",
+        "summary": "작은 AI가 먼저 짐작하고 큰 AI가 확인해 답을 더 빨리 내는 방법"
       },
       {
-        "name": "샌드박스",
-        "summary": "AI가 안전하게 시험하도록 따로 막아 둔 격리 공간"
+        "name": "동형암호",
+        "summary": "암호를 풀지 않은 채로도 계산할 수 있게 하는 암호 기술"
       },
       {
-        "name": "관리형 에이전트",
-        "summary": "업체가 대신 운영·관리해 주는 AI 일꾼 서비스"
+        "name": "추론",
+        "summary": "배운 AI가 실제로 답을 만들며 일하는 단계"
       }
     ],
-    "threads": "https://www.threads.com/@baehyejeong675/post/DhgoNmlAnF5"
+    "threads": "https://www.threads.com/@baehyejeong675/post/DhjM7LKkzkJ"
   },
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "week": [
     {
       "date": "2026-12-28",
@@ -38,6 +38,15 @@
         "서브에이전트",
         "지속 실행 모드",
         "요소별 편집"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "label": "화 12/29",
+      "terms": [
+        "디바이스 핑거프린팅",
+        "샌드박스",
+        "관리형 에이전트"
       ]
     }
   ]
