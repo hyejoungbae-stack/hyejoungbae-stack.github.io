@@ -8,28 +8,28 @@
     "title": "쩡쩡쌤 AI용어 팟캐스트: 이번 주 용어 12개 복습"
   },
   "today": {
-    "date": "2026-12-30",
-    "image": "data/ai-terms/2026-12-30.png.b64",
-    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 30일 인포그래픽. 추측 디코딩, 동형암호, 추론",
-    "instagram": "https://www.instagram.com/p/DhjM12QE19b/",
-    "label": "12월 30일 수요일",
+    "date": "2026-12-31",
+    "image": "data/ai-terms/2026-12-31.png.b64",
+    "imageAlt": "쩡쩡쌤 AI용어 코너 2026년 12월 31일 인포그래픽. 프론티어 AI, 파라미터, 프롬프트 인젝션",
+    "instagram": "https://www.instagram.com/p/DhlxqiZiTTa/",
+    "label": "12월 31일 목요일",
     "terms": [
       {
-        "name": "추측 디코딩",
-        "summary": "작은 AI가 먼저 짐작하고 큰 AI가 확인해 답을 더 빨리 내는 방법"
+        "name": "프론티어 AI",
+        "summary": "지금 가장 앞선 수준의 최고 성능 AI"
       },
       {
-        "name": "동형암호",
-        "summary": "암호를 풀지 않은 채로도 계산할 수 있게 하는 암호 기술"
+        "name": "파라미터",
+        "summary": "AI가 배운 내용을 담는 조절값"
       },
       {
-        "name": "추론",
-        "summary": "배운 AI가 실제로 답을 만들며 일하는 단계"
+        "name": "프롬프트 인젝션",
+        "summary": "AI에게 몰래 나쁜 명령을 끼워 넣어 속이는 공격"
       }
     ],
-    "threads": "https://www.threads.com/@baehyejeong675/post/DhjM7LKkzkJ"
+    "threads": "https://www.threads.com/@baehyejeong675/post/DhlxwCViZuW"
   },
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "week": [
     {
       "date": "2026-12-28",
@@ -47,6 +47,15 @@
         "디바이스 핑거프린팅",
         "샌드박스",
         "관리형 에이전트"
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "수 12/30",
+      "terms": [
+        "추측 디코딩",
+        "동형암호",
+        "추론"
       ]
     }
   ]
