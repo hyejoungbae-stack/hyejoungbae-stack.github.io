@@ -1629,17 +1629,17 @@
   </div>
 </div>
 
-<!-- 送舊迎新 기간 한정 팝업 (2026-12-31 23:59:59 KST까지 오피스 첫 화면 진입 시 자동으로 열림) -->
+<!-- 2027 새해 인사 기간 한정 팝업 (2027-01-01 05:00 ~ 2027-01-03 23:59:59 KST 오피스 첫 화면 진입 시 자동으로 열림) -->
 <div class="bpm xmas" id="holidayPopupModal" hidden aria-hidden="true">
   <div class="bpm__backdrop" data-holiday-close></div>
   <div class="bpm__card" role="dialog" aria-modal="true" aria-labelledby="holidayPopupTitle">
     <header class="bpm__head">
-      <span class="bpm__title" id="holidayPopupTitle">送舊迎新 송구영신</span>
+      <span class="bpm__title" id="holidayPopupTitle">2027 새해 인사</span>
       <button class="bpm__x" id="holidayPopupClose" type="button" aria-label="영상 닫기" title="닫기">×</button>
     </header>
     <div class="bpm__body">
       <div class="xmas__stage">
-        <video id="holidayPopupVideo" width="720" height="1280" controls playsinline preload="none" aria-label="송구영신 인사 영상"></video>
+        <video id="holidayPopupVideo" width="720" height="1280" controls playsinline preload="none" aria-label="2027 새해 인사 영상"></video>
       </div>
       <div class="xmas__foot">
         <p class="bpm__note" id="holidayPopupNote" role="status" hidden>소리가 꺼진 채 재생 중이에요 — ‘🔊 소리 켜기’를 누르면 들려요</p>
@@ -3521,11 +3521,12 @@
 })();
 </script>
 <script>
-/* 送舊迎新 기간 한정 팝업 — 2026-12-31 23:59:59(KST)까지만 오피스 첫 화면에서 자동으로 연다 */
+/* 2027 새해 인사 기간 한정 팝업 — 2027-01-01 05:00 ~ 2027-01-03 23:59:59(KST)에만 오피스 첫 화면에서 자동으로 연다 */
 (function () {
   "use strict";
-  /* 마지막 노출 시각 — 2027-01-01 00:00:00 KST부터는 자동으로 열지 않는다 */
-  var SHOW_UNTIL = Date.parse('2026-12-31T23:59:59+09:00');
+  /* 노출 기간 — 2027-01-01 05:00:00 KST부터 2027-01-03 23:59:59 KST까지만 자동으로 연다 */
+  var SHOW_FROM = Date.parse('2027-01-01T05:00:00+09:00');
+  var SHOW_UNTIL = Date.parse('2027-01-03T23:59:59+09:00');
 
   var modal = document.getElementById('holidayPopupModal');
   if (!modal) return;
@@ -3621,7 +3622,8 @@
 
   /* 자동으로 열어도 되는지: 기간 안이면서 직통 링크(#ax·#ethics·#mini-games·#lecture-inquiry·?sheet=)가 아닐 때 */
   function autoOpenAllowed() {
-    if (Date.now() > SHOW_UNTIL) return false;
+    var now = Date.now();
+    if (now < SHOW_FROM || now > SHOW_UNTIL) return false;
     if (location.hash.replace(/^#/, '') !== '') return false;
     if (/[?&]sheet=/.test(location.search)) return false;
     return true;
@@ -3670,10 +3672,13 @@
     if (!video) return Promise.resolve(false);
     if (video.src) return Promise.resolve(true);
     if (videoReady) return videoReady;
-    videoReady = fetch('songguyeongsin-popup.mp4.b64').then(function (r) {
-      if (!r.ok) throw new Error('video fetch failed');
-      return r.text();
-    }).then(function (b64) {
+    var partUrls = ['new-year-2027-popup.mp4.b64.part1', 'new-year-2027-popup.mp4.b64.part2', 'new-year-2027-popup.mp4.b64.part3', 'new-year-2027-popup.mp4.b64.part4'];
+    videoReady = Promise.all(partUrls.map(function (u) {
+      return fetch(u).then(function (r) {
+        if (!r.ok) throw new Error('video fetch failed');
+        return r.text();
+      });
+    })).then(function (parts) { return parts.join(''); }).then(function (b64) {
       var bin = atob(b64.replace(/\s/g, ''));
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
